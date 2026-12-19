@@ -1,0 +1,236 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b12">
+<title>KIỆT WATCH</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090b12;color:#fff;font-family:Arial,sans-serif}
+header{padding:22px 18px;background:#111522;border-bottom:1px solid #292e40}
+.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+.logo span{color:#8b70ff}
+header p{color:#9299ad;font-size:12px;margin:7px 0 0}
+main{max-width:650px;margin:auto;padding:18px}
+.card{background:#151a29;border:1px solid #292e40;border-radius:17px;padding:17px;margin-bottom:16px}
+h2{font-size:17px;margin:0 0 14px}
+input{width:100%;padding:14px;border-radius:10px;border:1px solid #353b50;background:#0c101b;color:white;font-size:15px;margin:7px 0}
+button{border:0;border-radius:10px;padding:13px 16px;font-weight:bold;font-size:14px;cursor:pointer}
+.primary{background:#8065ff;color:white;width:100%;margin-top:8px}
+.secondary{background:#282e42;color:white;width:100%;margin-top:8px}
+#status{color:#a99aff;font-size:13px;margin-top:12px}
+video{width:100%;background:#000;border-radius:12px;max-height:260px}
+.chat{height:190px;overflow:auto;background:#0c101b;border-radius:10px;padding:10px;margin-bottom:10px}
+.msg{padding:7px 9px;margin:6px 0;background:#20263a;border-radius:9px;font-size:14px;overflow-wrap:anywhere}
+.muted{color:#9098ad;font-size:12px;line-height:1.6}
+.row{display:flex;gap:8px}
+.row input{min-width:0}
+.row button{margin-top:7px;white-space:nowrap}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">KIỆT <span>WATCH</span></div>
+ <p>WATCH TOGETHER • ANYWHERE</p>
+</header>
+
+<main>
+ <section class="card" id="home">
+  <h2>🎬 Xem phim cùng bạn</h2>
+  <p class="muted">Tạo phòng riêng hoặc nhập mã phòng của bạn bè.</p>
+  <button class="primary" onclick="createRoom()">＋ TẠO PHÒNG</button>
+  <input id="joinCode" placeholder="Nhập mã phòng">
+  <button class="secondary" onclick="joinRoom()">THAM GIA PHÒNG</button>
+  <div id="status"></div>
+ </section>
+
+ <section class="card hidden" id="watch">
+  <h2>🍿 Phòng xem phim</h2>
+  <p class="muted">Mã phòng của bạn:</p>
+  <div class="row">
+   <input id="roomCode" readonly>
+   <button class="secondary" onclick="copyCode()">COPY</button>
+  </div>
+  <p class="muted">Gửi mã này cho bạn bè để cùng tham gia.</p>
+  <input id="videoUrl" placeholder="Dán link video MP4 hoặc HLS">
+  <button class="primary" onclick="loadVideo()">▶ PHÁT VIDEO</button>
+  <video id="player" controls playsinline></video>
+  <p class="muted" id="videoStatus">Chưa có video.</p>
+  <h2>💬 Trò chuyện</h2>
+  <div class="chat" id="messages"></div>
+  <div class="row">
+   <input id="chatInput" placeholder="Nhắn tin..." onkeydown="if(event.key==='Enter')sendMessage()">
+   <button class="primary" onclick="sendMessage()">GỬI</button>
+  </div>
+  <button class="secondary" onclick="leaveRoom()">RỜI PHÒNG</button>
+ </section>
+
+ <p class="muted" style="text-align:center">KIỆT WATCH © 2026</p>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const SUPABASE_URL = "DAN_SUPABASE_URL_VAO_DAY";
+const SUPABASE_KEY = "DAN_SUPABASE_ANON_KEY_VAO_DAY";
+
+let db = null;
+let channel = null;
+let currentRoom = "";
+let syncing = false;
+
+const player = document.getElementById("player");
+const statusBox = document.getElementById("status");
+
+function setupDatabase(){
+ if(!window.supabase ||
+    SUPABASE_URL.includes("DAN_") ||
+    SUPABASE_KEY.includes("DAN_")){
+   statusBox.textContent =
+    "Chưa cấu hình máy chủ Supabase.";
+   return false;
+ }
+ db = window.supabase.createClient(
+   SUPABASE_URL,SUPABASE_KEY
+ );
+ return true;
+}
+
+function makeCode(){
+ return Math.random().toString(36)
+  .substring(2,8).toUpperCase();
+}
+
+async function createRoom(){
+ if(!setupDatabase())return;
+ currentRoom=makeCode();
+ await enterRoom();
+}
+
+async function joinRoom(){
+ if(!setupDatabase())return;
+ const code=document.getElementById("joinCode")
+  .value.trim().toUpperCase();
+ if(!code){
+  statusBox.textContent="Nhập mã phòng trước nhé.";
+  return;
+ }
+ currentRoom=code;
+ await enterRoom();
+}
+
+async function enterRoom(){
+ if(channel)await db.removeChannel(channel);
+
+ channel=db.channel("kiet-watch-"+currentRoom,{
+  config:{broadcast:{self:false}}
+ });
+
+ channel.on("broadcast",{event:"chat"},({payload})=>{
+  addMessage(payload.name,payload.text);
+ });
+
+ channel.on("broadcast",{event:"video"},({payload})=>{
+  if(payload.url && player.src!==payload.url){
+   syncing=true;
+   player.src=payload.url;
+   syncing=false;
+   document.getElementById("videoUrl").value=payload.url;
+  }
+ });
+
+ channel.on("broadcast",{event:"control"},({payload})=>{
+  syncing=true;
+  if(Math.abs(player.currentTime-payload.time)>1.5){
+   player.currentTime=payload.time;
+  }
+  if(payload.action==="play")player.play().catch(()=>{});
+  if(payload.action==="pause")player.pause();
+  setTimeout(()=>syncing=false,500);
+ });
+
+ await channel.subscribe();
+
+ document.getElementById("home").classList.add("hidden");
+ document.getElementById("watch").classList.remove("hidden");
+ document.getElementById("roomCode").value=currentRoom;
+}
+
+function sendEvent(event,payload){
+ if(channel)channel.send({
+  type:"broadcast",event,payload
+ });
+}
+
+function loadVideo(){
+ const url=document.getElementById("videoUrl").value.trim();
+ if(!url){
+  alert("Dán link video trước nhé.");
+  return;
+ }
+ player.src=url;
+ player.load();
+ sendEvent("video",{url});
+ document.getElementById("videoStatus").textContent=
+  "Đã gửi link video cho người cùng phòng.";
+}
+
+function addMessage(name,text){
+ const box=document.getElementById("messages");
+ const item=document.createElement("div");
+ item.className="msg";
+ item.textContent=name+": "+text;
+ box.appendChild(item);
+ box.scrollTop=box.scrollHeight;
+}
+
+function sendMessage(){
+ const input=document.getElementById("chatInput");
+ const text=input.value.trim();
+ if(!text||!channel)return;
+ const payload={name:"Bạn xem phim",text};
+ addMessage(payload.name,text);
+ sendEvent("chat",payload);
+ input.value="";
+}
+
+function copyCode(){
+ const code=currentRoom;
+ if(navigator.clipboard){
+  navigator.clipboard.writeText(code)
+   .then(()=>alert("Đã sao chép mã phòng!"))
+   .catch(()=>alert("Mã phòng: "+code));
+ }else alert("Mã phòng: "+code);
+}
+
+player.addEventListener("play",()=>{
+ if(!syncing)sendEvent("control",{
+  action:"play",time:player.currentTime
+ });
+});
+player.addEventListener("pause",()=>{
+ if(!syncing)sendEvent("control",{
+  action:"pause",time:player.currentTime
+ });
+});
+player.addEventListener("seeked",()=>{
+ if(!syncing)sendEvent("control",{
+  action:"seek",time:player.currentTime
+ });
+});
+
+function leaveRoom(){
+ if(channel)db.removeChannel(channel);
+ channel=null;
+ currentRoom="";
+ player.pause();
+ player.removeAttribute("src");
+ document.getElementById("watch").classList.add("hidden");
+ document.getElementById("home").classList.remove("hidden");
+ statusBox.textContent="Đã rời phòng.";
+}
+</script>
+</body>
+</html>
