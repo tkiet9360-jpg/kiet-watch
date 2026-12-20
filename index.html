@@ -12,22 +12,22 @@
 body{
  margin:0;min-height:100vh;padding:16px;color:white;
  font-family:Arial,sans-serif;
- background:linear-gradient(#092b4540,#092b4560),url("kaia-background.png") center/cover fixed no-repeat,#17466c
+ background:linear-gradient(#092b4520,#092b4530),url("kaia-background.jpg") center/cover fixed no-repeat,#17466c
 }
 .wrap{max-width:1400px;margin:auto;display:grid;grid-template-columns:1.55fr .85fr;grid-template-areas:"head head" "login login" "room room" "watch chat";gap:15px}
 header{grid-area:head;text-align:center;padding:10px;text-shadow:0 3px 12px #06304a}
 h1{font-size:clamp(28px,4vw,44px);margin:0;color:white;letter-spacing:2px}
 .sub{margin-top:8px;color:#e0f8ff;font-size:12px;font-weight:bold;letter-spacing:3px}
-.card{background:linear-gradient(145deg,#0d3049c9,#0c2239d9);border:1px solid #bfe7ff55;border-radius:20px;padding:17px;box-shadow:0 14px 38px #020f1d55;backdrop-filter:blur(13px);min-width:0}
+.card{background:linear-gradient(145deg,#0d30499c,#0c2239b0);border:1px solid #bfe7ff66;border-radius:20px;padding:17px;box-shadow:0 14px 38px #020f1d40;backdrop-filter:blur(9px);min-width:0}
 #login,#roomPanel{grid-area:login;max-width:580px;width:100%;justify-self:center}
 #roomPanel{grid-area:room}
 #watchPanel{grid-area:watch}
 #chatPanel{grid-area:chat}
 h3{margin:0 0 12px;font-size:18px}
 input,button{width:100%;padding:13px 14px;border-radius:12px;margin:6px 0;font-size:15px}
-input{background:#041627c9;border:1px solid #b2e2ff55;color:white}
+input{background:#041627b8;border:1px solid #b2e2ff66;color:white}
 input::placeholder{color:#b7d3e2}
-button{border:1px solid #ffffff55;color:#173c55;font-weight:bold;cursor:pointer;background:linear-gradient(#fff0b5,#ffc95e);box-shadow:0 4px 0 #b77b2e}
+button{border:1px solid #ffffff66;color:#173c55;font-weight:bold;cursor:pointer;background:linear-gradient(#fff0b5,#ffc95e);box-shadow:0 4px 0 #b77b2e}
 button:active{transform:translateY(3px)}
 button.secondary{background:linear-gradient(#c7f3ff,#65c9e8);box-shadow:0 4px 0 #3184a5}
 .status{color:#c9f2ff;font-size:13px;min-height:22px;margin-top:8px}
@@ -38,11 +38,11 @@ button.secondary{background:linear-gradient(#c7f3ff,#65c9e8);box-shadow:0 4px 0 
 .hidden{display:none!important}
 .controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:9px}
 .controls button{margin:2px 0}
-.messages{height:350px;overflow:auto;background:#03142299;border-radius:13px;padding:12px}
+.messages{height:350px;overflow:auto;background:#03142280;border-radius:13px;padding:12px}
 .msg{padding:9px 2px;border-bottom:1px solid #bee6ff25;overflow-wrap:anywhere}
 .msg b{color:#ffe08a}
 @media(max-width:800px){
- body{padding:10px;background-attachment:scroll;background-size:auto 100vh;background-position:center top}
+ body{padding:10px;background-attachment:scroll;background-size:cover;background-position:center top}
  .wrap{grid-template-columns:1fr;grid-template-areas:"head" "login" "room" "watch" "chat";gap:11px}
  .card{padding:14px;border-radius:17px}
  .messages{height:250px}
