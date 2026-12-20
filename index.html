@@ -3,245 +3,634 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#090b16">
 <title>KIỆT WATCH</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#101522;color:#fff;font-family:Arial,sans-serif;padding:18px}
-main{max-width:650px;margin:auto}
-h1{text-align:center;color:#67d8ff;letter-spacing:2px}
-.sub{text-align:center;color:#9eabc2}
-.card{background:#1b2638;padding:16px;border-radius:14px;margin:14px 0}
-input,button{width:100%;padding:13px;border:0;border-radius:9px;margin:6px 0;font-size:15px}
-input{background:#0e1726;color:white;border:1px solid #39465c}
-button{background:#16a6d9;color:white;font-weight:bold}
-.secondary{background:#34445d}
-video{width:100%;background:#000;border-radius:12px;margin-top:10px}
-#status{color:#80e5a3}
-#chat{height:180px;overflow:auto;background:#0e1726;padding:10px;border-radius:9px}
-.msg{padding:7px;margin:5px 0;background:#25364d;border-radius:8px;overflow-wrap:anywhere}
-.small{color:#aab8cc;font-size:13px}
+body{
+ margin:0;background:#090b16;color:#fff;
+ font-family:-apple-system,BlinkMacSystemFont,Arial,sans-serif;
+}
+header{
+ padding:23px 18px;background:#11182b;
+ border-bottom:1px solid #29314b;
+}
+.logo{font-size:27px;font-weight:900;letter-spacing:2px}
+.logo span{color:#9175ff}
+header p{font-size:12px;color:#929bb5;margin:7px 0 0}
+main{max-width:650px;margin:auto;padding:16px}
+.card{
+ background:#151d32;border:1px solid #2a3552;
+ border-radius:17px;padding:17px;margin-bottom:16px;
+}
+h2{font-size:18px;margin:0 0 14px}
+input{
+ width:100%;padding:14px;margin:7px 0;
+ border-radius:11px;border:1px solid #394563;
+ background:#0b1120;color:white;font-size:15px;
+ outline:none;
+}
+button{
+ border:0;border-radius:11px;padding:14px;
+ font-size:14px;font-weight:bold;cursor:pointer;
+}
+.primary{background:#8065ff;color:white;width:100%;margin-top:8px}
+.secondary{background:#293550;color:white;width:100%;margin-top:8px}
+#status{color:#b6a6ff;font-size:13px;margin-top:12px}
+.muted{color:#929bb5;font-size:12px;line-height:1.6}
+.hidden{display:none!important}
+.row{display:flex;gap:8px;align-items:center}
+.row input{min-width:0}
+.row button{white-space:nowrap}
+video{
+ width:100%;background:#000;border-radius:13px;
+ max-height:350px;margin-top:12px;
+}
+.chat{
+ height:220px;overflow-y:auto;background:#0b1120;
+ border-radius:12px;padding:10px;margin:12px 0;
+}
+.msg{
+ background:#202b43;padding:9px 11px;
+ margin:7px 0;border-radius:10px;
+ font-size:14px;overflow-wrap:anywhere;
+}
+.msg small{display:block;color:#a99aff;margin-bottom:4px}
+.badge{
+ display:inline-block;background:#25334e;
+ color:#b9aaff;padding:6px 10px;
+ border-radius:20px;font-size:11px;
+}
+footer{text-align:center;color:#68728b;font-size:11px;padding:20px}
 </style>
 </head>
+
 <body>
+
+<header>
+ <div class="logo">KIỆT <span>WATCH</span></div>
+ <p>WATCH TOGETHER • ANYWHERE</p>
+</header>
+
 <main>
-<h1>KIỆT WATCH</h1>
-<p class="sub">WATCH TOGETHER • XEM PHIM CÙNG NHAU</p>
 
-<section class="card">
-<h3>1. Trạng thái hệ thống</h3>
-<p id="connection">Đang khởi động...</p>
+<section class="card" id="home">
+ <h2>🎬 Xem phim cùng bạn</h2>
+ <p class="muted">Tạo phòng riêng hoặc tham gia phòng của bạn bè.</p>
+
+ <input id="userName" placeholder="Tên hiển thị của bạn" maxlength="25">
+
+ <button class="primary" onclick="createRoom()">＋ TẠO PHÒNG</button>
+
+ <input id="joinCode" placeholder="Nhập mã phòng">
+
+ <button class="secondary" onclick="joinRoom()">THAM GIA PHÒNG</button>
+
+ <div id="status"></div>
 </section>
 
-<section class="card">
-<h3>2. Phòng xem chung</h3>
-<button id="create">＋ Tạo phòng mới</button>
-<input id="roomInput" placeholder="Nhập mã phòng">
-<button class="secondary" id="join">Tham gia phòng</button>
-<p id="roomInfo">Chưa vào phòng</p>
-<p id="status">Chưa kết nối</p>
+<section class="card hidden" id="watch">
+
+ <h2>🍿 PHÒNG XEM PHIM</h2>
+
+ <span class="badge" id="connection">Đang kết nối...</span>
+
+ <p class="muted">Mã phòng:</p>
+
+ <div class="row">
+  <input id="roomCode" readonly>
+  <button class="secondary" onclick="copyCode()">COPY</button>
+ </div>
+
+ <p class="muted">Gửi mã này cho bạn bè để cùng xem.</p>
+
+ <h2>🎥 Video</h2>
+
+ <input id="videoUrl" placeholder="Dán link video MP4 hoặc M3U8">
+
+ <button class="primary" onclick="loadVideo()">▶ PHÁT VIDEO</button>
+
+ <video id="player" controls playsinline webkit-playsinline></video>
+
+ <p class="muted" id="videoStatus">Chưa có video.</p>
+
+ <h2>💬 Trò chuyện</h2>
+
+ <div class="chat" id="messages"></div>
+
+ <div class="row">
+  <input id="chatInput" placeholder="Nhắn tin..." maxlength="1000">
+  <button class="primary" onclick="sendMessage()">GỬI</button>
+ </div>
+
+ <button class="secondary" onclick="leaveRoom()">RỜI PHÒNG</button>
+
 </section>
 
-<section class="card">
-<h3>3. Video</h3>
-<input id="videoUrl" placeholder="Dán link video MP4 hoặc HLS">
-<button id="load">Tải video vào phòng</button>
-<video id="player" controls playsinline></video>
-<p class="small">Chỉ hỗ trợ link video trực tiếp có thể phát trên Safari. Hai người cần dùng cùng một link.</p>
-</section>
+<footer>KIỆT WATCH © 2026</footer>
 
-<section class="card">
-<h3>4. Trò chuyện</h3>
-<div id="chat"></div>
-<input id="message" placeholder="Nhập tin nhắn...">
-<button id="send">Gửi tin nhắn</button>
-</section>
-<p class="small" style="text-align:center">KIỆT WATCH © 2026</p>
 </main>
 
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+
 <script>
-const SUPABASE_URL="https://mdbnbgxxxglzbfpgttrv.supabase.co";
-const SUPABASE_KEY="sb_publishable_yxUfYEmeMb3sZAvXLvRLXQ_eqK-XDCP";
 
-const $=id=>document.getElementById(id);
-const player=$("player");
-let client=null,channel=null,room="",host=false;
-let syncing=false,videoURL="";
+// =================================
+// KIỆT WATCH - SUPABASE CONFIG
+// =================================
 
-try{
-  client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  $("connection").textContent="Supabase đã khởi tạo.";
-}catch(e){
-  $("connection").textContent="Lỗi khởi tạo Supabase.";
-  console.error(e);
+const SUPABASE_URL =
+"https://mdbnbgxxxglzbfpgttrv.supabase.co";
+
+const SUPABASE_KEY =
+"sb_publishable_yxUfYEmeMb3sZAvXLvRLXQ_eqK-XDCP";
+
+const db = window.supabase.createClient(
+ SUPABASE_URL,
+ SUPABASE_KEY
+);
+
+// =================================
+// GLOBAL VARIABLES
+// =================================
+
+let channel = null;
+let currentRoom = "";
+let syncing = false;
+let hls = null;
+let lastVideoUrl = "";
+let roomJoined = false;
+
+const player = document.getElementById("player");
+const statusBox = document.getElementById("status");
+
+// =================================
+// USER
+// =================================
+
+function getName(){
+ return document.getElementById("userName").value.trim()
+ || "Bạn xem phim";
 }
 
-function code(){
-  return Math.random().toString(36).slice(2,8).toUpperCase();
+// =================================
+// ROOM CODE
+// =================================
+
+function makeCode(){
+ return Math.random().toString(36)
+ .substring(2,8).toUpperCase();
 }
+
+// =================================
+// CREATE ROOM
+// =================================
 
 async function createRoom(){
-  host=true;
-  const c=code();
-  $("roomInput").value=c;
-  await connect(c);
+ currentRoom = makeCode();
+ await enterRoom();
 }
+
+// =================================
+// JOIN ROOM
+// =================================
 
 async function joinRoom(){
-  const c=$("roomInput").value.trim().toUpperCase();
-  if(!c)return alert("Nhập mã phòng trước nhé.");
-  host=false;
-  await connect(c);
+
+ const code = document.getElementById("joinCode")
+ .value.trim().toUpperCase();
+
+ if(!code){
+  statusBox.textContent = "Nhập mã phòng trước nhé.";
+  return;
+ }
+
+ if(!/^[A-Z0-9]{4,12}$/.test(code)){
+  statusBox.textContent = "Mã phòng không hợp lệ.";
+  return;
+ }
+
+ currentRoom = code;
+ await enterRoom();
 }
 
-async function connect(c){
-  if(!client)return alert("Supabase chưa sẵn sàng.");
-  if(channel)await client.removeChannel(channel);
+// =================================
+// ENTER ROOM
+// =================================
 
-  room=c;
-  $("chat").replaceChildren();
-  $("status").textContent="Đang kết nối...";
+async function enterRoom(){
 
-  channel=client.channel("kiet-watch-"+room,{
-    config:{broadcast:{self:false}}
-  });
+ if(channel){
+  await db.removeChannel(channel);
+  channel = null;
+ }
 
-  channel
-  .on("broadcast",{event:"chat"},({payload})=>{
-    addMessage(payload.name,payload.text);
-  })
-  .on("broadcast",{event:"video"},({payload})=>{
-    setVideo(payload.url);
-  })
-  .on("broadcast",{event:"control"},({payload})=>{
-    applyControl(payload);
-  })
-  .on("broadcast",{event:"state-request"},()=>{
-    if(host)sendState();
-  })
-  .on("broadcast",{event:"state"},({payload})=>{
-    applyState(payload);
-  });
+ roomJoined = false;
 
-  channel.subscribe(state=>{
-    if(state==="SUBSCRIBED"){
-      $("status").textContent="Đã kết nối phòng!";
-      $("roomInfo").textContent="Mã phòng: "+room;
-      if(!host){
-        setTimeout(()=>send("state-request",{}),1200);
-      }
-    }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){
-      $("status").textContent="Lỗi kết nối. Kiểm tra Supabase.";
-    }else if(state==="CLOSED"){
-      $("status").textContent="Đã ngắt kết nối.";
-    }
-  });
-}
+ const connection = document.getElementById("connection");
 
-async function send(event,payload){
-  if(!channel)return;
-  try{
-    await channel.send({type:"broadcast",event,payload});
-  }catch(e){console.error(e);}
-}
+ connection.textContent = "Đang kết nối...";
 
-function setVideo(url){
-  if(!url||url===videoURL)return;
-  videoURL=url;
-  $("videoUrl").value=url;
-  syncing=true;
-  player.src=url;
-  player.load();
-  setTimeout(()=>syncing=false,500);
-}
+ channel = db.channel("kiet-watch-" + currentRoom,{
+  config:{
+   broadcast:{self:false}
+  }
+ });
 
-function loadVideo(){
-  const url=$("videoUrl").value.trim();
-  if(!room||!channel)return alert("Tạo hoặc tham gia phòng trước.");
-  if(!/^https?:\/\//i.test(url))return alert("Link video không hợp lệ.");
-  setVideo(url);
-  send("video",{url});
-}
+ // CHAT EVENT
 
-function sendState(){
-  if(!videoURL)return;
-  send("state",{
-    url:videoURL,
-    time:player.currentTime||0,
-    paused:player.paused
-  });
-}
+ channel.on("broadcast",{event:"chat"},({payload})=>{
+  addMessage(payload.name,payload.text);
+ });
 
-function applyState(s){
-  if(!s)return;
-  if(s.url&&s.url!==videoURL)setVideo(s.url);
-  syncing=true;
+ // VIDEO EVENT
 
-  const update=()=>{
-    if(Number.isFinite(s.time))player.currentTime=s.time;
-    if(s.paused)player.pause();
-    else player.play().catch(()=>{});
-    setTimeout(()=>syncing=false,500);
-  };
+ channel.on("broadcast",{event:"video"},({payload})=>{
+  if(payload.url){
+   setVideo(payload.url);
+   document.getElementById("videoUrl").value = payload.url;
+   document.getElementById("videoStatus").textContent =
+   "Bạn đang xem video được chia sẻ.";
+  }
+ });
 
-  if(player.readyState>=1)update();
-  else player.addEventListener("loadedmetadata",update,{once:true});
-}
+ // CONTROL EVENT
 
-function applyControl(data){
-  if(!data)return;
-  syncing=true;
+ channel.on("broadcast",{event:"control"},({payload})=>{
+  applyControl(payload);
+ });
 
-  if(data.action==="play")player.play().catch(()=>{});
-  if(data.action==="pause")player.pause();
-  if(data.action==="seek"&&Number.isFinite(data.time)){
-    player.currentTime=data.time;
+ // REQUEST CURRENT VIDEO STATE
+
+ channel.on("broadcast",{event:"request-state"},()=>{
+  if(lastVideoUrl){
+   sendEvent("video",{
+    url:lastVideoUrl
+   });
+
+   sendEvent("control",{
+    action:player.paused ? "pause":"play",
+    time:player.currentTime
+   });
+  }
+ });
+
+ // SUBSCRIBE
+
+ channel.subscribe((status)=>{
+
+  if(status === "SUBSCRIBED"){
+
+   roomJoined = true;
+
+   connection.textContent = "🟢 Đã kết nối phòng";
+
+   document.getElementById("home")
+   .classList.add("hidden");
+
+   document.getElementById("watch")
+   .classList.remove("hidden");
+
+   document.getElementById("roomCode").value =
+   currentRoom;
+
+   setTimeout(()=>{
+    sendEvent("request-state",{});
+   },700);
+
   }
 
-  setTimeout(()=>syncing=false,500);
+  if(status === "CHANNEL_ERROR" ||
+     status === "TIMED_OUT"){
+
+   connection.textContent =
+   "🔴 Lỗi kết nối. Hãy thử lại.";
+  }
+
+ });
+
 }
+
+// =================================
+// SEND REALTIME EVENT
+// =================================
+
+function sendEvent(event,payload){
+
+ if(!channel || !roomJoined)return;
+
+ channel.send({
+  type:"broadcast",
+  event:event,
+  payload:payload
+ });
+
+}
+
+// =================================
+// VIDEO LOADING
+// =================================
+
+function setVideo(url){
+
+ if(!url)return;
+
+ try{
+
+  if(hls){
+   hls.destroy();
+   hls = null;
+  }
+
+  lastVideoUrl = url;
+
+  player.pause();
+  player.removeAttribute("src");
+  player.load();
+
+  const isHLS = /\.m3u8($|\?)/i.test(url);
+
+  if(isHLS && !player.canPlayType("application/vnd.apple.mpegurl")){
+
+   if(window.Hls && Hls.isSupported()){
+
+    hls = new Hls();
+
+    hls.loadSource(url);
+    hls.attachMedia(player);
+
+   }else{
+
+    document.getElementById("videoStatus").textContent =
+    "Trình duyệt không hỗ trợ video HLS.";
+
+   }
+
+  }else{
+
+   player.src = url;
+   player.load();
+
+  }
+
+  document.getElementById("videoStatus").textContent =
+  "Đã tải video.";
+
+ }catch(error){
+
+  document.getElementById("videoStatus").textContent =
+  "Không thể tải video: " + error.message;
+
+ }
+
+}
+
+// =================================
+// SHARE VIDEO
+// =================================
+
+function loadVideo(){
+
+ const url = document.getElementById("videoUrl")
+ .value.trim();
+
+ if(!url){
+  alert("Dán link video trước nhé.");
+  return;
+ }
+
+ let parsed;
+
+ try{
+  parsed = new URL(url);
+ }catch{
+  alert("Link video không hợp lệ.");
+  return;
+ }
+
+ if(!["https:","http:"].includes(parsed.protocol)){
+  alert("Chỉ hỗ trợ link HTTP hoặc HTTPS.");
+  return;
+ }
+
+ setVideo(url);
+
+ sendEvent("video",{
+  url:url
+ });
+
+}
+
+// =================================
+// VIDEO CONTROL SYNC
+// =================================
+
+function applyControl(payload){
+
+ if(!payload)return;
+
+ syncing = true;
+
+ if(Number.isFinite(payload.time)){
+
+  if(Math.abs(player.currentTime-payload.time)>1.5){
+
+   try{
+    player.currentTime = payload.time;
+   }catch(e){}
+  }
+
+ }
+
+ if(payload.action === "play"){
+
+  player.play().catch(()=>{
+   document.getElementById("videoStatus").textContent =
+   "Nhấn Play trên điện thoại để tiếp tục.";
+  });
+
+ }
+
+ if(payload.action === "pause"){
+  player.pause();
+ }
+
+ setTimeout(()=>{
+  syncing = false;
+ },700);
+
+}
+
+// PLAY
 
 player.addEventListener("play",()=>{
-  if(!syncing)send("control",{action:"play"});
+
+ if(!syncing){
+
+  sendEvent("control",{
+   action:"play",
+   time:player.currentTime
+  });
+
+ }
+
 });
+
+// PAUSE
 
 player.addEventListener("pause",()=>{
-  if(!syncing&&!player.ended)send("control",{action:"pause"});
+
+ if(!syncing && roomJoined){
+
+  sendEvent("control",{
+   action:"pause",
+   time:player.currentTime
+  });
+
+ }
+
 });
+
+// SEEK
 
 player.addEventListener("seeked",()=>{
-  if(!syncing)send("control",{action:"seek",time:player.currentTime});
+
+ if(!syncing){
+
+  sendEvent("control",{
+   action:"seek",
+   time:player.currentTime
+  });
+
+ }
+
 });
+
+// =================================
+// CHAT
+// =================================
 
 function addMessage(name,text){
-  const el=document.createElement("div");
-  el.className="msg";
-  const b=document.createElement("b");
-  b.textContent=(name||"Bạn xem")+": ";
-  el.append(b,document.createTextNode(text||""));
-  $("chat").append(el);
-  $("chat").scrollTop=$("chat").scrollHeight;
+
+ const box = document.getElementById("messages");
+
+ const item = document.createElement("div");
+
+ item.className = "msg";
+
+ const title = document.createElement("small");
+ title.textContent = name;
+
+ const content = document.createElement("div");
+ content.textContent = text;
+
+ item.appendChild(title);
+ item.appendChild(content);
+
+ box.appendChild(item);
+
+ box.scrollTop = box.scrollHeight;
+
 }
 
-function sendChat(){
-  const input=$("message");
-  const value=input.value.trim();
-  if(!room||!channel)return alert("Vào phòng trước nhé.");
-  if(!value)return;
+// SEND MESSAGE
 
-  addMessage("Tôi",value);
-  send("chat",{name:"Bạn xem",text:value});
-  input.value="";
+function sendMessage(){
+
+ const input = document.getElementById("chatInput");
+
+ const text = input.value.trim();
+
+ if(!text || !roomJoined)return;
+
+ const payload = {
+  name:getName(),
+  text:text
+ };
+
+ addMessage(payload.name,payload.text);
+
+ sendEvent("chat",payload);
+
+ input.value = "";
+
 }
 
-$("create").onclick=createRoom;
-$("join").onclick=joinRoom;
-$("load").onclick=loadVideo;
-$("send").onclick=sendChat;
-$("message").addEventListener("keydown",e=>{
-  if(e.key==="Enter")sendChat();
+// ENTER TO SEND
+
+document.getElementById("chatInput")
+.addEventListener("keydown",(event)=>{
+
+ if(event.key === "Enter"){
+  sendMessage();
+ }
+
 });
+
+// =================================
+// COPY ROOM CODE
+// =================================
+
+async function copyCode(){
+
+ try{
+
+  await navigator.clipboard.writeText(currentRoom);
+  alert("Đã sao chép mã phòng!");
+
+ }catch{
+
+  alert("Mã phòng: " + currentRoom);
+
+ }
+
+}
+
+// =================================
+// LEAVE ROOM
+// =================================
+
+async function leaveRoom(){
+
+ if(channel){
+  await db.removeChannel(channel);
+ }
+
+ channel = null;
+ roomJoined = false;
+ currentRoom = "";
+ lastVideoUrl = "";
+
+ player.pause();
+
+ if(hls){
+  hls.destroy();
+  hls = null;
+ }
+
+ player.removeAttribute("src");
+ player.load();
+
+ document.getElementById("messages").innerHTML = "";
+
+ document.getElementById("watch")
+ .classList.add("hidden");
+
+ document.getElementById("home")
+ .classList.remove("hidden");
+
+ statusBox.textContent = "Đã rời phòng.";
+
+}
+
+// =================================
+// END
+// =================================
+
 </script>
+
 </body>
 </html>
