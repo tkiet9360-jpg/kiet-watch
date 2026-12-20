@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -23,7 +22,26 @@ label{font-size:11px;color:#bdeaff}
 #lobby{max-width:420px;margin:8px auto}
 #lobby h2{font-size:17px;margin:4px 0 12px}
 #lobby button{width:100%}
-#roomLayout{display:grid;grid-template-columns:1.6fr 1fr;gap:7px;align-items:start}
+#topControls{margin-bottom:7px;padding:8px}
+#cameraPanel{margin:0}
+#topControls .cameraTop{display:flex;justify-content:space-between;align-items:center;gap:6px}
+#topControls .cameraTop h3{font-size:13px;margin:2px 0 8px}
+#topControls .cameraControls{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+#topControls .cameraControls button{flex:1;min-width:105px}
+#cameraStatus{font-size:10px;color:#bdeaff;margin:5px 0}
+#cameraGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,145px));gap:7px;margin-top:7px}
+#roomLayout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);gap:0;align-items:stretch;background:rgba(8,25,43,.83);border:1px solid #ffffff30;border-radius:13px;overflow:hidden;box-shadow:0 5px 15px #0003}
+#videoPanel{min-width:0;padding:8px;background:rgba(0,0,0,.12)}
+#chatPanel{min-width:0;padding:8px;border:0;border-left:1px solid #ffffff30;border-radius:0;margin:0;box-shadow:none;background:transparent;display:flex;flex-direction:column}
+#chatPanel h3{margin:2px 0 8px}
+#messages{flex:1;min-height:170px;height:clamp(170px,25vw,360px)}
+.adminControlsGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;align-items:end}
+.adminControlsGrid>div{min-width:0}
+.adminControlsGrid input{font-size:11px;padding:7px}
+.adminControlsGrid button{width:100%;min-height:34px}
+.adminControlsGrid .clearVideoBtn{background:#ffd0d0;grid-column:1/-1}
+#adminPanel{padding:8px;margin-top:8px}
+#adminPanel h3{font-size:13px;margin:2px 0 8px}
 #playerWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
 #videoPlayer,#youtubeFrame,#websiteFrame{width:100%;height:100%;border:0;background:#000}
 #videoPlayer{object-fit:contain}
@@ -61,13 +79,6 @@ label{font-size:11px;color:#bdeaff}
 #roomCode{color:#83dcff}
 #adminPanel{padding:8px;margin-top:7px}
 #adminPanel h3,#chatPanel h3{font-size:13px;margin:2px 0 8px}
-#cameraPanel{margin-top:7px}
-.cameraTop{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.cameraTop h3{font-size:13px;margin:2px 0 8px}
-.cameraControls{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
-.cameraControls button{flex:1;min-width:105px}
-#cameraStatus{font-size:10px;color:#bdeaff;margin:5px 0}
-#cameraGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .cameraTile{position:relative;background:#061522;border:1px solid #ffffff30;border-radius:10px;overflow:hidden;min-height:110px;aspect-ratio:4/3}
 .cameraTile video{width:100%;height:100%;object-fit:cover;display:block}
 .cameraTile span{position:absolute;left:5px;bottom:5px;background:#000a;padding:4px 7px;border-radius:6px;font-size:10px}
@@ -78,20 +89,25 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
 header h1{font-size:21px}
 header p{font-size:8px}
 main{padding:4px}
-#roomLayout{grid-template-columns:1fr;gap:5px}
+#roomLayout{grid-template-columns:1fr;gap:0}
+#chatPanel{border-left:0;border-top:1px solid #ffffff30}
+#videoPanel{padding:7px}
+.adminControlsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#messages{height:210px;min-height:210px}
+#cameraGrid{grid-template-columns:repeat(auto-fill,minmax(95px,1fr))}
 .panel{padding:8px;margin-bottom:5px;border-radius:11px}
 #playerWrap{border-radius:9px}
 #messages{height:175px}
-#chatPanel{padding:8px}
 #emojiPicker{grid-template-columns:repeat(8,minmax(0,1fr))}
 #emojiPicker button{font-size:19px;padding:5px 1px}
 #lobby{margin:5px auto}
 #lobby h2{font-size:16px}
 .roomTop{margin-bottom:5px}
-#adminPanel{margin-top:6px}
+#adminPanel{margin-top:8px}
 }
 @media(max-width:380px){
-#messages{height:155px}
+#messages{height:175px;min-height:175px}
+.adminControlsGrid{grid-template-columns:1fr}
 #emojiPicker{grid-template-columns:repeat(7,minmax(0,1fr))}
 .message{font-size:11px}
 }
@@ -120,17 +136,9 @@ main{padding:4px}
 <h2>🏝️ PHÒNG <span id="roomCode"></span></h2>
 <button id="leaveBtn">Rời phòng</button>
 </div>
-<div id="roomLayout">
-<section class="panel">
-<div id="playerWrap">
-<video id="videoPlayer" class="hidden" playsinline controls></video>
-<iframe id="youtubeFrame" class="hidden" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-<iframe id="websiteFrame" class="hidden" allowfullscreen></iframe>
-<div id="emptyPlayer"><strong>🎥</strong><h3>KIỆT WATCH</h3><p>Đang chờ Admin chọn video...</p></div>
-</div>
-<div id="playerStatus">Chưa có video.</div>
 
-<section id="cameraPanel" class="panel">
+<section id="topControls" class="panel">
+<div id="cameraPanel">
 <div class="cameraTop">
 <h3>📹 CAMERA PHÒNG</h3>
 <span id="cameraCount" style="font-size:10px;color:#bdeaff">1 người</span>
@@ -138,8 +146,24 @@ main{padding:4px}
 <div class="cameraControls">
 <button id="cameraBtn">📷 BẬT CAMERA</button>
 <button id="micBtn">🎙️ BẬT MICRO</button>
+<button id="avatarBtn" type="button">📷 ĐỔI AVT</button>
 </div>
 <div id="cameraStatus">Camera và micro đang tắt.</div>
+</div>
+
+<section id="adminPanel" class="hidden">
+<h3>👑 BẢNG ĐIỀU KHIỂN ADMIN</h3>
+<div class="adminControlsGrid">
+<div><label>📁 Chọn video từ iPhone</label><input id="uploadInput" type="file" accept="video/*,.mp4,.mov,.m4v,.webm"><button id="uploadBtn">⬆️ TẢI VIDEO LÊN VÀ PHÁT</button></div>
+<div><label>Link YouTube</label><input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=..."><button id="youtubeBtn">Phát YouTube</button></div>
+<div><label>Link video trực tiếp MP4</label><input id="directUrl" placeholder="https://example.com/video.mp4"><button id="directBtn">Phát video trực tiếp</button></div>
+<div><label>Website có hỗ trợ nhúng</label><input id="websiteUrl" placeholder="https://example.com"><button id="websiteBtn">Mở website</button></div>
+<button id="clearBtn" class="clearVideoBtn">DỪNG VIDEO</button>
+</div>
+<div id="progress" class="hidden"><div id="progressBar"></div></div>
+<div id="uploadText"></div>
+</section>
+
 <div id="cameraGrid">
 <div class="cameraTile" id="selfTile">
 <div class="camPlaceholder">👤</div>
@@ -149,33 +173,22 @@ main{padding:4px}
 </div>
 </section>
 
-<section id="adminPanel" class="panel hidden">
-<h3>👑 BẢNG ĐIỀU KHIỂN ADMIN</h3>
-<label>📁 Chọn video từ iPhone</label>
-<input id="uploadInput" type="file" accept="video/*,.mp4,.mov,.m4v,.webm">
-<button id="uploadBtn" style="width:100%">⬆️ TẢI VIDEO LÊN VÀ PHÁT</button>
-<div id="progress" class="hidden"><div id="progressBar"></div></div>
-<div id="uploadText"></div>
-<hr style="border-color:#ffffff20;margin:9px 0">
-<label>Link YouTube</label>
-<input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=...">
-<button id="youtubeBtn" style="width:100%">Phát YouTube</button>
-<label style="display:block;margin-top:9px">Link video trực tiếp MP4</label>
-<input id="directUrl" placeholder="https://example.com/video.mp4">
-<button id="directBtn" style="width:100%">Phát video trực tiếp</button>
-<label style="display:block;margin-top:9px">Website có hỗ trợ nhúng</label>
-<input id="websiteUrl" placeholder="https://example.com">
-<button id="websiteBtn" style="width:100%">Mở website</button>
-<button id="clearBtn" style="width:100%;margin-top:9px;background:#ffd0d0">DỪNG VIDEO</button>
-</section>
+<div id="roomLayout">
+<section id="videoPanel">
+<div id="playerWrap">
+<video id="videoPlayer" class="hidden" playsinline controls></video>
+<iframe id="youtubeFrame" class="hidden" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe id="websiteFrame" class="hidden" allowfullscreen></iframe>
+<div id="emptyPlayer"><strong>🎥</strong><h3>KIỆT WATCH</h3><p>Đang chờ Admin chọn video...</p></div>
+</div>
+<div id="playerStatus">Chưa có video.</div>
 </section>
 
-<section id="chatPanel" class="panel">
+<section id="chatPanel">
 <h3>💬 CHAT NHÓM</h3>
 <div class="myProfile">
 <img id="myAvatar" class="avatar avatarDefault" alt="Avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='25' fill='%2328516b'/%3E%3Ctext x='25' y='34' text-anchor='middle' font-size='27'%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E">
 <div class="profileInfo"><strong id="myName">Người xem</strong><small>Avatar của bạn</small></div>
-<button id="avatarBtn" type="button">📷 Đổi AVT</button>
 <input id="avatarInput" type="file" accept="image/*">
 </div>
 <div id="messages"></div>
@@ -205,7 +218,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
 let channel=null,room="",name="",admin=false,currentVideo=null,currentType="",lastSync=0,myAvatar="",avatarByName={};
-let adminRooms=[];
+let adminRooms=JSON.parse(localStorage.getItem("kw_admin_rooms")||"[]");
 let localId="";
 let cameraStream=null,micStream=null;
 let cameraOn=false,micOn=false;
