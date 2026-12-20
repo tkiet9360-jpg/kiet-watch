@@ -3,657 +3,445 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0876bd">
-<title>KIỆT WATCH - Kaia Island</title>
-
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1679ad">
+<title>KIỆT WATCH — Kaia Island</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="https://www.youtube.com/iframe_api"></script>
-
 <style>
+:root{--vh:100dvh;--glass:rgba(5,55,86,.82)}
 *{box-sizing:border-box}
-:root{
- --blue:#0876bd;
- --app-height:100dvh;
-}
-html,body{
- margin:0;width:100%;min-height:100%;
- font-family:Arial,sans-serif;color:white;
-}
+html,body{margin:0;min-height:100%;font-family:system-ui,-apple-system,Arial,sans-serif;color:#fff}
 body{
- padding:12px;
- background:
- linear-gradient(180deg,#063b6040,#002e4d75),
- url("https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=2200&q=90")
- center/cover fixed;
+ background:linear-gradient(180deg,rgba(0,55,91,.08),rgba(0,32,57,.72)),
+ url("https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=2200&q=90") center/cover fixed;
+ padding:12px
 }
 button,input{font:inherit}
 button{
- width:100%;min-height:45px;padding:11px;
- margin:6px 0;border:3px solid white;border-radius:17px;
- color:#67431d;font-weight:1000;
- background:linear-gradient(#fff4b9,#ffd35c 55%,#eca52b);
- box-shadow:0 4px 0 #a66a22,0 7px 12px #002b4c66,inset 0 3px 0 #fff;
- cursor:pointer;
+ border:2px solid #fff;border-radius:15px;padding:11px 14px;min-height:43px;
+ color:#17415c;font-weight:850;background:linear-gradient(#fff4c9,#ffd46a 55%,#efa52c);
+ box-shadow:0 4px 0 #9b6427,0 7px 14px #001e3566,inset 0 2px 0 #fff;
+ cursor:pointer
 }
 button:active{transform:translateY(2px)}
-button.blue{
- background:linear-gradient(#e6fbff,#82e0f6,#39aed9);
- color:#07527a;box-shadow:0 4px 0 #237caa;
-}
-button.green{
- background:linear-gradient(#e4ffd9,#8bea70,#37bd55);
- color:#145d30;box-shadow:0 4px 0 #26833a;
-}
-button.red{
- background:linear-gradient(#ffe4ee,#ff91ae,#ed4774);
- color:#8d2340;box-shadow:0 4px 0 #a52d50;
-}
-button.purple{
- background:linear-gradient(#f1e9ff,#c1a5ff,#9270e9);
- color:#4c3689;box-shadow:0 4px 0 #6248a8;
-}
+button.blue{background:linear-gradient(#e8fbff,#9ce6f7,#45b6dc);box-shadow:0 4px 0 #247ca2}
+button.pink{background:linear-gradient(#fff0f5,#ffb3ca,#f36e99);box-shadow:0 4px 0 #a94366}
+button.green{background:linear-gradient(#efffe5,#a9ed8d,#59c65b);box-shadow:0 4px 0 #34863b}
 input{
- width:100%;min-width:0;padding:13px;margin:6px 0;
- border:2px solid #d9f5ff;border-radius:14px;
- background:#f5fcff;color:#173c54;font-weight:700;
+ width:100%;min-width:0;border:2px solid #c9f0ff;border-radius:13px;
+ padding:12px;background:#f7fdff;color:#143b52;font-size:16px;outline:none
 }
-.wrap{
- max-width:1450px;margin:auto;
- display:grid;gap:13px;
- grid-template-columns:300px minmax(0,1fr) 320px;
- grid-template-areas:
- "head head head"
- "login welcome welcome"
- "room room room"
- "watch watch chat";
- align-items:start;
-}
-header{grid-area:head;text-align:center;padding:8px}
-.logo{
- font-size:clamp(34px,5vw,58px);font-weight:1000;
- text-shadow:0 5px 0 #0753a0,0 9px 18px #002c57;
-}
-.sub{
- display:inline-block;margin-top:8px;padding:9px 22px;
- border:2px solid #ffdf9b;border-radius:25px;
- background:linear-gradient(#d68a3b,#8e4b20);
- box-shadow:0 4px 0 #643718;font-size:12px;font-weight:1000;
-}
-.card{
- min-width:0;padding:16px;border-radius:22px;
- border:3px solid #ffffffdd;
- background:linear-gradient(145deg,rgba(8,91,139,.91),rgba(2,43,78,.94));
- box-shadow:0 8px 0 #002b4c66,0 13px 30px #00253d66;
- backdrop-filter:blur(12px);
-}
-#login{grid-area:login}
-#welcome{
- grid-area:welcome;text-align:center;min-height:230px;
- display:flex;align-items:center;justify-content:center;
- flex-direction:column;
-}
-#roomPanel{grid-area:room}
-#watchPanel{grid-area:watch}
-#chatPanel{grid-area:chat}
-h2{font-size:20px;margin:0 0 12px}
-.small{
- font-size:11px;font-weight:1000;letter-spacing:1.3px;
- color:#d8f5ff;margin-bottom:10px;
-}
-.welcome-title{
- font-size:clamp(23px,4vw,40px);
- font-weight:1000;text-shadow:0 4px 8px #003;
-}
-.welcome-desc{line-height:1.7;max-width:600px}
-.orb{
- width:85px;height:85px;border-radius:50%;margin:10px;
- background:radial-gradient(circle at 30% 25%,white,#8ce7ff 25%,#1688ce 65%,#07528c);
- border:5px solid white;box-shadow:0 7px 0 #06436c,0 12px 20px #002b4b88;
-}
+input:focus{border-color:#ffdb75;box-shadow:0 0 0 3px #ffdb7544}
+.shell{max-width:1400px;margin:auto;display:grid;gap:12px}
+header{text-align:center;padding:4px 0 8px}
+.brand{font-size:clamp(30px,5vw,54px);font-weight:1000;letter-spacing:1px;text-shadow:0 4px 0 #075184,0 8px 18px #002b48}
+.tag{display:inline-block;margin-top:5px;padding:7px 17px;border:2px solid #ffe3a2;border-radius:30px;background:linear-gradient(#b8793e,#77421e);font-size:11px;font-weight:900;letter-spacing:1.4px;box-shadow:0 4px 0 #492b17}
+.panel{min-width:0;border:2px solid rgba(255,255,255,.78);border-radius:20px;padding:15px;background:linear-gradient(145deg,rgba(12,100,145,.88),var(--glass));box-shadow:0 7px 0 #002d4d66,0 15px 28px #00263e66;backdrop-filter:blur(12px)}
+.panel h2{font-size:18px;margin:0 0 10px}
+.eyebrow{font-size:10px;font-weight:950;letter-spacing:1.5px;color:#d8f4ff;margin-bottom:8px}
+.lobby{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:12px}
+.intro{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;min-height:260px}
+.sunball{width:78px;height:78px;border:5px solid white;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff,#a9f2ff 24%,#249bd1 65%,#07578f);box-shadow:0 6px 0 #06436b,0 12px 20px #002b4b88;margin-bottom:12px}
+.intro strong{font-size:clamp(22px,3.5vw,38px);text-shadow:0 3px 8px #002b45}
+.intro p{max-width:520px;line-height:1.6;color:#e7f8ff}
+.actions{display:grid;gap:8px}
+.actions button{width:100%}
+.joinrow{display:grid;grid-template-columns:1fr auto;gap:7px}
+.joinrow button{white-space:nowrap}
+.note{font-size:12px;color:#d7effa;line-height:1.5;margin-top:7px}
 .hidden{display:none!important}
-#roomPanel{
- display:flex;align-items:center;justify-content:space-between;gap:10px;
-}
-.room{font-size:27px;letter-spacing:5px;color:#ffe48a;font-weight:1000}
-#roomPanel button{max-width:170px}
-.status{font-size:12px;color:#d9f5ff;min-height:18px;margin-top:5px}
-#video{
- display:block;width:100%;aspect-ratio:16/9;height:auto;
- border:3px solid #e6f8ff;border-radius:15px;background:#00162c;
- object-fit:contain;
-}
-#ytWrap{
- width:100%;aspect-ratio:16/9;overflow:hidden;
- border:3px solid #e6f8ff;border-radius:15px;background:#00162c;
-}
-#ytplayer,#ytplayer iframe{
- display:block;width:100%!important;height:100%!important;
-}
-.controls{
- display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
- gap:7px;margin-top:8px;
-}
-.controls button{margin:0;padding:9px 3px;font-size:12px}
-.messages{
- height:380px;overflow-y:auto;padding:10px;
- background:#002d4c88;border:1px solid #ffffff55;border-radius:15px;
- overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-}
-.msg{
- margin:7px 0;padding:10px 12px;border-radius:13px;
- background:linear-gradient(135deg,#fff,#d7f1ff);
- color:#18415b;overflow-wrap:anywhere;
-}
-.msg b{color:#075d9b}
-.chat-send{
- display:grid;grid-template-columns:minmax(0,1fr) 55px;gap:6px;
-}
-.chat-send input{margin:7px 0}
-.chat-send button{margin:7px 0}
-.footer{text-align:center;padding:18px;font-weight:900;text-shadow:0 2px 5px #002}
-
-/* Giao diện khi đã vào phòng trên máy tính */
-#mainWrap.in-room{
- grid-template-columns:minmax(0,1fr) 320px;
- grid-template-areas:"head head" "room room" "watch chat";
-}
-#mainWrap.in-room #login,
-#mainWrap.in-room #welcome{display:none}
-
-/* iPhone và điện thoại */
-@media(max-width:700px){
- html,body{width:100%;min-height:100%}
+.roombar{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.roomcode{font-size:25px;letter-spacing:5px;font-weight:1000;color:#ffe18b}
+.roommeta{font-size:11px;color:#d9f2ff;margin-top:3px}
+.roombar button{min-height:36px;padding:7px 12px}
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:12px;align-items:stretch}
+.video-panel,.chat-panel{min-height:0}
+.video-frame{width:100%;aspect-ratio:16/9;background:#001a2b;border:2px solid #e6f8ff;border-radius:13px;overflow:hidden;position:relative}
+#mp4Player{width:100%;height:100%;object-fit:contain;background:#00111e}
+#youtubeMount,#youtubeMount iframe{width:100%;height:100%;display:block}
+.video-placeholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;color:#bdeaff;font-weight:800}
+.video-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:8px}
+.video-controls button{padding:8px 4px;min-height:37px;font-size:12px}
+.video-status{font-size:11px;color:#d7f2ff;min-height:17px;margin-top:7px}
+.chat-panel{display:flex;flex-direction:column;min-height:360px}
+.people{font-size:11px;color:#d8f2ff;margin:-3px 0 8px}
+.messages{flex:1;min-height:170px;max-height:430px;overflow-y:auto;padding:9px;border:1px solid #ffffff55;border-radius:13px;background:#002b4788;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.message{padding:8px 10px;margin:6px 0;border-radius:12px;background:linear-gradient(135deg,#fff,#dff4ff);color:#19445d;overflow-wrap:anywhere;font-size:13px}
+.message .who{font-weight:900;color:#0871a8;display:block;font-size:11px;margin-bottom:3px}
+.message.system{background:#fff1c9;color:#72501d;text-align:center;font-size:11px}
+.composer{display:grid;grid-template-columns:minmax(0,1fr) 48px;gap:6px;margin-top:7px}
+.composer input{min-width:0}
+.composer button{padding:8px;min-height:44px}
+.status{font-size:12px;color:#d9f3ff;min-height:18px;margin-top:7px}
+footer{text-align:center;padding:15px 0 5px;font-size:11px;font-weight:850;text-shadow:0 2px 5px #002}
+@media(max-width:760px){
  body{padding:7px;background-attachment:scroll}
- .wrap{
-  display:grid;grid-template-columns:minmax(0,1fr);
-  grid-template-areas:"head" "login" "welcome" "room" "watch" "chat";
-  gap:9px;
- }
- .card{padding:12px;border-radius:16px}
- .logo{font-size:30px}
- .sub{font-size:9px;padding:7px 12px}
- #welcome{min-height:180px}
- .messages{height:260px}
- .controls{grid-template-columns:repeat(2,minmax(0,1fr))}
- #roomPanel{flex-wrap:wrap}
- #roomPanel button{max-width:none}
-
- /* Chế độ phòng: video trên, chat dưới */
- body.in-room-mode{
-  overflow:hidden;
-  height:var(--app-height);
-  min-height:0;
-  padding:5px;
- }
- #mainWrap.in-room{
-  width:100%;
-  height:calc(var(--app-height) - 10px);
-  max-height:calc(var(--app-height) - 10px);
-  min-height:0;
-  overflow:hidden;
-  display:grid;
-  grid-template-columns:minmax(0,1fr);
-  grid-template-rows:auto auto minmax(150px,.9fr) minmax(130px,1.1fr);
-  grid-template-areas:"head" "room" "watch" "chat";
-  gap:6px;
-  align-items:stretch;
- }
- #mainWrap.in-room header{padding:1px}
- #mainWrap.in-room .logo{font-size:23px}
- #mainWrap.in-room .sub{
-  font-size:8px;padding:4px 9px;margin-top:3px;
- }
- #mainWrap.in-room #roomPanel{
-  padding:5px 9px;min-height:40px;gap:5px;
- }
- #mainWrap.in-room #roomPanel .small{
-  font-size:8px;margin:0;
- }
- #mainWrap.in-room #roomPanel .room{
-  font-size:16px;letter-spacing:3px;
- }
- #mainWrap.in-room #roomPanel .status{display:none}
- #mainWrap.in-room #roomPanel button{
-  width:auto;min-height:30px;padding:4px 9px;
-  margin:0;font-size:10px;
- }
-
- #mainWrap.in-room #watchPanel{
-  grid-area:watch;min-height:0;min-width:0;
-  overflow-y:auto;overscroll-behavior:contain;
-  padding:7px;display:flex;flex-direction:column;
- }
- #mainWrap.in-room #watchPanel .small{
-  font-size:9px;margin-bottom:3px;flex-shrink:0;
- }
- #mainWrap.in-room #watchPanel h2{display:none}
- #mainWrap.in-room #video,
- #mainWrap.in-room #ytWrap{
-  width:100%;height:auto;max-height:100%;
-  aspect-ratio:16/9;flex-shrink:0;
- }
- #mainWrap.in-room #ytplayer{
-  width:100%!important;height:100%!important;
- }
- #mainWrap.in-room #videoUrl{
-  padding:7px;margin:3px 0;font-size:11px;flex-shrink:0;
- }
- #mainWrap.in-room #loadBtn{
-  min-height:28px;padding:4px;margin:2px 0;
-  font-size:10px;flex-shrink:0;
- }
- #mainWrap.in-room .controls{
-  grid-template-columns:repeat(4,minmax(0,1fr));
-  gap:4px;margin-top:4px;flex-shrink:0;
- }
- #mainWrap.in-room .controls button{
-  min-height:28px;padding:4px 1px;margin:0;
-  border-radius:10px;font-size:9px;border-width:2px;
- }
- #mainWrap.in-room #videoStatus{
-  font-size:9px;min-height:12px;margin-top:3px;
- }
-
- /* Chat nằm bên dưới video, không đè lên video */
- #mainWrap.in-room #chatPanel{
-  grid-area:chat;min-height:0;min-width:0;
-  height:100%;overflow:hidden;
-  display:flex;flex-direction:column;
-  padding:8px;margin:0;
- }
- #mainWrap.in-room #chatPanel .small{
-  font-size:9px;margin-bottom:3px;flex-shrink:0;
- }
- #mainWrap.in-room #chatPanel h2{
-  font-size:14px;margin:0 0 5px;flex-shrink:0;
- }
- #mainWrap.in-room .messages{
-  flex:1 1 0;min-height:0;height:auto;max-height:none;
-  overflow-y:auto;overscroll-behavior:contain;
-  -webkit-overflow-scrolling:touch;
- }
- #mainWrap.in-room .chat-send{
-  flex:0 0 auto;
-  grid-template-columns:minmax(0,1fr) 48px;
-  gap:5px;padding-bottom:env(safe-area-inset-bottom);
- }
- #mainWrap.in-room .chat-send input{
-  padding:10px;margin:5px 0;font-size:16px;
- }
- #mainWrap.in-room .chat-send button{
-  min-height:40px;margin:5px 0;
- }
- body.in-room-mode .footer{display:none}
+ .lobby{grid-template-columns:1fr}
+ .intro{min-height:170px;padding:12px}
+ .sunball{width:58px;height:58px}
+ .panel{padding:11px;border-radius:16px}
+ .brand{font-size:29px}
+ .tag{font-size:9px;padding:6px 12px}
+ .workspace{grid-template-columns:1fr}
+ .chat-panel{min-height:300px}
+ .messages{max-height:none}
 }
-
-/* Xoay ngang điện thoại */
-@media(orientation:landscape) and (max-width:950px){
- body.in-room-mode{
-  overflow:hidden;
-  height:var(--app-height);
+@media(max-width:760px) and (orientation:portrait){
+ body.in-room{height:var(--vh);min-height:0;overflow:hidden;padding:5px}
+ body.in-room .shell{
+  height:calc(var(--vh) - 10px);min-height:0;overflow:hidden;
+  grid-template-rows:auto auto minmax(0,.92fr) minmax(0,1.08fr);gap:6px
  }
- #mainWrap.in-room{
-  height:calc(var(--app-height) - 10px);
-  max-height:calc(var(--app-height) - 10px);
-  grid-template-columns:minmax(0,1.15fr) minmax(220px,.85fr);
-  grid-template-rows:auto auto minmax(0,1fr);
-  grid-template-areas:"head head" "room room" "watch chat";
- }
- #mainWrap.in-room #watchPanel,
- #mainWrap.in-room #chatPanel{height:100%;min-height:0}
- #mainWrap.in-room .messages{height:auto;flex:1;min-height:0}
- #mainWrap.in-room #video,
- #mainWrap.in-room #ytWrap{max-height:38vh}
+ body.in-room header{padding:0}
+ body.in-room .brand{font-size:22px}
+ body.in-room .tag{font-size:8px;padding:3px 9px;margin-top:2px}
+ body.in-room .roombar{padding:5px 8px}
+ body.in-room .roomcode{font-size:17px}
+ body.in-room .roommeta{display:none}
+ body.in-room .roombar button{font-size:10px;min-height:29px;padding:4px 9px}
+ body.in-room .workspace{display:contents}
+ body.in-room .video-panel{grid-row:3;min-height:0;overflow-y:auto;padding:7px}
+ body.in-room .chat-panel{grid-row:4;min-height:0;overflow:hidden;padding:8px}
+ body.in-room .video-panel .eyebrow{margin-bottom:4px}
+ body.in-room .video-frame{flex:none;max-height:100%}
+ body.in-room .video-controls{gap:4px;margin-top:5px}
+ body.in-room .video-controls button{font-size:9px;min-height:29px;padding:4px 1px}
+ body.in-room .video-status{font-size:9px;margin-top:3px}
+ body.in-room .chat-panel h2{font-size:14px;margin-bottom:4px}
+ body.in-room .people{font-size:9px;margin-bottom:5px}
+ body.in-room .messages{min-height:0;max-height:none}
+ body.in-room .composer{flex:none;margin-top:5px;padding-bottom:env(safe-area-inset-bottom)}
+ body.in-room .composer input{font-size:16px;padding:9px}
+ body.in-room footer{display:none}
+}
+@media(max-width:950px) and (orientation:landscape){
+ body.in-room{height:var(--vh);overflow:hidden;padding:5px}
+ body.in-room .shell{height:calc(var(--vh) - 10px);grid-template-rows:auto auto minmax(0,1fr);gap:6px;overflow:hidden}
+ body.in-room .brand{font-size:22px}
+ body.in-room .tag{font-size:8px;padding:3px 9px}
+ body.in-room .workspace{grid-template-columns:minmax(0,1.2fr) minmax(220px,.8fr);min-height:0}
+ body.in-room .video-panel,body.in-room .chat-panel{min-height:0;overflow:hidden}
+ body.in-room .messages{max-height:none}
+ body.in-room .video-frame{max-height:42vh}
+ body.in-room footer{display:none}
 }
 </style>
 </head>
-
 <body>
-<div class="wrap" id="mainWrap">
+<div class="shell" id="app">
+ <header>
+  <div class="brand">👑 KIỆT WATCH</div>
+  <div class="tag">KAIA ISLAND · WATCH TOGETHER</div>
+ </header>
 
-<header>
- <div class="logo">👑 KIỆT WATCH ▶</div>
- <div class="sub">KAIA ISLAND • WATCH TOGETHER • REALTIME</div>
-</header>
+ <section class="lobby" id="lobby">
+  <div class="panel">
+   <div class="eyebrow">🌴 BẮT ĐẦU CUỘC HẸN</div>
+   <h2>Đặt tên người xem</h2>
+   <input id="nameInput" maxlength="20" autocomplete="nickname" placeholder="Nhập tên hiển thị của bạn">
+   <div class="actions">
+    <button id="createBtn">🏠 TẠO PHÒNG MỚI</button>
+    <div class="eyebrow" style="margin:7px 0 0">HOẶC THAM GIA PHÒNG</div>
+    <div class="joinrow">
+     <input id="roomInput" maxlength="8" placeholder="Mã phòng">
+     <button class="blue" id="joinBtn">VÀO PHÒNG</button>
+    </div>
+   </div>
+   <div class="status" id="lobbyStatus">Đang kết nối dịch vụ...</div>
+   <div class="note">Tên hiển thị do người tham gia tự chọn. Không cần tạo tài khoản.</div>
+  </div>
+  <div class="panel intro">
+   <div class="sunball"></div>
+   <strong>HẸN NHAU Ở KAIA!</strong>
+   <p>Tạo phòng riêng, mời bạn bè bằng mã phòng, cùng xem video và trò chuyện trong một không gian.</p>
+  </div>
+ </section>
 
-<section class="card" id="login">
- <div class="small">🌴 BẮT ĐẦU CUỘC HẸN</div>
- <h2>✨ Tạo phòng mới</h2>
- <button id="createBtn">🏠 TẠO PHÒNG</button>
- <h3>🚪 Tham gia phòng</h3>
- <input id="roomInput" placeholder="Nhập mã phòng">
- <button id="joinBtn" class="blue">➜ VÀO PHÒNG</button>
- <div class="status" id="status">Đang khởi tạo...</div>
-</section>
+ <section class="panel roombar hidden" id="roomBar">
+  <div>
+   <div class="eyebrow">MÃ PHÒNG CỦA BẠN</div>
+   <div class="roomcode" id="roomCode">------</div>
+   <div class="roommeta" id="roomMeta"></div>
+  </div>
+  <button class="pink" id="leaveBtn">RỜI PHÒNG</button>
+ </section>
 
-<section class="card" id="welcome">
- <div class="orb"></div>
- <div class="welcome-title">CHÀO MỪNG ĐẾN KAIA ISLAND!</div>
- <p class="welcome-desc">Cùng bạn bè tạo phòng, xem video và trò chuyện trong KIỆT WATCH.</p>
-</section>
+ <main class="workspace hidden" id="workspace">
+  <section class="panel video-panel">
+   <div class="eyebrow">🎬 VIDEO ROOM</div>
+   <input id="videoUrl" placeholder="Dán link YouTube hoặc link MP4 trực tiếp">
+   <button id="loadBtn">▶ TẢI VIDEO (CHỈ ADMIN)</button>
+   <div class="video-frame">
+    <div id="videoPlaceholder" class="video-placeholder">Chờ Admin tải video vào phòng…</div>
+    <video id="mp4Player" class="hidden" controls playsinline webkit-playsinline></video>
+    <div id="youtubeMount" class="hidden"></div>
+   </div>
+   <div class="video-controls">
+    <button class="green" id="playBtn">▶ PHÁT</button>
+    <button class="pink" id="pauseBtn">Ⅱ DỪNG</button>
+    <button class="blue" id="backBtn">−10 GIÂY</button>
+    <button class="blue" id="forwardBtn">+10 GIÂY</button>
+   </div>
+   <div class="video-status" id="videoStatus">Chưa có video.</div>
+  </section>
 
-<section class="card hidden" id="roomPanel">
- <div>
-  <div class="small">MÃ PHÒNG</div>
-  <div class="room" id="roomCode">------</div>
-  <div class="status" id="role"></div>
- </div>
- <button class="red" id="leaveBtn">↩ RỜI PHÒNG</button>
-</section>
-
-<section class="card hidden" id="watchPanel">
- <div class="small">🎬 VIDEO ROOM</div>
- <input id="videoUrl" placeholder="Dán link YouTube hoặc MP4">
- <button id="loadBtn">▶ TẢI VIDEO</button>
- <video id="video" controls playsinline webkit-playsinline class="hidden"></video>
- <div id="ytWrap" class="hidden"><div id="ytplayer"></div></div>
- <div class="controls">
-  <button id="playBtn" class="green">▶ PHÁT</button>
-  <button id="pauseBtn" class="red">Ⅱ DỪNG</button>
-  <button id="backBtn" class="blue">◀ LÙI 10S</button>
-  <button id="forwardBtn" class="blue">TIẾN 10S ▶</button>
- </div>
- <div class="status" id="videoStatus">Chưa có video.</div>
-</section>
-
-<section class="card hidden" id="chatPanel">
- <div class="small">💬 GROUP CHAT</div>
- <h2>Trò chuyện cùng mọi người</h2>
- <div class="messages" id="messages"></div>
- <div class="chat-send">
-  <input id="chatInput" placeholder="Nhập tin nhắn...">
-  <button id="sendBtn" class="purple">➤</button>
- </div>
-</section>
-
+  <section class="panel chat-panel">
+   <div class="eyebrow">💬 GROUP CHAT</div>
+   <h2>Trò chuyện cùng mọi người</h2>
+   <div class="people" id="peopleCount">Đang ở trong phòng: 1</div>
+   <div class="messages" id="messages" aria-live="polite"></div>
+   <div class="composer">
+    <input id="chatInput" maxlength="500" placeholder="Nhập tin nhắn..." autocomplete="off">
+    <button class="blue" id="sendBtn" aria-label="Gửi tin nhắn">➤</button>
+   </div>
+  </section>
+ </main>
+ <footer>KIỆT WATCH © 2026 · KAIA ISLAND</footer>
 </div>
-
-<div class="footer">⭐ KIỆT WATCH © 2026 ⭐</div>
 
 <script>
 const SUPABASE_URL="https://mdbnbgxxxglzbfpgttrv.supabase.co";
 const SUPABASE_KEY="sb_publishable_yxUfYEmeMb3sZAvXLvRLXQ_eqK-XDCP";
-
 const $=id=>document.getElementById(id);
 
-let db=null,channel=null,room="",isAdmin=false;
-let myId=Math.random().toString(36).slice(2);
-let videoType="",youtubePlayer=null,youtubeReady=false;
+let db=null,channel=null,roomCode="",userName="",isAdmin=false;
+const myId=(crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2));
+let currentVideoUrl="",videoKind="",ytPlayer=null,ytReady=false,pendingYoutubeId=null;
+let knownPeople={};
 
-/* Theo dõi chiều cao thật của màn hình iPhone và bàn phím */
-function updateAppHeight(){
- const height=window.visualViewport
-  ? window.visualViewport.height
-  : window.innerHeight;
- document.documentElement.style.setProperty("--app-height",height+"px");
+function setHeight(){
+ const h=window.visualViewport?window.visualViewport.height:window.innerHeight;
+ document.documentElement.style.setProperty("--vh",h+"px");
 }
-updateAppHeight();
-window.addEventListener("resize",updateAppHeight);
-window.addEventListener("orientationchange",()=>{
- setTimeout(updateAppHeight,250);
-});
-if(window.visualViewport){
- window.visualViewport.addEventListener("resize",updateAppHeight);
-}
+setHeight();
+window.addEventListener("resize",setHeight);
+window.addEventListener("orientationchange",()=>setTimeout(setHeight,250));
+if(window.visualViewport)window.visualViewport.addEventListener("resize",setHeight);
 
 try{
+ if(!window.supabase)throw new Error("Không tải được thư viện Supabase");
  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
- $("status").textContent="🟢 KIỆT WATCH sẵn sàng.";
-}catch(e){
- $("status").textContent="🔴 Lỗi khởi tạo Supabase: "+e.message;
+ $("lobbyStatus").textContent="🟢 Sẵn sàng tạo hoặc tham gia phòng.";
+}catch(err){
+ $("lobbyStatus").textContent="🔴 "+err.message;
 }
 
-function makeCode(){
- return Math.random().toString(36).substring(2,8).toUpperCase();
+function safeName(){
+ const name=$("nameInput").value.trim().replace(/\s+/g," ");
+ if(!name){alert("Nhập tên hiển thị trước nhé!");$("nameInput").focus();return ""}
+ if(name.length>20){alert("Tên tối đa 20 ký tự.");return ""}
+ return name;
 }
-
-function sendEvent(event,payload){
+function makeRoomCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
+function send(event,payload){
  if(channel)channel.send({type:"broadcast",event,payload});
 }
-
-async function connectRoom(code,admin){
- if(!db)return;
- if(channel){
-  await db.removeChannel(channel);
-  channel=null;
+function addMessage(name,text,system=false){
+ const item=document.createElement("div");
+ item.className=system?"message system":"message";
+ if(system){item.textContent=text}
+ else{
+  const who=document.createElement("span");who.className="who";who.textContent=name;
+  const body=document.createElement("span");body.textContent=text;
+  item.append(who,body);
  }
- room=code;
- isAdmin=admin;
- $("status").textContent="Đang kết nối phòng...";
-
- channel=db.channel("kiet-watch-"+room,{
-  config:{broadcast:{self:false}}
+ $("messages").appendChild(item);
+ $("messages").scrollTop=$("messages").scrollHeight;
+}
+function renderPeople(){
+ const names=Object.values(knownPeople);
+ $("peopleCount").textContent="Đang ở trong phòng: "+Math.max(1,names.length)+(names.length?" · "+names.join(", "):"");
+}
+function updatePresence(){
+ knownPeople={};
+ const all=channel.presenceState();
+ Object.values(all).forEach(entries=>{
+  entries.forEach(entry=>{
+   if(entry.user_id)knownPeople[entry.user_id]=entry.name||"Người xem";
+  });
  });
-
+ renderPeople();
+}
+async function enterRoom(code,admin){
+ if(!db){$("lobbyStatus").textContent="Supabase chưa sẵn sàng.";return}
+ if(channel){await db.removeChannel(channel);channel=null}
+ roomCode=code;isAdmin=admin;
+ $("lobbyStatus").textContent="Đang kết nối phòng...";
+ channel=db.channel("kiet-watch-"+roomCode,{
+  config:{broadcast:{self:false},presence:{key:myId}}
+ });
  channel
- .on("broadcast",{event:"chat"},({payload})=>{
-  addMessage(payload.name,payload.text);
- })
- .on("broadcast",{event:"sync"},({payload})=>{
-  if(payload.sender!==myId)handleRemoteSync(payload);
- })
- .on("broadcast",{event:"video"},({payload})=>{
-  if(payload.sender!==myId)setVideo(payload.url,false);
- })
- .subscribe(state=>{
-  if(state==="SUBSCRIBED"){
-   $("mainWrap").classList.add("in-room");
-   document.body.classList.add("in-room-mode");
-
-   $("roomPanel").classList.remove("hidden");
-   $("watchPanel").classList.remove("hidden");
-   $("chatPanel").classList.remove("hidden");
-
-   $("roomCode").textContent=room;
-   $("role").textContent=isAdmin?"👑 Bạn là Admin":"👤 Thành viên";
-   $("status").textContent="🟢 Đã vào phòng.";
-   $("videoStatus").textContent="Đã kết nối phòng.";
-
-   updateAppHeight();
-   addMessage("Hệ thống","Đã vào phòng "+room);
-  }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){
-   $("status").textContent="🔴 Kết nối lỗi. Kiểm tra Supabase Realtime.";
-  }
- });
+  .on("broadcast",{event:"chat"},({payload})=>{
+   if(payload&&payload.sender!==myId)addMessage(payload.name||"Người xem",payload.text||"");
+  })
+  .on("broadcast",{event:"video"},({payload})=>{
+   if(payload&&payload.sender!==myId){
+    currentVideoUrl=payload.url||"";
+    $("videoUrl").value=currentVideoUrl;
+    loadVideo(currentVideoUrl,false);
+   }
+  })
+  .on("broadcast",{event:"control"},({payload})=>{
+   if(payload&&payload.sender!==myId)applyControl(payload);
+  })
+  .on("presence",{event:"sync"},updatePresence)
+  .on("presence",{event:"join"},({newPresences})=>{
+   updatePresence();
+   if(isAdmin&&currentVideoUrl&&newPresences&&newPresences.some(p=>p.user_id!==myId)){
+    setTimeout(()=>send("video",{sender:myId,url:currentVideoUrl}),500);
+   }
+  })
+  .on("presence",{event:"leave"},updatePresence)
+  .subscribe(async state=>{
+   if(state==="SUBSCRIBED"){
+    await channel.track({user_id:myId,name:userName,joined_at:new Date().toISOString()});
+    $("lobby").classList.add("hidden");
+    $("roomBar").classList.remove("hidden");
+    $("workspace").classList.remove("hidden");
+    document.body.classList.add("in-room");
+    $("roomCode").textContent=roomCode;
+    $("roomMeta").textContent=(isAdmin?"👑 Admin":"👤 Người xem")+" · "+userName;
+    $("videoStatus").textContent=isAdmin?"Bạn là Admin của phòng.":"Đang chờ Admin tải video.";
+    $("messages").innerHTML="";
+    knownPeople[myId]=userName;renderPeople();
+    addMessage("",userName+" đã vào phòng.",true);
+    setHeight();
+   }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){
+    $("lobbyStatus").textContent="Không kết nối được phòng. Kiểm tra Supabase Realtime.";
+   }
+  });
 }
 
 $("createBtn").onclick=()=>{
- connectRoom(makeCode(),true);
+ userName=safeName();if(!userName)return;
+ enterRoom(makeRoomCode(),true);
 };
-
 $("joinBtn").onclick=()=>{
+ userName=safeName();if(!userName)return;
  const code=$("roomInput").value.trim().toUpperCase();
- if(!code){
-  $("status").textContent="Hãy nhập mã phòng.";
-  return;
+ if(!/^[A-Z0-9]{4,8}$/.test(code)){
+  $("lobbyStatus").textContent="Mã phòng cần có từ 4 đến 8 chữ/số.";
+  $("roomInput").focus();return;
  }
- connectRoom(code,false);
+ enterRoom(code,false);
 };
-
 $("leaveBtn").onclick=async()=>{
  if(channel&&db)await db.removeChannel(channel);
- channel=null;
- room="";
- $("mainWrap").classList.remove("in-room");
- document.body.classList.remove("in-room-mode");
-
- ["roomPanel","watchPanel","chatPanel"].forEach(id=>{
-  $(id).classList.add("hidden");
- });
- $("login").classList.remove("hidden");
- $("welcome").classList.remove("hidden");
- $("status").textContent="Đã rời phòng.";
- updateAppHeight();
+ channel=null;roomCode="";currentVideoUrl="";knownPeople={};
+ stopVideo();
+ document.body.classList.remove("in-room");
+ $("roomBar").classList.add("hidden");
+ $("workspace").classList.add("hidden");
+ $("lobby").classList.remove("hidden");
+ $("lobbyStatus").textContent="Đã rời phòng.";
+ $("messages").innerHTML="";
+ setHeight();
 };
 
 /* YouTube */
 window.onYouTubeIframeAPIReady=()=>{
- youtubeReady=true;
+ ytReady=true;
+ if(pendingYoutubeId)createYoutubePlayer(pendingYoutubeId);
 };
-
-function extractYouTubeId(url){
+function youtubeId(url){
  try{
   const u=new URL(url);
-  if(u.hostname.includes("youtu.be")){
-   return u.pathname.slice(1).split("/")[0];
-  }
+  if(u.hostname==="youtu.be"||u.hostname.endsWith(".youtu.be"))return u.pathname.split("/").filter(Boolean)[0]||null;
   if(u.searchParams.get("v"))return u.searchParams.get("v");
-  const p=u.pathname.split("/");
-  const i=p.findIndex(x=>x==="embed"||x==="shorts");
-  return i>=0?p[i+1]:null;
- }catch(e){
-  return null;
- }
+  const parts=u.pathname.split("/").filter(Boolean);
+  const idx=parts.findIndex(x=>["embed","shorts","live"].includes(x));
+  return idx>=0?parts[idx+1]||null:null;
+ }catch(e){return null}
 }
-
-function setVideo(url,broadcast=true){
- if(!url)return;
-
- const id=extractYouTubeId(url);
- $("video").classList.add("hidden");
- $("ytWrap").classList.add("hidden");
-
- if(id){
-  videoType="youtube";
-  $("ytWrap").classList.remove("hidden");
-
-  if(!youtubeReady){
-   $("videoStatus").textContent="Đang tải YouTube...";
-   setTimeout(()=>setVideo(url,false),700);
-   return;
-  }
-
-  if(youtubePlayer&&youtubePlayer.loadVideoById){
-   youtubePlayer.loadVideoById(id);
-  }else{
-   youtubePlayer=new YT.Player("ytplayer",{
-    width:"100%",
-    height:"100%",
-    videoId:id,
-    playerVars:{playsinline:1,controls:1,rel:0},
-    events:{
-     onReady:()=>{
-      $("videoStatus").textContent="YouTube đã sẵn sàng.";
-     }
-    }
-   });
-  }
- }else{
-  videoType="mp4";
-  $("video").classList.remove("hidden");
-  $("video").src=url;
-  $("video").load();
-  $("videoStatus").textContent="Đã tải video MP4.";
- }
-
- if(broadcast&&isAdmin){
-  sendEvent("video",{sender:myId,url});
- }
-}
-
-$("loadBtn").onclick=()=>{
- if(!isAdmin){
-  $("videoStatus").textContent="Chỉ Admin được đổi video.";
-  return;
- }
- const url=$("videoUrl").value.trim();
- if(!url){
-  $("videoStatus").textContent="Hãy dán link video.";
-  return;
- }
- setVideo(url,true);
-};
-
-function getTime(){
- if(videoType==="youtube"&&youtubePlayer&&youtubePlayer.getCurrentTime){
-  return youtubePlayer.getCurrentTime();
- }
- if(videoType==="mp4")return $("video").currentTime||0;
- return 0;
-}
-
-function perform(action,value){
- if(!isAdmin){
-  $("videoStatus").textContent="Chỉ Admin được điều khiển video.";
-  return;
- }
-
- if(videoType==="youtube"&&youtubePlayer){
-  if(action==="play")youtubePlayer.playVideo();
-  if(action==="pause")youtubePlayer.pauseVideo();
-  if(action==="seek")youtubePlayer.seekTo(value,true);
- }else if(videoType==="mp4"){
-  const v=$("video");
-  if(action==="play")v.play().catch(()=>{});
-  if(action==="pause")v.pause();
-  if(action==="seek")v.currentTime=value;
- }
-
- sendEvent("sync",{
-  sender:myId,
-  action,
-  time:action==="seek"?value:getTime()
+function createYoutubePlayer(id){
+ if(!ytReady||!window.YT||!YT.Player){pendingYoutubeId=id;return}
+ pendingYoutubeId=null;
+ $("youtubeMount").innerHTML='<div id="ytPlayerElement"></div>';
+ ytPlayer=new YT.Player("ytPlayerElement",{
+  width:"100%",height:"100%",videoId:id,
+  playerVars:{playsinline:1,controls:1,rel:0},
+  events:{onReady:()=>{$("videoStatus").textContent="YouTube đã sẵn sàng. Người xem có thể cần chạm Phát trên thiết bị của mình."}}
  });
 }
-
-$("playBtn").onclick=()=>perform("play");
-$("pauseBtn").onclick=()=>perform("pause");
-$("backBtn").onclick=()=>perform("seek",Math.max(0,getTime()-10));
-$("forwardBtn").onclick=()=>perform("seek",getTime()+10);
-
-function handleRemoteSync(data){
- if(data.action==="play"){
-  if(videoType==="mp4")$("video").play().catch(()=>{});
-  if(videoType==="youtube"&&youtubePlayer)youtubePlayer.playVideo();
- }
- if(data.action==="pause"){
-  if(videoType==="mp4")$("video").pause();
-  if(videoType==="youtube"&&youtubePlayer)youtubePlayer.pauseVideo();
- }
- if(data.action==="seek"){
-  if(videoType==="mp4")$("video").currentTime=data.time||0;
-  if(videoType==="youtube"&&youtubePlayer){
-   youtubePlayer.seekTo(data.time||0,true);
+function stopVideo(){
+ try{if(ytPlayer&&ytPlayer.destroy)ytPlayer.destroy()}catch(e){}
+ ytPlayer=null;videoKind="";pendingYoutubeId=null;
+ $("youtubeMount").classList.add("hidden");
+ $("youtubeMount").innerHTML="";
+ $("mp4Player").pause();$("mp4Player").removeAttribute("src");$("mp4Player").load();
+ $("mp4Player").classList.add("hidden");
+ $("videoPlaceholder").classList.remove("hidden");
+}
+function loadVideo(url,announce=true){
+ if(!url)return;
+ stopVideo();
+ currentVideoUrl=url;
+ const id=youtubeId(url);
+ $("videoPlaceholder").classList.add("hidden");
+ if(id){
+  videoKind="youtube";
+  $("youtubeMount").classList.remove("hidden");
+  if(ytReady)createYoutubePlayer(id);
+  else{
+   pendingYoutubeId=id;
+   $("videoStatus").textContent="Đang khởi tạo YouTube...";
   }
+ }else{
+  videoKind="mp4";
+  $("mp4Player").classList.remove("hidden");
+  $("mp4Player").src=url;
+  $("mp4Player").load();
+  $("videoStatus").textContent="Đã nhận link video MP4.";
+ }
+ if(announce&&isAdmin)send("video",{sender:myId,url});
+}
+$("loadBtn").onclick=()=>{
+ if(!isAdmin){$("videoStatus").textContent="Chỉ Admin được đổi video.";return}
+ const url=$("videoUrl").value.trim();
+ if(!url){$("videoStatus").textContent="Hãy dán link video.";return}
+ loadVideo(url,true);
+};
+function currentTime(){
+ if(videoKind==="mp4")return $("mp4Player").currentTime||0;
+ if(videoKind==="youtube"&&ytPlayer&&ytPlayer.getCurrentTime)return ytPlayer.getCurrentTime()||0;
+ return 0;
+}
+function control(action,value){
+ if(!isAdmin){$("videoStatus").textContent="Chỉ Admin được điều khiển video.";return}
+ const time=value===undefined?currentTime():value;
+ applyControl({sender:myId,action,time});
+ send("control",{sender:myId,action,time});
+}
+function applyControl(data){
+ if(videoKind==="mp4"){
+  const v=$("mp4Player");
+  if(data.action==="play")v.play().catch(()=>{$("videoStatus").textContent="Chạm nút Phát trên video để bắt đầu."});
+  if(data.action==="pause")v.pause();
+  if(data.action==="seek")v.currentTime=Math.max(0,data.time||0);
+ }else if(videoKind==="youtube"&&ytPlayer){
+  if(data.action==="play")ytPlayer.playVideo();
+  if(data.action==="pause")ytPlayer.pauseVideo();
+  if(data.action==="seek")ytPlayer.seekTo(Math.max(0,data.time||0),true);
  }
 }
+$("playBtn").onclick=()=>control("play");
+$("pauseBtn").onclick=()=>control("pause");
+$("backBtn").onclick=()=>control("seek",Math.max(0,currentTime()-10));
+$("forwardBtn").onclick=()=>control("seek",currentTime()+10);
 
-/* Chat */
-function addMessage(name,message){
- const div=document.createElement("div");
- div.className="msg";
-
- const b=document.createElement("b");
- b.textContent=name+": ";
-
- const span=document.createElement("span");
- span.textContent=message;
-
- div.append(b,span);
- $("messages").appendChild(div);
- $("messages").scrollTop=$("messages").scrollHeight;
-}
-
+/* Chat realtime */
 function sendChat(){
- const message=$("chatInput").value.trim();
- if(!message||!channel)return;
-
- const name=isAdmin?"Admin":"Thành viên";
- addMessage(name,message);
- sendEvent("chat",{name,text:message});
-
+ const text=$("chatInput").value.trim();
+ if(!text||!channel)return;
+ addMessage(userName,text);
+ send("chat",{sender:myId,name:userName,text});
  $("chatInput").value="";
  $("chatInput").focus();
 }
-
 $("sendBtn").onclick=sendChat;
-
 $("chatInput").addEventListener("keydown",e=>{
- if(e.key==="Enter"){
-  e.preventDefault();
-  sendChat();
- }
+ if(e.key==="Enter"){e.preventDefault();sendChat()}
 });
 </script>
 </body>
