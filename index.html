@@ -3,7 +3,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090b16">
 <title>KIỆT WATCH</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -11,14 +11,14 @@
 *{box-sizing:border-box}
 body{margin:0;background:#090b16;color:white;font-family:Arial,sans-serif}
 header{padding:24px 18px;background:#121a30;border-bottom:1px solid #303b59}
-.logo{font-size:27px;font-weight:900;letter-spacing:2px}
+.logo{font-size:28px;font-weight:900;letter-spacing:2px}
 .logo span{color:#9878ff}
 header p{color:#9ba7c5;font-size:12px}
 main{max-width:650px;margin:auto;padding:16px}
 .card{background:#151e34;border:1px solid #303c5b;border-radius:17px;padding:17px;margin-bottom:16px}
 h2{font-size:18px}
 input{width:100%;padding:14px;margin:7px 0;border-radius:10px;border:1px solid #394968;background:#0c1324;color:white;font-size:15px}
-button{border:0;border-radius:10px;padding:14px;font-weight:bold}
+button{border:0;border-radius:10px;padding:14px;font-weight:bold;cursor:pointer}
 .primary{background:#8266ff;color:white;width:100%;margin-top:8px}
 .secondary{background:#293753;color:white}
 .hidden{display:none!important}
@@ -75,6 +75,7 @@ footer{text-align:center;color:#75809a;padding:20px;font-size:11px}
 <script>
 const SUPABASE_URL="https://mdbnbgxxxglzbfpgttrv.supabase.co";
 const SUPABASE_KEY="sb_publishable_yxUfYEmeMb3sZAvXLvRLXQ_eqK-XDCP";
+
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let channel=null;
@@ -112,6 +113,7 @@ await enterRoom();
 async function enterRoom(){
 if(channel)await db.removeChannel(channel);
 joined=false;
+
 channel=db.channel("kiet-watch-"+currentRoom,{
 config:{broadcast:{self:false}}
 });
