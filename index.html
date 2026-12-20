@@ -212,6 +212,7 @@ let cameraOn=false,micOn=false;
 const peers=new Map();
 const tiles=new Map();
 const pendingIce=new Map();
+const offeredPeers=new Set();
 
 let rtcConfig={
 iceServers:[{urls:"stun:stun.l.google.com:19302"}]
@@ -233,9 +234,10 @@ async function loadTurnServers(){
 try{
 const response=await fetch(TURN_WORKER_URL,{method:"GET",cache:"no-store"});
 if(!response.ok)throw new Error("Worker trả về HTTP "+response.status);
-const servers=await response.json();
-if(!Array.isArray(servers)||servers.length===0)throw new Error("Danh sách ICE Servers không hợp lệ");
-rtcConfig={iceServers:servers};
+const data=await response.json();
+const servers=Array.isArray(data)?data:data?.iceServers;
+if(!Array.isArray(servers)||servers.length===0)throw new Error("Worker không trả về danh sách ICE Servers hợp lệ");
+rtcConfig={iceServers:[...servers,{urls:"stun:stun.l.google.com:19302"}]};
 console.log("KIET WATCH: TURN đã được nạp",servers.length);
 return true;
 }catch(error){
@@ -416,6 +418,7 @@ pc.close();
 peers.delete(id);
 }
 pendingIce.delete(id);
+offeredPeers.delete(id);
 removeTile(id);
 }
 
@@ -428,8 +431,12 @@ const item=makeTile(id,label);
 const remoteStream=new MediaStream();
 
 pc.ontrack=e=>{
+if(e.streams&&e.streams[0]){
+item.video.srcObject=e.streams[0];
+}else{
 if(!remoteStream.getTracks().some(t=>t.id===e.track.id))remoteStream.addTrack(e.track);
 item.video.srcObject=remoteStream;
+}
 item.placeholder.classList.toggle("hidden",remoteStream.getVideoTracks().length>0);
 item.video.play().catch(()=>{});
 e.track.onended=()=>{
@@ -467,14 +474,20 @@ for(const pc of peers.values())await updatePeerTracksFor(pc);
 }
 
 async function startOffer(id,label){
-if(localId>id)return;
+if(localId>id||offeredPeers.has(id))return;
+offeredPeers.add(id);
 await rtcReady;
 const pc=createPeer(id,label);
 try{
+await updatePeerTracksFor(pc);
 const offer=await pc.createOffer();
 await pc.setLocalDescription(offer);
 await send("rtc-offer",{to:id,from:localId,name,description:pc.localDescription});
-}catch(e){console.error(e)}
+}catch(e){
+console.error("Tạo offer thất bại:",e);
+offeredPeers.delete(id);
+say("Không tạo được kết nối camera/micro. Hãy thử tắt rồi bật lại.");
+}
 }
 
 async function receiveOffer(p){
@@ -483,13 +496,13 @@ await rtcReady;
 const pc=createPeer(p.from,p.name);
 try{
 await pc.setRemoteDescription(new RTCSessionDescription(p.description));
+await updatePeerTracksFor(pc);
 const queued=pendingIce.get(p.from)||[];
 for(const c of queued)await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);
 pendingIce.delete(p.from);
 const answer=await pc.createAnswer();
 await pc.setLocalDescription(answer);
 await send("rtc-answer",{to:p.from,from:localId,description:pc.localDescription});
-await updatePeerTracksFor(pc);
 }catch(e){console.error(e);say("Lỗi kết nối thoại/camera.")}
 }
 
@@ -499,6 +512,7 @@ const pc=peers.get(p.from);
 if(!pc)return;
 try{
 await pc.setRemoteDescription(new RTCSessionDescription(p.description));
+await updatePeerTracksFor(pc);
 const queued=pendingIce.get(p.from)||[];
 for(const c of queued)await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);
 pendingIce.delete(p.from);
@@ -615,9 +629,28 @@ emptyPlayer("Đang kết nối phòng...");
 
 if(channel){await db.removeChannel(channel);channel=null}
 
-channel=db.channel("kiet-watch-"+code,{config:{broadcast:{self:false}}});
+channel=db.channel("kiet-watch-"+code,{
+config:{
+broadcast:{self:false},
+presence:{key:localId}
+}
+});
 
 channel
+.on("presence",{event:"sync"},()=>{
+const state=channel.presenceState();
+const hasOtherUser=Object.values(state).some(metas=>
+(metas||[]).some(meta=>meta&&meta.id&&meta.id!==localId)
+);
+if(hasOtherUser)send("cam-hello",{id:localId,name});
+})
+.on("presence",{event:"join"},({newPresences})=>{
+for(const meta of newPresences||[]){
+if(meta&&meta.id&&meta.id!==localId){
+send("cam-hello",{id:localId,name});
+}
+}
+})
 .on("broadcast",{event:"chat"},({payload})=>{
 if(payload){
 if(payload.avatar)avatarByName[payload.name]=payload.avatar;
@@ -662,6 +695,11 @@ if(localId<payload.id)await startOffer(payload.id,payload.name);
 .subscribe(async state=>{
 if(state==="SUBSCRIBED"){
 say(admin?"Mày là Admin của phòng.":"Đã kết nối phòng.");
+try{
+await channel.track({id:localId,name,online_at:new Date().toISOString()});
+}catch(presenceError){
+console.error("Presence error:",presenceError);
+}
 await send("profile",{name,avatar:myAvatar});
 await send("cam-hello",{id:localId,name});
 if(!admin)await send("request-video",{});
