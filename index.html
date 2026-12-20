@@ -30,32 +30,26 @@ label{font-size:13px;color:#bdeaff}
 #emptyPlayer strong{font-size:42px}
 #playerStatus{font-size:12px;color:#bdeaff;margin:10px 0}
 #messages{height:300px;overflow-y:auto;display:flex;flex-direction:column;gap:8px}
-.message{background:#ffffff18;border-radius:12px;padding:9px 11px;max-width:90%;overflow-wrap:anywhere;font-size:14px}
+.message{display:flex;align-items:flex-start;gap:8px;background:#ffffff18;border-radius:12px;padding:9px 11px;max-width:95%;overflow-wrap:anywhere;font-size:14px}
 .message.mine{align-self:flex-end;background:#167cb7}
 .message small{display:block;color:#bdeaff;font-size:10px;margin-bottom:4px}
+.messageBody{min-width:0}
+.avatar{width:34px;height:34px;min-width:34px;border-radius:50%;object-fit:cover;background:#28516b;border:1px solid #ffffff50}
+.avatarDefault{display:flex;align-items:center;justify-content:center;font-size:19px}
+.myProfile{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:9px;background:#ffffff10;border-radius:12px}
+.myProfile .avatar{width:48px;height:48px;min-width:48px}
+.profileInfo{flex:1;min-width:0}
+.profileInfo strong{display:block;font-size:13px;overflow-wrap:anywhere}
+.profileInfo small{font-size:11px;color:#bdeaff}
+#avatarBtn{padding:9px 11px;font-size:12px}
 .chatSend{display:flex;gap:7px;align-items:center}
 .chatSend input{flex:1;min-width:0;margin:0}
 .chatSend button{padding:10px}
 #emojiBtn{font-size:20px;min-width:44px;padding:9px 10px}
-#emojiPicker{
-display:grid;
-grid-template-columns:repeat(8,minmax(0,1fr));
-gap:5px;
-padding:10px;
-margin-top:9px;
-background:#102f49;
-border:1px solid #ffffff30;
-border-radius:13px;
-}
-#emojiPicker button{
-padding:8px 2px;
-font-size:23px;
-line-height:1.2;
-background:#ffffff12;
-color:white;
-border-radius:9px;
-}
+#emojiPicker{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;padding:10px;margin-top:9px;background:#102f49;border:1px solid #ffffff30;border-radius:13px}
+#emojiPicker button{padding:8px 2px;font-size:23px;line-height:1.2;background:#ffffff12;color:white;border-radius:9px}
 #emojiPicker button:active{background:#267db1}
+#avatarInput{display:none}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .actions button{flex:1}
 #progress{height:9px;background:#ffffff25;border-radius:20px;overflow:hidden;margin-top:9px}
@@ -114,41 +108,46 @@ main{padding:8px}
 
 <section id="adminPanel" class="panel hidden">
 <h3>👑 BẢNG ĐIỀU KHIỂN ADMIN</h3>
-
 <label>📁 Chọn video từ iPhone</label>
 <input id="uploadInput" type="file" accept="video/*,.mp4,.mov,.m4v,.webm">
 <button id="uploadBtn" style="width:100%">⬆️ TẢI VIDEO LÊN VÀ PHÁT</button>
 <div id="progress" class="hidden"><div id="progressBar"></div></div>
 <div id="uploadText"></div>
-
 <hr style="border-color:#ffffff20;margin:15px 0">
 <label>Link YouTube</label>
 <input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=...">
 <button id="youtubeBtn" style="width:100%">Phát YouTube</button>
-
 <label style="display:block;margin-top:14px">Link video trực tiếp MP4</label>
 <input id="directUrl" placeholder="https://example.com/video.mp4">
 <button id="directBtn" style="width:100%">Phát video trực tiếp</button>
-
 <label style="display:block;margin-top:14px">Website có hỗ trợ nhúng</label>
 <input id="websiteUrl" placeholder="https://example.com">
 <button id="websiteBtn" style="width:100%">Mở website</button>
-
 <button id="clearBtn" style="width:100%;margin-top:13px;background:#ffd0d0">DỪNG VIDEO</button>
 </section>
 </section>
 
 <section id="chatPanel" class="panel">
 <h3>💬 CHAT NHÓM</h3>
+
+<div class="myProfile">
+<img id="myAvatar" class="avatar avatarDefault" alt="Avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='25' fill='%2328516b'/%3E%3Ctext x='25' y='34' text-anchor='middle' font-size='27'%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E">
+<div class="profileInfo">
+<strong id="myName">Người xem</strong>
+<small>Avatar của bạn</small>
+</div>
+<button id="avatarBtn" type="button">📷 Đổi AVT</button>
+<input id="avatarInput" type="file" accept="image/*">
+</div>
+
 <div id="messages"></div>
 
 <div class="chatSend">
-<button id="emojiBtn" type="button" aria-label="Mở bảng emoji">😊</button>
+<button id="emojiBtn" type="button">😊</button>
 <input id="chatInput" maxlength="500" placeholder="Nhập tin nhắn...">
 <button id="sendBtn">Gửi</button>
 </div>
-
-<div id="emojiPicker" class="hidden" aria-label="Chọn emoji"></div>
+<div id="emojiPicker" class="hidden"></div>
 <div id="notice"></div>
 </section>
 </div>
@@ -174,6 +173,8 @@ let admin=false;
 let currentVideo=null;
 let currentType="";
 let lastSync=0;
+let myAvatar="";
+let avatarByName={};
 
 let adminRooms=[];
 try{adminRooms=JSON.parse(localStorage.getItem("kw_admin_rooms")||"[]")}catch(e){}
@@ -189,6 +190,26 @@ return String(s).replace(/[&<>"']/g,c=>({
 
 function roomCode(){
 return Math.random().toString(36).slice(2,8).toUpperCase();
+}
+
+function avatarKey(){
+return "kw_avatar_"+name.trim().toLowerCase();
+}
+
+function loadMyAvatar(){
+myAvatar=localStorage.getItem(avatarKey())||"";
+updateMyAvatar();
+}
+
+function updateMyAvatar(){
+if(myAvatar){
+$("myAvatar").src=myAvatar;
+$("myAvatar").classList.remove("avatarDefault");
+}else{
+$("myAvatar").src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='25' fill='%2328516b'/%3E%3Ctext x='25' y='34' text-anchor='middle' font-size='27'%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E";
+$("myAvatar").classList.add("avatarDefault");
+}
+$("myName").textContent=name||"Người xem";
 }
 
 function youtubeId(url){
@@ -257,24 +278,98 @@ try{return await channel.send({type:"broadcast",event,payload})}
 catch(e){console.error(e);say("Lỗi gửi dữ liệu phòng.");}
 }
 
-function addMessage(sender,message,mine){
+function getAvatar(sender){
+if(sender===name)return myAvatar;
+return avatarByName[sender]||"";
+}
+
+function addMessage(sender,message,mine,avatar){
 const el=document.createElement("div");
 el.className="message"+(mine?" mine":"");
-el.innerHTML="<small>"+escapeText(sender)+"</small><div>"+escapeText(message)+"</div>";
+
+const img=document.createElement("img");
+img.className="avatar";
+img.alt="Avatar "+sender;
+img.src=avatar||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='25' fill='%2328516b'/%3E%3Ctext x='25' y='34' text-anchor='middle' font-size='27'%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E";
+
+const body=document.createElement("div");
+body.className="messageBody";
+
+const senderEl=document.createElement("small");
+senderEl.textContent=sender;
+
+const messageEl=document.createElement("div");
+messageEl.textContent=message;
+
+body.appendChild(senderEl);
+body.appendChild(messageEl);
+el.appendChild(img);
+el.appendChild(body);
+
 $("messages").appendChild(el);
 $("messages").scrollTop=$("messages").scrollHeight;
 }
 
-// EMOJI PICKER
+async function changeAvatar(file){
+if(!file)return;
+if(!file.type.startsWith("image/")){
+say("Hãy chọn một ảnh.");
+return;
+}
+if(file.size>5*1024*1024){
+say("Ảnh avatar tối đa 5 MB nhé.");
+return;
+}
+if(!channel){
+say("Hãy vào phòng trước khi đổi avatar.");
+return;
+}
+
+const btn=$("avatarBtn");
+btn.disabled=true;
+say("Đang tải avatar lên...");
+
+try{
+const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"");
+const path="avatars/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+
+const {data,error}=await db.storage.from(BUCKET).upload(path,file,{
+cacheControl:"3600",
+contentType:file.type,
+upsert:false
+});
+if(error)throw error;
+
+const {data:publicData}=db.storage.from(BUCKET).getPublicUrl(data.path);
+myAvatar=publicData.publicUrl;
+
+try{
+localStorage.setItem(avatarKey(),myAvatar);
+}catch(e){
+say("Avatar đã tải lên nhưng thiết bị không lưu được.");
+}
+
+updateMyAvatar();
+await send("profile",{name,avatar:myAvatar});
+say("Đã đổi avatar thành công!");
+}catch(e){
+console.error(e);
+say("Lỗi tải avatar: "+(e.message||"Không rõ nguyên nhân"));
+}finally{
+btn.disabled=false;
+$("avatarInput").value="";
+}
+}
+
+$("avatarBtn").onclick=()=>$("avatarInput").click();
+$("avatarInput").onchange=e=>changeAvatar(e.target.files[0]);
+
 const emojiList=[
-"😀","😃","😄","😁","😆",
-"😂","🤣","🥹","😊","😍",
-"🥰","😘","😎","🤩","😭",
-"😢","😡","🤔","😴","🤗",
-"👍","👎","👏","🙏","❤️",
-"💖","💕","💗","💞","💘",
-"🔥","🎉","🎊","✨","💯",
-"🌹","🌸","🍀","⭐","🌈"
+"😀","😃","😄","😁","😆","😂","🤣","🥹",
+"😊","😍","🥰","😘","😎","🤩","😭","😢",
+"😡","🤔","😴","🤗","👍","👎","👏","🙏",
+"❤️","💖","💕","💗","💞","💘","🔥","🎉",
+"🎊","✨","💯","🌹","🌸","🍀","⭐","🌈"
 ];
 
 const emojiPicker=$("emojiPicker");
@@ -284,37 +379,20 @@ emojiList.forEach(emoji=>{
 const btn=document.createElement("button");
 btn.type="button";
 btn.textContent=emoji;
-btn.setAttribute("aria-label","Chèn "+emoji);
-
-btn.addEventListener("click",()=>{
-insertEmoji(emoji);
-});
+btn.onclick=()=>{
+const start=chatInput.selectionStart??chatInput.value.length;
+const end=chatInput.selectionEnd??start;
+const value=chatInput.value.slice(0,start)+emoji+chatInput.value.slice(end);
+if(value.length>500)return say("Tin nhắn tối đa 500 ký tự.");
+chatInput.value=value;
+chatInput.focus();
+chatInput.setSelectionRange(start+emoji.length,start+emoji.length);
+emojiPicker.classList.add("hidden");
+};
 emojiPicker.appendChild(btn);
 });
 
-$("emojiBtn").onclick=()=>{
-emojiPicker.classList.toggle("hidden");
-};
-
-function insertEmoji(emoji){
-const start=chatInput.selectionStart??chatInput.value.length;
-const end=chatInput.selectionEnd??start;
-const before=chatInput.value.slice(0,start);
-const after=chatInput.value.slice(end);
-
-const newValue=before+emoji+after;
-
-if(newValue.length>500){
-say("Tin nhắn tối đa 500 ký tự.");
-return;
-}
-
-chatInput.value=newValue;
-const cursor=start+emoji.length;
-chatInput.focus();
-chatInput.setSelectionRange(cursor,cursor);
-emojiPicker.classList.add("hidden");
-}
+$("emojiBtn").onclick=()=>emojiPicker.classList.toggle("hidden");
 
 document.addEventListener("click",e=>{
 if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn")){
@@ -325,6 +403,9 @@ emojiPicker.classList.add("hidden");
 async function connectRoom(code,isAdmin){
 room=code;
 admin=isAdmin;
+avatarByName={};
+loadMyAvatar();
+
 $("roomCode").textContent=code;
 $("lobby").classList.add("hidden");
 $("roomSection").classList.remove("hidden");
@@ -341,7 +422,14 @@ config:{broadcast:{self:false}}
 
 channel
 .on("broadcast",{event:"chat"},({payload})=>{
-if(payload)addMessage(payload.name,payload.message,false);
+if(payload){
+if(payload.avatar)avatarByName[payload.name]=payload.avatar;
+addMessage(payload.name,payload.message,false,payload.avatar);
+}
+})
+.on("broadcast",{event:"profile"},({payload})=>{
+if(!payload||!payload.name)return;
+avatarByName[payload.name]=payload.avatar||"";
 })
 .on("broadcast",{event:"video"},({payload})=>{
 if(!payload)return;
@@ -362,6 +450,7 @@ if(admin&&currentVideo)await send("video",{video:currentVideo});
 .subscribe(async state=>{
 if(state==="SUBSCRIBED"){
 say(admin?"Mày là Admin của phòng.":"Đã kết nối phòng.");
+await send("profile",{name,avatar:myAvatar});
 if(!admin)await send("request-video",{});
 }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){
 say("Kết nối lỗi. Hãy tải lại trang.");
@@ -401,8 +490,8 @@ async function sendChat(){
 const msg=$("chatInput").value.trim();
 if(!msg||!channel)return;
 $("chatInput").value="";
-addMessage(name,msg,true);
-await send("chat",{name,message:msg});
+addMessage(name,msg,true,myAvatar);
+await send("chat",{name,message:msg,avatar:myAvatar});
 }
 $("sendBtn").onclick=sendChat;
 $("chatInput").onkeydown=e=>{
@@ -461,7 +550,6 @@ label.textContent="Đang tải video lên... Hãy giữ trang mở.";
 try{
 const cleanName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
 const path=room+"/"+Date.now()+"-"+cleanName;
-
 bar.style.width="15%";
 
 const {data,error}=await db.storage.from(BUCKET).upload(path,file,{
@@ -473,11 +561,7 @@ if(error)throw error;
 
 bar.style.width="85%";
 const {data:publicData}=db.storage.from(BUCKET).getPublicUrl(data.path);
-await setRoomVideo({
-type:"file",
-url:publicData.publicUrl,
-title:file.name
-});
+await setRoomVideo({type:"file",url:publicData.publicUrl,title:file.name});
 bar.style.width="100%";
 label.textContent="Tải lên thành công! Video đã gửi cho phòng.";
 say("Video đã sẵn sàng.");
@@ -491,7 +575,6 @@ btn.disabled=false;
 }
 };
 
-// Đồng bộ phát, tạm dừng và tua video trực tiếp từ Admin.
 const video=$("videoPlayer");
 
 function syncControl(action){
