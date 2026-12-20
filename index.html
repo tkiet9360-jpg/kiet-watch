@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -227,6 +228,7 @@ const tiles=new Map();
 const pendingIce=new Map();
 const offeredPeers=new Set();
 const deviceStates=new Map();
+const negotiatingPeers=new Set();
 
 let rtcConfig={
 iceServers:[{urls:"stun:stun.l.google.com:19302"}]
@@ -424,6 +426,8 @@ placeholder.textContent="👤";
 const video=document.createElement("video");
 video.autoplay=true;
 video.playsInline=true;
+video.setAttribute("playsinline","");
+video.muted=false;
 const caption=document.createElement("span");
 const state=deviceStates.get(id);
 caption.textContent=state
@@ -456,6 +460,7 @@ peers.delete(id);
 }
 pendingIce.delete(id);
 offeredPeers.delete(id);
+negotiatingPeers.delete(id);
 deviceStates.delete(id);
 removeTile(id);
 }
@@ -479,8 +484,7 @@ stream=remoteStream;
 item.video.srcObject=stream;
 
 const refreshRemoteVideo=()=>{
-const hasLiveVideo=!!(item.video.srcObject&&
-item.video.srcObject.getVideoTracks().some(t=>t.readyState==="live"&&t.enabled));
+const hasLiveVideo=!!(item.video.srcObject&&item.video.srcObject.getVideoTracks().some(t=>t.readyState==="live"&&t.enabled));
 item.placeholder.classList.toggle("hidden",hasLiveVideo);
 };
 if(e.track.kind==="video"){
@@ -488,8 +492,11 @@ e.track.onunmute=refreshRemoteVideo;
 e.track.onmute=refreshRemoteVideo;
 e.track.onended=refreshRemoteVideo;
 }
+if(e.track.kind==="audio"){
+e.track.onunmute=()=>item.video.play().catch(()=>{});
+}
 refreshRemoteVideo();
-item.video.play().catch(()=>{});
+item.video.play().catch(()=>say("Nếu chưa nghe tiếng, hãy chạm vào video của người kia để cho phép phát âm thanh."));
 };
 
 pc.onicecandidate=e=>{
@@ -498,10 +505,18 @@ if(e.candidate)send("rtc-ice",{to:id,from:localId,candidate:e.candidate});
 
 pc.onconnectionstatechange=()=>{
 console.log("Peer",id,"connection:",pc.connectionState);
-if(pc.connectionState==="failed")say("Kết nối với một người xem bị lỗi. Hãy kiểm tra TURN và mạng.");
+if(pc.connectionState==="connected"){
+say("Đã kết nối camera/micro với người xem.");
+}
+if(pc.connectionState==="failed"){
+say("Kết nối với người xem bị lỗi. Hãy kiểm tra TURN và mạng.");
+}
 if(pc.connectionState==="closed")removeTile(id);
 };
-pc.oniceconnectionstatechange=()=>console.log("Peer",id,"ICE:",pc.iceConnectionState);
+pc.oniceconnectionstatechange=()=>{
+console.log("Peer",id,"ICE:",pc.iceConnectionState);
+if(pc.iceConnectionState==="failed")say("ICE thất bại. Kiểm tra cấu hình TURN.");
+};
 
 pc._videoSender=vt.sender;
 pc._audioSender=at.sender;
@@ -511,9 +526,12 @@ return pc;
 }
 
 async function updatePeerTracksFor(pc){
+if(!pc||pc.signalingState==="closed")return;
 try{
-await pc._videoSender.replaceTrack(cameraOn&&cameraStream?cameraStream.getVideoTracks()[0]||null:null);
-await pc._audioSender.replaceTrack(micOn&&micStream?micStream.getAudioTracks()[0]||null:null);
+const videoTrack=cameraOn&&cameraStream?cameraStream.getVideoTracks()[0]||null:null;
+const audioTrack=micOn&&micStream?micStream.getAudioTracks()[0]||null:null;
+if(pc._videoSender&&pc._videoSender.track!==videoTrack)await pc._videoSender.replaceTrack(videoTrack);
+if(pc._audioSender&&pc._audioSender.track!==audioTrack)await pc._audioSender.replaceTrack(audioTrack);
 }catch(e){console.error("Track error",e)}
 }
 
@@ -522,61 +540,118 @@ for(const pc of peers.values())await updatePeerTracksFor(pc);
 }
 
 async function startOffer(id,label){
-if(localId>id||offeredPeers.has(id))return;
+if(!id||id===localId||localId>id||offeredPeers.has(id))return;
 offeredPeers.add(id);
 await rtcReady;
-const pc=createPeer(id,label);
+if(!channel)return;
+let pc=createPeer(id,label);
 try{
 await updatePeerTracksFor(pc);
+if(pc.signalingState!=="stable")return;
 const offer=await pc.createOffer();
 await pc.setLocalDescription(offer);
-await send("rtc-offer",{to:id,from:localId,name,description:pc.localDescription});
+await send("rtc-offer",{
+to:id,
+from:localId,
+name,
+description:pc.localDescription
+});
 }catch(e){
 console.error("Tạo offer thất bại:",e);
 offeredPeers.delete(id);
-say("Không tạo được kết nối camera/micro. Hãy thử tắt rồi bật lại.");
+say("Không tạo được kết nối camera/micro. Hãy thử vào lại phòng.");
 }
 }
 
 async function receiveOffer(p){
-if(!p||p.to!==localId)return;
+if(!p||p.to!==localId||!p.from||p.from===localId)return;
 await rtcReady;
-const pc=createPeer(p.from,p.name);
+let pc=peers.get(p.from);
+if(pc&&pc.signalingState!=="stable"){
+console.warn("Bỏ qua offer trùng hoặc offer khi peer chưa ổn định.");
+return;
+}
+if(!pc)pc=createPeer(p.from,p.name);
 try{
 await pc.setRemoteDescription(new RTCSessionDescription(p.description));
 await updatePeerTracksFor(pc);
 const queued=pendingIce.get(p.from)||[];
-for(const c of queued)await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);
+for(const c of queued){
+try{await pc.addIceCandidate(new RTCIceCandidate(c))}
+catch(e){console.error("ICE queue error",e)}
+}
 pendingIce.delete(p.from);
 const answer=await pc.createAnswer();
 await pc.setLocalDescription(answer);
-await send("rtc-answer",{to:p.from,from:localId,description:pc.localDescription});
-}catch(e){console.error(e);say("Lỗi kết nối thoại/camera.")}
+await send("rtc-answer",{
+to:p.from,
+from:localId,
+description:pc.localDescription
+});
+}catch(e){
+console.error("Receive offer error:",e);
+say("Lỗi nhận kết nối camera/micro. Hãy thử vào lại phòng.");
+}
 }
 
 async function receiveAnswer(p){
-if(!p||p.to!==localId)return;
+if(!p||p.to!==localId||!p.from)return;
 const pc=peers.get(p.from);
 if(!pc)return;
 try{
+if(pc.signalingState!=="have-local-offer")return;
 await pc.setRemoteDescription(new RTCSessionDescription(p.description));
 await updatePeerTracksFor(pc);
 const queued=pendingIce.get(p.from)||[];
-for(const c of queued)await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);
+for(const c of queued){
+try{await pc.addIceCandidate(new RTCIceCandidate(c))}
+catch(e){console.error("ICE queue error",e)}
+}
 pendingIce.delete(p.from);
-}catch(e){console.error(e)}
+}catch(e){
+console.error("Receive answer error:",e);
+}
 }
 
 async function receiveIce(p){
-if(!p||p.to!==localId||!p.candidate)return;
+if(!p||p.to!==localId||!p.from||!p.candidate)return;
 const pc=peers.get(p.from);
 if(!pc||!pc.remoteDescription){
 if(!pendingIce.has(p.from))pendingIce.set(p.from,[]);
 pendingIce.get(p.from).push(p.candidate);
 return;
 }
-try{await pc.addIceCandidate(new RTCIceCandidate(p.candidate))}
-catch(e){console.error(e)}
+try{
+await pc.addIceCandidate(new RTCIceCandidate(p.candidate));
+}catch(e){console.error("Add ICE error:",e)}
+}
+
+/* Gửi lời chào riêng tới từng thành viên đang có mặt */
+async function announcePeers(){
+if(!channel||!localId)return;
+const state=channel.presenceState();
+const ids=new Set();
+
+for(const metas of Object.values(state)){
+for(const meta of metas||[]){
+if(meta&&meta.id&&meta.id!==localId)ids.add(meta.id);
+}
+}
+
+for(const id of ids){
+await send("cam-hello",{
+id:localId,
+name,
+to:id
+});
+}
+}
+
+/* Kiểm tra lại danh sách thành viên sau khi kết nối */
+function schedulePeerAnnouncement(){
+setTimeout(()=>announcePeers(),500);
+setTimeout(()=>announcePeers(),1800);
+setTimeout(()=>announcePeers(),4000);
 }
 
 async function startCamera(){
@@ -589,12 +664,18 @@ await updatePeerTracks();
 updateCameraUI();
 broadcastDeviceStatus();
 say("Đã bật camera.");
-}catch(e){console.error(e);say("Không mở được camera. Hãy kiểm tra quyền camera.")}
+}catch(e){
+console.error(e);
+say("Không mở được camera. Hãy kiểm tra quyền camera.");
+}
 }
 
 async function stopCamera(){
 cameraOn=false;
-if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null}
+if(cameraStream){
+cameraStream.getTracks().forEach(t=>t.stop());
+cameraStream=null;
+}
 refreshSelfVideo();
 await updatePeerTracks();
 updateCameraUI();
@@ -619,12 +700,18 @@ await updatePeerTracks();
 updateCameraUI();
 broadcastDeviceStatus();
 say("🎙️ Micro đã bật. Camera không được mở.");
-}catch(e){console.error(e);say("Không mở được micro. Hãy cấp quyền micro cho trình duyệt.")}
+}catch(e){
+console.error(e);
+say("Không mở được micro. Hãy cấp quyền micro cho trình duyệt.");
+}
 }
 
 async function stopMic(){
 micOn=false;
-if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null}
+if(micStream){
+micStream.getTracks().forEach(t=>t.stop());
+micStream=null;
+}
 await updatePeerTracks();
 updateCameraUI();
 broadcastDeviceStatus();
@@ -670,6 +757,7 @@ room=code;
 admin=isAdmin;
 avatarByName={};
 localId=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now();
+
 loadMyAvatar();
 $("roomCode").textContent=code;
 $("lobby").classList.add("hidden");
@@ -679,7 +767,16 @@ $("messages").innerHTML="";
 emojiPicker.classList.add("hidden");
 emptyPlayer("Đang kết nối phòng...");
 
-if(channel){await db.removeChannel(channel);channel=null}
+if(channel){
+await db.removeChannel(channel);
+channel=null;
+}
+
+for(const id of [...peers.keys()])closePeer(id);
+pendingIce.clear();
+offeredPeers.clear();
+negotiatingPeers.clear();
+deviceStates.clear();
 
 channel=db.channel("kiet-watch-"+code,{
 config:{
@@ -689,17 +786,24 @@ presence:{key:localId}
 });
 
 channel
-.on("presence",{event:"sync"},()=>{
-const state=channel.presenceState();
-const hasOtherUser=Object.values(state).some(metas=>
-(metas||[]).some(meta=>meta&&meta.id&&meta.id!==localId)
-);
-if(hasOtherUser)send("cam-hello",{id:localId,name});
+.on("presence",{event:"sync"},async()=>{
+await announcePeers();
 })
-.on("presence",{event:"join"},({newPresences})=>{
+.on("presence",{event:"join"},async({newPresences})=>{
 for(const meta of newPresences||[]){
 if(meta&&meta.id&&meta.id!==localId){
-send("cam-hello",{id:localId,name});
+await send("cam-hello",{
+id:localId,
+name,
+to:meta.id
+});
+}
+}
+})
+.on("presence",{event:"leave"},({leftPresences})=>{
+for(const meta of leftPresences||[]){
+if(meta&&meta.id&&meta.id!==localId){
+closePeer(meta.id);
 }
 }
 })
@@ -734,11 +838,18 @@ if(admin&&currentVideo)await send("video",{video:currentVideo});
 })
 .on("broadcast",{event:"cam-hello"},async({payload})=>{
 if(!payload||payload.id===localId)return;
+if(payload.to&&payload.to!==localId)return;
+
 broadcastDeviceStatus();
+
 if(localId<payload.id){
 await startOffer(payload.id,payload.name);
 }else{
-await send("cam-hello-ack",{to:payload.id,id:localId,name});
+await send("cam-hello-ack",{
+to:payload.id,
+id:localId,
+name
+});
 }
 })
 .on("broadcast",{event:"cam-hello-ack"},async({payload})=>{
@@ -751,19 +862,29 @@ if(localId<payload.id)await startOffer(payload.id,payload.name);
 .subscribe(async state=>{
 if(state==="SUBSCRIBED"){
 say(admin?"Mày là Admin của phòng.":"Đã kết nối phòng.");
+
 try{
-await channel.track({id:localId,name,online_at:new Date().toISOString()});
+await channel.track({
+id:localId,
+name,
+online_at:new Date().toISOString()
+});
 }catch(presenceError){
 console.error("Presence error:",presenceError);
 }
+
 await send("profile",{name,avatar:myAvatar});
 broadcastDeviceStatus();
 await send("cam-hello",{id:localId,name});
+
 if(!admin)await send("request-video",{});
+
+schedulePeerAnnouncement();
 }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){
 say("Kết nối lỗi. Hãy tải lại trang.");
 }
 });
+
 updateCameraUI();
 }
 
@@ -788,7 +909,9 @@ await connectRoom(code,adminRooms.includes(code));
 $("leaveBtn").onclick=async()=>{
 await stopCamera();
 await stopMic();
+
 for(const id of [...peers.keys()])closePeer(id);
+
 if(channel)await db.removeChannel(channel);
 channel=null;
 room="";
@@ -808,7 +931,10 @@ await send("chat",{name,message:msg,avatar:myAvatar});
 
 $("sendBtn").onclick=sendChat;
 $("chatInput").onkeydown=e=>{
-if(e.key==="Enter"){e.preventDefault();sendChat()}
+if(e.key==="Enter"){
+e.preventDefault();
+sendChat();
+}
 };
 
 async function setRoomVideo(data){
@@ -847,27 +973,36 @@ if(!admin)return say("Chỉ Admin mới được tải video.");
 const file=$("uploadInput").files[0];
 if(!file)return say("Chọn video trước nhé.");
 if(!file.type.startsWith("video/"))return say("Hãy chọn tệp video.");
+
 const btn=$("uploadBtn");
 const progress=$("progress");
 const bar=$("progressBar");
 const label=$("uploadText");
+
 btn.disabled=true;
 progress.classList.remove("hidden");
 bar.style.width="5%";
 label.textContent="Đang tải video lên... Hãy giữ trang mở.";
+
 try{
 const cleanName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
 const path=room+"/"+Date.now()+"-"+cleanName;
+
 bar.style.width="15%";
+
 const {data,error}=await db.storage.from(BUCKET).upload(path,file,{
 cacheControl:"3600",
 contentType:file.type||"video/mp4",
 upsert:false
 });
+
 if(error)throw error;
+
 bar.style.width="85%";
+
 const {data:publicData}=db.storage.from(BUCKET).getPublicUrl(data.path);
 await setRoomVideo({type:"file",url:publicData.publicUrl,title:file.name});
+
 bar.style.width="100%";
 label.textContent="Tải lên thành công! Video đã gửi cho phòng.";
 say("Video đã sẵn sàng.");
@@ -876,7 +1011,9 @@ $("uploadInput").value="";
 console.error(e);
 label.textContent="Lỗi tải lên: "+(e.message||"Không rõ nguyên nhân");
 say("Kiểm tra bucket, quyền Storage và giới hạn gói Supabase.");
-}finally{btn.disabled=false}
+}finally{
+btn.disabled=false;
+}
 };
 
 const video=$("videoPlayer");
@@ -889,10 +1026,14 @@ send("control",{action,time:video.currentTime||0});
 video.addEventListener("play",()=>syncControl("play"));
 video.addEventListener("pause",()=>syncControl("pause"));
 video.addEventListener("seeked",()=>syncControl("seek"));
+
 video.addEventListener("timeupdate",()=>{
 if(!admin||!channel||video.paused)return;
 const now=Date.now();
-if(now-lastSync>4000){lastSync=now;syncControl("play")}
+if(now-lastSync>4000){
+lastSync=now;
+syncControl("play");
+}
 });
 
 window.addEventListener("beforeunload",()=>{
