@@ -118,7 +118,8 @@ main{padding:4px}
 <label>Mật khẩu</label>
 <input id="authPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu">
 <button id="loginBtn" style="width:100%">ĐĂNG NHẬP</button>
-<div id="authStatus" style="font-size:11px;color:#bdeaff;margin-top:8px">Đăng nhập bằng tài khoản đã tạo trong Supabase Auth.</div>
+<button id="registerBtn" style="width:100%;margin-top:8px;background:#16a36a">ĐĂNG KÝ TÀI KHOẢN MỚI</button>
+<div id="authStatus" style="font-size:11px;color:#bdeaff;margin-top:8px">Chưa có tài khoản? Nhập email và mật khẩu rồi nhấn ĐĂNG KÝ.</div>
 </section>
 <section id="lobby" class="panel hidden">
 <h2 style="text-align:center">🎬 Phòng xem chung</h2>
@@ -311,6 +312,27 @@ await finishLogin(data.user);
 finally{$("loginBtn").disabled=false;}
 }
 $("loginBtn").onclick=doLogin;
+async function doRegister(){
+const email=$("authEmail").value.trim();
+const password=$("authPassword").value;
+if(!email||!password){$("authStatus").textContent="Nhập email và mật khẩu để đăng ký.";return;}
+if(password.length<6){$("authStatus").textContent="Mật khẩu phải có ít nhất 6 ký tự.";return;}
+$("registerBtn").disabled=true;
+$("authStatus").textContent="Đang tạo tài khoản...";
+try{
+const {data,error}=await db.auth.signUp({email,password});
+if(error)throw error;
+if(data.session&&data.user){
+await finishLogin(data.user);
+}else{
+$("authStatus").textContent="Đăng ký thành công! Hãy mở email để xác nhận tài khoản, sau đó quay lại đăng nhập.";
+}
+}catch(e){
+console.error(e);
+$("authStatus").textContent="Đăng ký lỗi: "+(e.message||"Hãy kiểm tra email hoặc thử lại.");
+}finally{$("registerBtn").disabled=false;}
+}
+$("registerBtn").onclick=doRegister;
 $("authPassword").onkeydown=e=>{if(e.key==="Enter")doLogin()};
 $("logoutBtn").onclick=async()=>{
 if(channel){await db.removeChannel(channel);channel=null;}
