@@ -3,7 +3,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102b49">
 <title>KIỆT WATCH</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -11,17 +11,17 @@
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{
- margin:0;background:#081522;color:#fff;
+ margin:0;background:#081522;color:white;
  font-family:Arial,sans-serif;
 }
 button,input{font:inherit}
 button{
- border:0;border-radius:12px;padding:13px 15px;
+ border:0;border-radius:12px;padding:12px 15px;
  background:linear-gradient(135deg,#3c9dd0,#17527e);
  color:white;font-weight:bold;cursor:pointer;
 }
 input{
- width:100%;min-width:0;padding:13px;
+ width:100%;min-width:0;padding:12px;
  border-radius:11px;border:1px solid #49647c;
  background:#101f30;color:white;font-size:16px;
  outline:none;
@@ -29,25 +29,25 @@ input{
 input::placeholder{color:#a8bacb}
 .hidden{display:none!important}
 header{
- padding:20px 16px;
+ padding:17px 15px;
  background:linear-gradient(120deg,#0c2945,#17618a);
  border-bottom:1px solid #ffffff25;
 }
-.logo{font-size:25px;font-weight:900;letter-spacing:2px}
+.logo{font-size:24px;font-weight:900;letter-spacing:2px}
 .logo span{color:#8ce3ff}
-header p{margin:6px 0 0;color:#c3dcec;font-size:12px}
-#connection{font-size:11px;color:#9ee7c2;margin-top:8px}
-main{width:100%;max-width:720px;margin:auto;padding:14px}
+header p{margin:5px 0 0;color:#c3dcec;font-size:12px}
+#connection{font-size:11px;color:#9ee7c2;margin-top:7px}
+main{width:100%;max-width:720px;margin:auto;padding:12px}
 .card{
  background:linear-gradient(145deg,#142b40,#0d1c2c);
- border:1px solid #ffffff20;border-radius:18px;
- padding:15px;margin-bottom:14px;
+ border:1px solid #ffffff20;border-radius:17px;
+ padding:13px;margin-bottom:12px;
  box-shadow:0 8px 25px #0005;
 }
-h2{font-size:17px;margin:0 0 12px}
-.muted{color:#b2c6d8;font-size:12px;line-height:1.6}
+h2{font-size:16px;margin:0 0 11px}
+.muted{color:#b2c6d8;font-size:12px;line-height:1.5}
 .field{margin:9px 0}
-.primary{width:100%;margin-top:8px}
+.primary{width:100%;margin-top:7px}
 .secondary{
  width:100%;margin-top:8px;
  background:linear-gradient(135deg,#344b61,#223447);
@@ -55,82 +55,69 @@ h2{font-size:17px;margin:0 0 12px}
 .row{display:flex;gap:8px;align-items:center}
 .row input{flex:1}
 .row button{white-space:nowrap}
-#status{min-height:18px;color:#9edfff;font-size:12px;margin-top:10px}
-#watch{overflow:visible}
-#roomCode{
- font-weight:bold;color:#ffe18a;
- font-size:19px;letter-spacing:2px;
-}
+#status{min-height:17px;color:#9edfff;font-size:12px;margin-top:9px}
+#roomCode{font-weight:bold;color:#ffe18a;font-size:18px;letter-spacing:2px}
+
 #videoSlot{
  position:relative;
  min-height:220px;
- margin:12px 0 15px;
+ margin:10px 0 13px;
 }
 #videoCard{
- position:relative;
- width:100%;
- padding:10px;
- border-radius:16px;
- background:#07111c;
- border:1px solid #ffffff30;
- box-shadow:0 8px 25px #0006;
- z-index:5;
+ position:relative;width:100%;
+ padding:9px;border-radius:15px;
+ background:#07111c;border:1px solid #ffffff30;
+ box-shadow:0 8px 25px #0006;z-index:5;
 }
 #videoCard.floating{
- position:fixed;
- z-index:9999;
+ position:fixed;z-index:9999;
  top:max(12px,env(safe-area-inset-top));
  right:10px;
- width:min(46vw,210px);
- padding:6px;
- border-radius:13px;
+ width:min(44vw,190px);
+ padding:6px;border-radius:12px;
  box-shadow:0 8px 28px #000b;
  border:1px solid #8edcff;
 }
-#videoCard.floating #videoHeading{
- font-size:10px;padding:2px 3px 5px;
-}
-#videoCard.floating #player,
-#videoCard.floating #videoFrame{
- height:105px;
- border-radius:8px;
-}
-#videoCard.floating #videoStatus{display:none}
-#videoCard.floating #videoClose{
- display:block;
-}
-#videoClose{
- display:none;position:absolute;
- right:7px;top:5px;z-index:10;
- padding:4px 8px;border-radius:20px;
- background:#07111ce8;font-size:11px;
-}
-#videoHeading{
- font-size:13px;font-weight:bold;
- margin:2px 2px 9px;
-}
+#videoHeading{font-size:13px;font-weight:bold;margin:2px 2px 8px}
 #player,#videoFrame{
  display:block;width:100%;height:220px;
- background:#000;border:0;border-radius:11px;
+ background:#000;border:0;border-radius:10px;
  object-fit:contain;
 }
 #videoFrame{display:none}
-#videoStatus{font-size:11px;color:#a9c4d8;margin:8px 2px 0}
-#videoControls{margin-top:10px}
+#videoCard.floating #videoHeading{font-size:10px;margin-bottom:5px}
+#videoCard.floating #player,
+#videoCard.floating #videoFrame{height:100px}
+#videoCard.floating #videoStatus{display:none}
+#videoClose{
+ display:none;position:absolute;right:7px;top:5px;
+ z-index:10;padding:4px 7px;
+ border-radius:20px;background:#07111ce8;font-size:10px;
+}
+#videoCard.floating #videoClose{display:block}
+#videoStatus{font-size:11px;color:#a9c4d8;margin:7px 2px 0}
+#videoControls{margin-top:9px}
 #videoControls input{margin-bottom:7px}
 #videoControls .row button{flex:1;font-size:12px;padding:10px 5px}
+
+/* KHUNG CHAT GỌN */
 #messages{
- height:300px;max-height:42vh;
- overflow-y:auto;overscroll-behavior:contain;
+ height:160px;
+ max-height:22vh;
+ min-height:110px;
+ overflow-y:auto;
+ overscroll-behavior:contain;
  -webkit-overflow-scrolling:touch;
- background:#081522;border:1px solid #ffffff17;
- border-radius:13px;padding:10px;
+ background:#081522;
+ border:1px solid #ffffff17;
+ border-radius:12px;
+ padding:8px;
 }
 .msg{
  width:fit-content;max-width:92%;
- background:#1b354c;padding:9px 11px;
- border-radius:12px;margin:7px 0;
- font-size:13px;line-height:1.45;
+ background:#1b354c;padding:8px 10px;
+ border-radius:11px;margin:6px 0;
+ font-size:13px;line-height:1.4;
  overflow-wrap:anywhere;
 }
 .msg.mine{margin-left:auto;background:#176b98}
@@ -139,23 +126,25 @@ h2{font-size:17px;margin:0 0 12px}
  font-weight:bold;margin-bottom:3px;
 }
 .msg.system{
- margin:8px auto;background:transparent;
- color:#a9bfd1;font-size:11px;
- text-align:center;
+ margin:7px auto;background:transparent;
+ color:#a9bfd1;font-size:11px;text-align:center;
 }
-#chatForm{display:flex;gap:8px;margin-top:10px}
-#chatInput{flex:1}
-#sendBtn{min-width:62px}
-#leaveBtn{margin-top:12px}
+#chatForm{
+ display:flex;gap:7px;margin-top:7px;align-items:center;
+}
+#chatInput{flex:1;height:40px;padding:9px 11px}
+#sendBtn{min-width:55px;height:40px;padding:8px;font-size:12px}
+#leaveBtn{margin-top:10px}
 footer{text-align:center;padding:12px;color:#9cb2c5;font-size:11px}
+
 @media(min-width:700px){
  main{padding:22px}
  #videoSlot{min-height:390px}
  #player,#videoFrame{height:390px}
- #videoCard.floating{width:290px}
+ #videoCard.floating{width:270px}
  #videoCard.floating #player,
- #videoCard.floating #videoFrame{height:160px}
- #messages{height:360px;max-height:none}
+ #videoCard.floating #videoFrame{height:150px}
+ #messages{height:190px;max-height:none}
 }
 </style>
 </head>
@@ -174,7 +163,7 @@ footer{text-align:center;padding:12px;color:#9cb2c5;font-size:11px}
   <input id="nameInput" maxlength="20" placeholder="Tên hiển thị của mày">
  </div>
  <button class="primary" id="createBtn">✨ TẠO PHÒNG MỚI</button>
- <div class="field" style="margin-top:16px">
+ <div class="field" style="margin-top:14px">
   <input id="joinCode" maxlength="12" placeholder="Nhập mã phòng">
  </div>
  <button class="secondary" id="joinBtn">🚪 THAM GIA PHÒNG</button>
@@ -193,7 +182,7 @@ footer{text-align:center;padding:12px;color:#9cb2c5;font-size:11px}
  <div id="videoSlot">
   <div id="videoCard">
    <div id="videoHeading">📺 VIDEO ĐANG PHÁT</div>
-   <button id="videoClose" type="button">Thu nhỏ</button>
+   <button id="videoClose" type="button">×</button>
    <video id="player" controls playsinline webkit-playsinline></video>
    <iframe id="videoFrame" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
    <div id="videoStatus">Chưa có video. Admin hãy tải video lên.</div>
@@ -210,7 +199,7 @@ footer{text-align:center;padding:12px;color:#9cb2c5;font-size:11px}
   </div>
  </div>
 
- <h2 style="margin-top:22px">💬 TRÒ CHUYỆN</h2>
+ <h2 style="margin-top:17px">💬 TRÒ CHUYỆN</h2>
  <div id="messages">
   <div class="msg system">Chào mừng đến KIỆT WATCH!</div>
  </div>
@@ -225,67 +214,51 @@ footer{text-align:center;padding:12px;color:#9cb2c5;font-size:11px}
 <footer>KIỆT WATCH © 2026</footer>
 
 <script>
-/* SUPABASE CONFIG */
 const SUPABASE_URL="https://mdbnbgxxxglzbfpgttrv.supabase.co";
 const SUPABASE_KEY="sb_publishable_yxUfYEmeMb3sZAvXLvRLXQ_eqK-XDCP";
-
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
-let channel=null;
-let currentRoom="";
-let userName="";
-let isAdmin=false;
-let syncing=false;
-let currentVideo="";
-let myId=crypto.randomUUID();
+let channel=null,currentRoom="",userName="",isAdmin=false;
+let syncing=false,currentVideo="",myId=crypto.randomUUID();
 let floatingManuallyClosed=false;
 
 const player=$("player");
 const videoFrame=$("videoFrame");
 const videoCard=$("videoCard");
 
-function status(text){
- $("connection").textContent=text;
-}
-function makeCode(){
- return Math.random().toString(36).substring(2,8).toUpperCase();
-}
+function status(text){$("connection").textContent=text}
+function makeCode(){return Math.random().toString(36).substring(2,8).toUpperCase()}
+
 function addMessage(name,text,type=""){
- const box=$("messages");
  const item=document.createElement("div");
  item.className="msg "+type;
  if(type!=="system"){
   const n=document.createElement("div");
-  n.className="name";
-  n.textContent=name;
+  n.className="name";n.textContent=name;
   item.appendChild(n);
  }
  const t=document.createElement("div");
- t.textContent=text;
- item.appendChild(t);
- box.appendChild(item);
- box.scrollTop=box.scrollHeight;
+ t.textContent=text;item.appendChild(t);
+ $("messages").appendChild(item);
+ $("messages").scrollTop=$("messages").scrollHeight;
 }
+
 function sendEvent(event,payload){
- if(channel){
-  channel.send({type:"broadcast",event,payload});
- }
+ if(channel)channel.send({type:"broadcast",event,payload});
 }
+
 function updateRole(){
  $("adminLabel").textContent=isAdmin?
  "👑 Mày là Admin — có quyền tải và điều khiển video":
  "👤 Người xem — video do Admin điều khiển";
  $("videoControls").classList.toggle("hidden",!isAdmin);
 }
+
 async function enterRoom(code,admin){
  userName=$("nameInput").value.trim();
- if(!userName){
-  $("status").textContent="Nhập tên hiển thị trước nhé.";
-  return;
- }
- currentRoom=code;
- isAdmin=admin;
+ if(!userName){$("status").textContent="Nhập tên hiển thị trước nhé.";return}
+ currentRoom=code;isAdmin=admin;
  $("status").textContent="Đang kết nối phòng...";
  if(channel)await db.removeChannel(channel);
 
@@ -294,38 +267,27 @@ async function enterRoom(code,admin){
  });
 
  channel.on("broadcast",{event:"chat"},({payload})=>{
-  if(payload&&payload.userId!==myId){
-   addMessage(payload.name||"Người xem",payload.text||"");
-  }
+  if(payload&&payload.userId!==myId)addMessage(payload.name||"Người xem",payload.text||"");
  });
-
  channel.on("broadcast",{event:"video"},({payload})=>{
-  if(!payload)return;
-  if(payload.action==="load"&&payload.url){
-   applyVideo(payload.url);
-  }
+  if(payload&&payload.action==="load"&&payload.url)applyVideo(payload.url);
  });
-
  channel.on("broadcast",{event:"control"},({payload})=>{
   if(!payload)return;
   syncing=true;
   if(payload.action==="play"){
-   if(Math.abs(player.currentTime-(payload.time||0))>2){
-    player.currentTime=payload.time||0;
-   }
+   if(Math.abs(player.currentTime-(payload.time||0))>2)player.currentTime=payload.time||0;
    player.play().catch(()=>{});
   }
   if(payload.action==="pause"){
    player.pause();
    if(Number.isFinite(payload.time))player.currentTime=payload.time;
   }
-  if(payload.action==="seek"){
-   player.currentTime=payload.time||0;
-  }
+  if(payload.action==="seek")player.currentTime=payload.time||0;
   setTimeout(()=>syncing=false,700);
  });
 
- channel.subscribe(async state=>{
+ channel.subscribe(state=>{
   if(state==="SUBSCRIBED"){
    $("home").classList.add("hidden");
    $("watch").classList.remove("hidden");
@@ -347,60 +309,43 @@ async function enterRoom(code,admin){
 $("createBtn").onclick=()=>enterRoom(makeCode(),true);
 $("joinBtn").onclick=()=>{
  const code=$("joinCode").value.trim().toUpperCase();
- if(!code){
-  $("status").textContent="Nhập mã phòng trước nhé.";
-  return;
- }
+ if(!code){$("status").textContent="Nhập mã phòng trước nhé.";return}
  enterRoom(code,false);
 };
 
 function applyVideo(url){
  currentVideo=url;
- player.pause();
- player.removeAttribute("src");
- player.load();
- videoFrame.src="";
-
+ player.pause();player.removeAttribute("src");player.load();videoFrame.src="";
  const youtube=/youtube\.com|youtu\.be/i.test(url);
  if(youtube){
   let id="";
   try{
    const u=new URL(url);
-   id=u.hostname.includes("youtu.be")?u.pathname.slice(1):
-    u.searchParams.get("v")||u.pathname.split("/").pop();
+   id=u.hostname.includes("youtu.be")?u.pathname.slice(1):u.searchParams.get("v")||u.pathname.split("/").pop();
   }catch(e){}
-  if(!id){
-   $("videoStatus").textContent="Link YouTube không hợp lệ.";
-   return;
-  }
+  if(!id){$("videoStatus").textContent="Link YouTube không hợp lệ.";return}
   player.style.display="none";
   videoFrame.style.display="block";
   videoFrame.src="https://www.youtube-nocookie.com/embed/"+encodeURIComponent(id)+"?playsinline=1&rel=0";
  }else{
-  videoFrame.style.display="none";
-  videoFrame.src="";
-  player.style.display="block";
-  player.src=url;
-  player.load();
+  videoFrame.style.display="none";videoFrame.src="";
+  player.style.display="block";player.src=url;player.load();
  }
  $("videoStatus").textContent="Đã tải video.";
  floatingManuallyClosed=false;
 }
+
 $("loadBtn").onclick=()=>{
  if(!isAdmin)return;
  const url=$("videoUrl").value.trim();
- if(!url){
-  alert("Dán link video trước nhé.");
-  return;
- }
+ if(!url){alert("Dán link video trước nhé.");return}
  applyVideo(url);
  sendEvent("video",{action:"load",url});
 };
-
 $("playBtn").onclick=()=>{
  if(!isAdmin)return;
  if(videoFrame.style.display==="block"){
-  $("videoStatus").textContent="Với YouTube, dùng nút phát trên trình phát.";
+  $("videoStatus").textContent="Dùng nút phát trên trình YouTube.";
   return;
  }
  player.play().catch(()=>alert("Chạm nút phát trên video để bắt đầu."));
@@ -411,25 +356,18 @@ $("pauseBtn").onclick=()=>{
 };
 
 player.addEventListener("play",()=>{
- if(!syncing&&isAdmin){
-  sendEvent("control",{action:"play",time:player.currentTime});
- }
+ if(!syncing&&isAdmin)sendEvent("control",{action:"play",time:player.currentTime});
 });
 player.addEventListener("pause",()=>{
- if(!syncing&&isAdmin){
-  sendEvent("control",{action:"pause",time:player.currentTime});
- }
+ if(!syncing&&isAdmin)sendEvent("control",{action:"pause",time:player.currentTime});
 });
 player.addEventListener("seeked",()=>{
- if(!syncing&&isAdmin){
-  sendEvent("control",{action:"seek",time:player.currentTime});
- }
+ if(!syncing&&isAdmin)sendEvent("control",{action:"seek",time:player.currentTime});
 });
 
 $("chatForm").onsubmit=e=>{
  e.preventDefault();
- const input=$("chatInput");
- const text=input.value.trim();
+ const input=$("chatInput"),text=input.value.trim();
  if(!text||!channel)return;
  addMessage(userName,text,"mine");
  sendEvent("chat",{name:userName,text,userId:myId});
@@ -441,50 +379,38 @@ $("copyBtn").onclick=async()=>{
   await navigator.clipboard.writeText(currentRoom);
   $("copyBtn").textContent="ĐÃ COPY";
   setTimeout(()=>$("copyBtn").textContent="COPY",1400);
- }catch(e){
-  alert("Mã phòng: "+currentRoom);
- }
+ }catch(e){alert("Mã phòng: "+currentRoom)}
 };
 
 $("leaveBtn").onclick=async()=>{
  if(channel)await db.removeChannel(channel);
- channel=null;
- player.pause();
- player.removeAttribute("src");
- player.load();
- videoFrame.src="";
- currentRoom="";
+ channel=null;player.pause();player.removeAttribute("src");player.load();
+ videoFrame.src="";currentRoom="";currentVideo="";
  videoCard.classList.remove("floating");
  $("watch").classList.add("hidden");
  $("home").classList.remove("hidden");
  status("⚪ Đã rời phòng");
 };
 
-/* VIDEO TỰ NỔI KHI CUỘN XUỐNG CHAT */
-const videoSentinel=document.createElement("div");
-videoSentinel.style.cssText=
- "position:absolute;top:0;left:0;width:2px;height:2px;pointer-events:none";
-$("videoSlot").prepend(videoSentinel);
+/* VIDEO TỰ NỔI KHI CUỘN XUỐNG */
+const sentinel=document.createElement("div");
+sentinel.style.cssText="position:absolute;top:0;left:0;width:2px;height:2px;pointer-events:none";
+$("videoSlot").prepend(sentinel);
 
 const observer=new IntersectionObserver(entries=>{
- const entry=entries[0];
- const hasVideo=!!currentVideo;
- const scrolledPast=!entry.isIntersecting;
- if(hasVideo&&scrolledPast&&!floatingManuallyClosed){
+ const past=!entries[0].isIntersecting;
+ if(currentVideo&&past&&!floatingManuallyClosed){
   videoCard.classList.add("floating");
  }else{
   videoCard.classList.remove("floating");
  }
 },{threshold:0});
-
-observer.observe(videoSentinel);
+observer.observe(sentinel);
 
 $("videoClose").onclick=()=>{
  floatingManuallyClosed=true;
  videoCard.classList.remove("floating");
 };
-
-/* Chạm video nổi để trở lại video lớn */
 videoCard.addEventListener("click",e=>{
  if(videoCard.classList.contains("floating")&&
     e.target!==$("videoClose")&&
@@ -493,12 +419,8 @@ videoCard.addEventListener("click",e=>{
   $("videoSlot").scrollIntoView({behavior:"smooth",block:"start"});
  }
 });
-
-/* Nếu người dùng cuộn lên lại, cho phép video tự về khung lớn */
 window.addEventListener("scroll",()=>{
- if(window.scrollY< $("videoSlot").getBoundingClientRect().top+window.scrollY+100){
-  floatingManuallyClosed=false;
- }
+ if($("videoSlot").getBoundingClientRect().top>0)floatingManuallyClosed=false;
 },{passive:true});
 </script>
 </body>
