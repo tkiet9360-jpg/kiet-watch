@@ -268,6 +268,36 @@ let rtcConfig={
   ]
 };
 
+let memberSoundContext=null;
+function prepareMemberSounds(){
+ try{
+  const AudioCtx=window.AudioContext||window.webkitAudioContext;
+  if(!AudioCtx)return;
+  if(!memberSoundContext)memberSoundContext=new AudioCtx();
+  if(memberSoundContext.state==="suspended")memberSoundContext.resume().catch(()=>{});
+ }catch(e){console.warn("Không thể bật âm thanh thành viên:",e);}
+}
+function playMemberSound(kind){
+ try{
+  prepareMemberSounds();
+  if(!memberSoundContext)return;
+  const ctx=memberSoundContext;
+  const now=ctx.currentTime;
+  const notes=kind==="join"?[660,880]:[520,390];
+  notes.forEach((frequency,index)=>{
+   const osc=ctx.createOscillator();
+   const gain=ctx.createGain();
+   const start=now+index*0.13;
+   osc.type="sine";
+   osc.frequency.setValueAtTime(frequency,start);
+   gain.gain.setValueAtTime(0.0001,start);
+   gain.gain.exponentialRampToValueAtTime(0.12,start+0.02);
+   gain.gain.exponentialRampToValueAtTime(0.0001,start+0.19);
+   osc.connect(gain);gain.connect(ctx.destination);
+   osc.start(start);osc.stop(start+0.2);
+  });
+ }catch(e){console.warn("Lỗi phát âm thanh:",e);}
+}
 function say(t){$("notice").textContent=t||""}
 function lobbySay(t){$("lobbyStatus").textContent=t||""}
 function roomCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
@@ -899,6 +929,7 @@ $("clearChatBtn").onclick=async()=>{if(!can("chat"))return say("Không có quy�
 $("closeRoomBtn").onclick=async()=>{if(!can("room"))return say("Không có quyền quản lý phòng.");if(!confirm("Đóng phòng này với tất cả thành viên?"))return;await send("room-close",{});$("leaveBtn").click();};
 
 async function connectRoom(code,isAdmin){
+prepareMemberSounds();
 if(!authUser){lobbySay("Hãy đăng nhập trước.");return;}
 room=code;
 admin=(userRole==="admin"||can("video"));
@@ -940,9 +971,28 @@ avatarByName[payload.name]=payload.avatar||"";
 .on("broadcast",{event:"clear-chat"},()=>{$("messages").innerHTML="";say("Chat đã được quản trị viên dọn.");})
 .on("broadcast",{event:"kick"},async({payload})=>{if(!payload||payload.to!==localId)return;say("Bạn đã bị mời khỏi phòng.");await $("leaveBtn").click();})
 .on("broadcast",{event:"room-close"},()=>{say("Phòng đã được đóng bởi quản trị viên.");$("leaveBtn").click();})
-.on("broadcast",{event:"member-hello"},({payload})=>{if(!payload||!payload.id)return;roomMembers.set(payload.id,payload.name||"Người xem");renderMembers();})
-.on("broadcast",{event:"member-list-request"},({payload})=>{if(payload&&payload.from!==localId)send("member-hello",{id:localId,name});})
-.on("broadcast",{event:"member-left"},({payload})=>{if(payload&&payload.id){roomMembers.delete(payload.id);renderMembers();}})
+.on("broadcast",{event:"member-hello"},({payload})=>{
+if(!payload||!payload.id||payload.id===localId)return;
+const isNew=!roomMembers.has(payload.id);
+roomMembers.set(payload.id,payload.name||"Người xem");
+renderMembers();
+if(isNew)playMemberSound("join");
+})
+.on("broadcast",{event:"member-sync"},({payload})=>{
+if(!payload||!payload.id||payload.id===localId)return;
+roomMembers.set(payload.id,payload.name||"Người xem");
+renderMembers();
+})
+.on("broadcast",{event:"member-list-request"},({payload})=>{
+if(payload&&payload.from!==localId)send("member-sync",{id:localId,name});
+})
+.on("broadcast",{event:"member-left"},({payload})=>{
+if(payload&&payload.id){
+const existed=roomMembers.has(payload.id);
+roomMembers.delete(payload.id);renderMembers();
+if(existed&&payload.id!==localId)playMemberSound("leave");
+}
+})
 .on("broadcast",{event:"video"},({payload})=>{
 if(!payload)return;
 if(payload.action==="clear")emptyPlayer("Admin đã dừng video.");
