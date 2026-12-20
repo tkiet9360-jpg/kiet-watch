@@ -33,9 +33,29 @@ label{font-size:13px;color:#bdeaff}
 .message{background:#ffffff18;border-radius:12px;padding:9px 11px;max-width:90%;overflow-wrap:anywhere;font-size:14px}
 .message.mine{align-self:flex-end;background:#167cb7}
 .message small{display:block;color:#bdeaff;font-size:10px;margin-bottom:4px}
-.chatSend{display:flex;gap:7px}
+.chatSend{display:flex;gap:7px;align-items:center}
 .chatSend input{flex:1;min-width:0;margin:0}
 .chatSend button{padding:10px}
+#emojiBtn{font-size:20px;min-width:44px;padding:9px 10px}
+#emojiPicker{
+display:grid;
+grid-template-columns:repeat(8,minmax(0,1fr));
+gap:5px;
+padding:10px;
+margin-top:9px;
+background:#102f49;
+border:1px solid #ffffff30;
+border-radius:13px;
+}
+#emojiPicker button{
+padding:8px 2px;
+font-size:23px;
+line-height:1.2;
+background:#ffffff12;
+color:white;
+border-radius:9px;
+}
+#emojiPicker button:active{background:#267db1}
 .actions{display:flex;gap:8px;flex-wrap:wrap}
 .actions button{flex:1}
 #progress{height:9px;background:#ffffff25;border-radius:20px;overflow:hidden;margin-top:9px}
@@ -52,6 +72,8 @@ header h1{font-size:28px}
 #messages{height:230px}
 .panel{padding:12px}
 main{padding:8px}
+#emojiPicker{grid-template-columns:repeat(5,minmax(0,1fr))}
+#emojiPicker button{font-size:25px;padding:9px 2px}
 }
 </style>
 </head>
@@ -119,10 +141,14 @@ main{padding:8px}
 <section id="chatPanel" class="panel">
 <h3>💬 CHAT NHÓM</h3>
 <div id="messages"></div>
+
 <div class="chatSend">
+<button id="emojiBtn" type="button" aria-label="Mở bảng emoji">😊</button>
 <input id="chatInput" maxlength="500" placeholder="Nhập tin nhắn...">
 <button id="sendBtn">Gửi</button>
 </div>
+
+<div id="emojiPicker" class="hidden" aria-label="Chọn emoji"></div>
 <div id="notice"></div>
 </section>
 </div>
@@ -239,6 +265,63 @@ $("messages").appendChild(el);
 $("messages").scrollTop=$("messages").scrollHeight;
 }
 
+// EMOJI PICKER
+const emojiList=[
+"😀","😃","😄","😁","😆",
+"😂","🤣","🥹","😊","😍",
+"🥰","😘","😎","🤩","😭",
+"😢","😡","🤔","😴","🤗",
+"👍","👎","👏","🙏","❤️",
+"💖","💕","💗","💞","💘",
+"🔥","🎉","🎊","✨","💯",
+"🌹","🌸","🍀","⭐","🌈"
+];
+
+const emojiPicker=$("emojiPicker");
+const chatInput=$("chatInput");
+
+emojiList.forEach(emoji=>{
+const btn=document.createElement("button");
+btn.type="button";
+btn.textContent=emoji;
+btn.setAttribute("aria-label","Chèn "+emoji);
+
+btn.addEventListener("click",()=>{
+insertEmoji(emoji);
+});
+emojiPicker.appendChild(btn);
+});
+
+$("emojiBtn").onclick=()=>{
+emojiPicker.classList.toggle("hidden");
+};
+
+function insertEmoji(emoji){
+const start=chatInput.selectionStart??chatInput.value.length;
+const end=chatInput.selectionEnd??start;
+const before=chatInput.value.slice(0,start);
+const after=chatInput.value.slice(end);
+
+const newValue=before+emoji+after;
+
+if(newValue.length>500){
+say("Tin nhắn tối đa 500 ký tự.");
+return;
+}
+
+chatInput.value=newValue;
+const cursor=start+emoji.length;
+chatInput.focus();
+chatInput.setSelectionRange(cursor,cursor);
+emojiPicker.classList.add("hidden");
+}
+
+document.addEventListener("click",e=>{
+if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn")){
+emojiPicker.classList.add("hidden");
+}
+});
+
 async function connectRoom(code,isAdmin){
 room=code;
 admin=isAdmin;
@@ -247,6 +330,7 @@ $("lobby").classList.add("hidden");
 $("roomSection").classList.remove("hidden");
 $("adminPanel").classList.toggle("hidden",!admin);
 $("messages").innerHTML="";
+emojiPicker.classList.add("hidden");
 emptyPlayer("Đang kết nối phòng...");
 
 if(channel){await db.removeChannel(channel);channel=null;}
@@ -307,6 +391,7 @@ $("leaveBtn").onclick=async()=>{
 if(channel)await db.removeChannel(channel);
 channel=null;
 room="";
+emojiPicker.classList.add("hidden");
 $("roomSection").classList.add("hidden");
 $("lobby").classList.remove("hidden");
 emptyPlayer("Đã rời phòng.");
@@ -320,7 +405,12 @@ addMessage(name,msg,true);
 await send("chat",{name,message:msg});
 }
 $("sendBtn").onclick=sendChat;
-$("chatInput").onkeydown=e=>{if(e.key==="Enter")sendChat()};
+$("chatInput").onkeydown=e=>{
+if(e.key==="Enter"){
+e.preventDefault();
+sendChat();
+}
+};
 
 async function setRoomVideo(data){
 if(!admin)return say("Chỉ Admin mới được đổi video.");
