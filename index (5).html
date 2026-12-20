@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#090b16">
+<title>KIỆT WATCH</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background-color:#090b16;
+  background-image:url('kaia-background.jpg');
+  background-position:center top;
+  background-size:contain;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
+  color:#fff;
+  font-family:Arial,sans-serif;
+  padding:16px
+}
+.wrap{max-width:650px;margin:auto}
+h1{text-align:center;color:#70a5ff;margin:12px 0 4px;text-shadow:0 2px 12px #071326}
+.sub{text-align:center;color:#e0eaff;margin-bottom:22px;text-shadow:0 1px 8px #071326}
+.card{
+  background:rgba(10,18,33,.20);
+  border:1px solid rgba(210,228,255,.38);
+  border-radius:15px;
+  padding:16px;
+  margin:14px 0;
+  box-shadow:0 8px 28px rgba(0,0,0,.18);
+  -webkit-backdrop-filter:blur(2px);
+  backdrop-filter:blur(2px)
+}
+input,button{width:100%;padding:13px;border-radius:9px;border:1px solid rgba(190,215,255,.42);margin:6px 0;font-size:15px}
+input{background:rgba(5,12,24,.58);color:white}
+input::placeholder{color:#d4deef}
+button{background:rgba(57,120,238,.92);color:white;border:0;font-weight:bold}
+button:disabled{opacity:.4}
+.secondary{background:rgba(41,54,78,.88)}
+.status{color:#e0eaff;font-size:14px;min-height:22px;text-shadow:0 1px 5px #071326}
+.room{font-size:24px;color:#a9ceff;font-weight:bold;text-align:center;letter-spacing:4px}
+#video{width:100%;background:#000;border-radius:10px;max-height:360px}
+#ytplayer{width:100%;aspect-ratio:16/9;border:0;background:#000}
+.hidden{display:none!important}
+.controls{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.controls button{margin:2px 0}
+.messages{height:220px;overflow:auto;background:rgba(5,12,24,.34);border:1px solid rgba(190,215,255,.2);border-radius:9px;padding:10px}
+.msg{padding:7px 0;border-bottom:1px solid rgba(210,225,255,.22);overflow-wrap:anywhere}
+.msg b{color:#a9ceff}
+.small{font-size:12px;color:#e0eaff}
+h3{text-shadow:0 1px 6px #071326}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>KIỆT WATCH</h1>
+<div class="sub">WATCH TOGETHER • REALTIME</div>
+
+<div class="card" id="login">
+<h3>Tạo phòng mới</h3>
+<button id="createBtn">＋ TẠO PHÒNG</button>
+<h3>Tham gia phòng</h3>
+<input id="roomInput" placeholder="Nhập mã phòng">
+<button id="joinBtn" class="secondary">VÀO PHÒNG</button>
+<div class="status" id="status">Đang khởi tạo...</div>
+</div>
+
+<div class="card hidden" id="roomPanel">
+<div class="small" style="text-align:center">MÃ PHÒNG</div>
+<div class="room" id="roomCode">------</div>
+<div class="status" id="role"></div>
+<button class="secondary" id="leaveBtn">RỜI PHÒNG</button>
+</div>
+
+<div class="card hidden" id="watchPanel">
+<h3>🎬 Video</h3>
+<input id="videoUrl" placeholder="Dán link YouTube hoặc MP4">
+<button id="loadBtn">TẢI VIDEO</button>
+<video id="video" controls playsinline class="hidden"></video>
+<div id="ytWrap" class="hidden">
+<div id="ytplayer"></div>
+</div>
+<div class="controls">
+<button id="playBtn">▶ Phát</button>
+<button id="pauseBtn" class="secondary">Ⅱ Dừng</button>
+<button id="backBtn" class="secondary">↶ Lùi 10 giây</button>
+<button id="forwardBtn" class="secondary">↷ Tiến 10 giây</button>
+</div>
+<div class="status" id="videoStatus">Chưa có video.</div>
+</div>
+
+<div class="card hidden" id="chatPanel">
+<h3>💬 Trò chuyện</h3>
+<div class="messages" id="messages"></div>
+<input id="chatInput" placeholder="Nhập tin nhắn...">
+<button id="sendBtn">GỬI TIN NHẮN</button>
+</div>
+</div>
+
+<script>
+const SUPABASE_URL = "https://mdbnbgxxxglzbfpgttrv.supabase.co";
+const SUPABASE_KEY = "sb_publishable_yxUfYEmeMb3sZAvXLvRLXQ_eqK-XDCP";
+
+const $ = id => document.getElementById(id);
+const status = text => $("status").textContent = text;
+
+let db = null;
+let channel = null;
+let room = "";
+let isAdmin = false;
+let myId = Math.random().toString(36).slice(2);
+let videoType = "";
+let youtubePlayer = null;
+let youtubeReady = false;
+let changingRemote = false;
+let currentVideoUrl = "";
+
+try {
+  if (window.supabase) {
+    db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+    status("🟢 KIỆT WATCH đã sẵn sàng.");
+  } else {
+    status("🔴 Không tải được thư viện Supabase.");
+  }
+} catch (e) {
+  status("🔴 Lỗi khởi tạo Supabase: " + e.message);
+}
+
+function makeCode() {
+  return Math.random().toString(36).substring(2, 8).toUpperCase();
+}
+
+function sendEvent(event, payload) {
+  if (!channel) return;
+  channel.send({
+    type: "broadcast",
+    event,
+    payload
+  });
+}
+
+async function connectRoom(code, admin) {
+  if (!db) {
+    status("Không kết nối được Supabase.");
+    return;
+  }
+
+  if (channel) {
+    await db.removeChannel(channel);
+    channel = null;
+  }
+
+  room = code;
+  isAdmin = admin;
+  status("Đang kết nối phòng...");
+
+  channel = db.channel("kiet-watch-" + room, {
+    config: { broadcast: { self: false } }
+  });
+
+  channel
+    .on("broadcast", { event: "chat" }, ({ payload }) => {
+      addMessage(payload.name, payload.text);
+    })
+    .on("broadcast", { event: "sync" }, ({ payload }) => {
+      if (payload.sender === myId) return;
+      handleRemoteSync(payload);
+    })
+    .on("broadcast", { event: "video" }, ({ payload }) => {
+      if (payload.sender === myId) return;
+      setVideo(payload.url, false);
+    })
+    .subscribe(async state => {
+      if (state === "SUBSCRIBED") {
+        $("login").classList.add("hidden");
+        $("roomPanel").classList.remove("hidden");
+        $("watchPanel").classList.remove("hidden");
+        $("chatPanel").classList.remove("hidden");
+        $("roomCode").textContent = room;
+        $("role").textContent = isAdmin
+          ? "👑 Bạn là Admin"
+          : "👤 Bạn là thành viên";
+        status("🟢 Đã vào phòng thành công.");
+        $("videoStatus").textContent = "Đã kết nối phòng.";
+        if (isAdmin) {
+          sendEvent("sync", {
+            sender: myId,
+            action: "hello"
+          });
+        }
+      } else if (state === "CHANNEL_ERROR" || state === "TIMED_OUT") {
+        status("🔴 Không kết nối được phòng. Kiểm tra Supabase Realtime.");
+      }
+    });
+}
+
+$("createBtn").addEventListener("click", () => {
+  const code = makeCode();
+  connectRoom(code, true);
+});
+
+$("joinBtn").addEventListener("click", () => {
+  const code = $("roomInput").value.trim().toUpperCase();
+  if (!code) {
+    status("Hãy nhập mã phòng.");
+    return;
+  }
+  connectRoom(code, false);
+});
+
+$("leaveBtn").addEventListener("click", async () => {
+  if (channel && db) await db.removeChannel(channel);
+  channel = null;
+  room = "";
+  $("roomPanel").classList.add("hidden");
+  $("watchPanel").classList.add("hidden");
+  $("chatPanel").classList.add("hidden");
+  $("login").classList.remove("hidden");
+  status("Đã rời phòng.");
+});
+
+function extractYouTubeId(url) {
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes("youtu.be")) {
+      return u.pathname.slice(1).split("/")[0];
+    }
+    if (u.searchParams.get("v")) return u.searchParams.get("v");
+    const parts = u.pathname.split("/");
+    const index = parts.findIndex(x => x === "embed" || x === "shorts");
+    if (index >= 0) return parts[index + 1];
+    return null;
+  } catch (e) {
+    return null;
+  }
+}
+
+function loadYouTubeAPI() {
+  if (window.YT && window.YT.Player) {
+    youtubeReady = true;
+    return;
+  }
+  if (document.getElementById("yt-api")) return;
+  const script = document.createElement("script");
+  script.id = "yt-api";
+  script.src = "https://www.youtube.com/iframe_api";
+  document.head.appendChild(script);
+}
+
+window.onYouTubeIframeAPIReady = function() {
+  youtubeReady = true;
+};
+
+function setVideo(url, broadcast = true) {
+  if (!url) return;
+  currentVideoUrl = url;
+  const youtubeId = extractYouTubeId(url);
+
+  $("video").classList.add("hidden");
+  $("ytWrap").classList.add("hidden");
+
+  if (youtubeId) {
+    videoType = "youtube";
+    $("ytWrap").classList.remove("hidden");
+    loadYouTubeAPI();
+
+    const createPlayer = () => {
+      if (!youtubeReady) {
+        setTimeout(createPlayer, 300);
+        return;
+      }
+
+      if (youtubePlayer && youtubePlayer.loadVideoById) {
+        youtubePlayer.loadVideoById(youtubeId);
+      } else {
+        youtubePlayer = new YT.Player("ytplayer", {
+          videoId: youtubeId,
+          playerVars: { playsinline: 1, controls: 1 },
+          events: {
+            onReady: () => {
+              $("videoStatus").textContent = "Đã tải video YouTube.";
+            }
+          }
+        });
+      }
+    };
+    createPlayer();
+  } else {
+    videoType = "mp4";
+    $("video").classList.remove("hidden");
+    $("video").src = url;
+    $("video").load();
+    $("videoStatus").textContent = "Đã tải video.";
+  }
+
+  if (broadcast && isAdmin) {
+    sendEvent("video", { sender: myId, url });
+  }
+}
+
+$("loadBtn").addEventListener("click", () => {
+  if (!isAdmin) {
+    $("videoStatus").textContent = "Chỉ Admin mới được đổi video.";
+    return;
+  }
+  const url = $("videoUrl").value.trim();
+  if (!url) {
+    $("videoStatus").textContent = "Hãy dán link video.";
+    return;
+  }
+  setVideo(url, true);
+});
+
+function getTime() {
+  if (videoType === "youtube" && youtubePlayer && youtubePlayer.getCurrentTime) {
+    return youtubePlayer.getCurrentTime();
+  }
+  if (videoType === "mp4") return $("video").currentTime || 0;
+  return 0;
+}
+
+function perform(action, value) {
+  if (!isAdmin) {
+    $("videoStatus").textContent = "Chỉ Admin mới được điều khiển video.";
+    return;
+  }
+
+  if (videoType === "youtube" && youtubePlayer) {
+    if (action === "play") youtubePlayer.playVideo();
+    if (action === "pause") youtubePlayer.pauseVideo();
+    if (action === "seek") youtubePlayer.seekTo(value, true);
+  } else if (videoType === "mp4") {
+    const v = $("video");
+    if (action === "play") v.play().catch(() => {});
+    if (action === "pause") v.pause();
+    if (action === "seek") v.currentTime = value;
+  }
+
+  sendEvent("sync", {
+    sender: myId,
+    action,
+    time: action === "seek" ? value : getTime()
+  });
+}
+
+$("playBtn").addEventListener("click", () => perform("play"));
+$("pauseBtn").addEventListener("click", () => perform("pause"));
+$("backBtn").addEventListener("click", () => perform("seek", Math.max(0, getTime() - 10)));
+$("forwardBtn").addEventListener("click", () => perform("seek", getTime() + 10));
+
+function handleRemoteSync(data) {
+  changingRemote = true;
+  if (data.action === "play") {
+    if (videoType === "mp4") $("video").play().catch(() => {});
+    if (videoType === "youtube" && youtubePlayer) youtubePlayer.playVideo();
+  }
+  if (data.action === "pause") {
+    if (videoType === "mp4") $("video").pause();
+    if (videoType === "youtube" && youtubePlayer) youtubePlayer.pauseVideo();
+  }
+  if (data.action === "seek") {
+    if (videoType === "mp4") $("video").currentTime = data.time || 0;
+    if (videoType === "youtube" && youtubePlayer) youtubePlayer.seekTo(data.time || 0, true);
+  }
+  setTimeout(() => changingRemote = false, 500);
+}
+
+function addMessage(name, text) {
+  const div = document.createElement("div");
+  div.className = "msg";
+  const b = document.createElement("b");
+  b.textContent = name + ": ";
+  const span = document.createElement("span");
+  span.textContent = text;
+  div.append(b, span);
+  $("messages").appendChild(div);
+  $("messages").scrollTop = $("messages").scrollHeight;
+}
+
+function sendChat() {
+  const text = $("chatInput").value.trim();
+  if (!text || !channel) return;
+  const payload = {
+    name: isAdmin ? "Admin" : "Thành viên",
+    text
+  };
+  addMessage(payload.name, payload.text);
+  sendEvent("chat", payload);
+  $("chatInput").value = "";
+}
+
+$("sendBtn").addEventListener("click", sendChat);
+$("chatInput").addEventListener("keydown", e => {
+  if (e.key === "Enter") sendChat();
+});
+</script>
+</body>
+</html>
