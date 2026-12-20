@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="vi">
 <head>
@@ -20,71 +19,19 @@ input::placeholder{color:#c5d6e5}
 button{border:0;border-radius:9px;padding:9px 11px;background:linear-gradient(120deg,#8ce5ff,#45b9ef);color:#08243a;font-weight:800;font-size:12px;cursor:pointer}
 button:disabled{opacity:.5}
 label{font-size:11px;color:#bdeaff}
+#authPanel{max-width:420px;margin:8px auto}
 #lobby{max-width:420px;margin:8px auto}
+.roleTools{border-top:1px solid #ffffff25;margin-top:10px;padding-top:9px}
+.roleTools button{margin-top:5px;width:100%}
+.permGrid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:7px 0}
+.permGrid label{display:flex;align-items:center;gap:6px;background:#ffffff10;padding:7px;border-radius:8px}
+.permGrid input{width:auto;margin:0;min-height:0}
+#memberList{display:grid;gap:5px;margin-top:7px}
+.memberRow{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#ffffff12;padding:6px;border-radius:8px;font-size:11px}
+.memberRow button{padding:5px 8px;font-size:10px}
 #lobby h2{font-size:17px;margin:4px 0 12px}
 #lobby button{width:100%}
-#topControls{margin-bottom:7px;padding:8px}
-#cameraPanel{margin:0}
-#topControls .cameraTop{display:flex;justify-content:space-between;align-items:center;gap:6px}
-#topControls .cameraTop h3{font-size:13px;margin:2px 0 8px}
-#topControls .cameraControls{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
-#topControls .cameraControls button{flex:1;min-width:105px}
-#cameraStatus{font-size:10px;color:#bdeaff;margin:5px 0}
-#cameraGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(105px,145px));gap:7px;margin-top:7px}
-#roomLayout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(250px,1fr);gap:0;align-items:stretch;background:rgba(8,25,43,.83);border:1px solid #ffffff30;border-radius:13px;overflow:hidden;box-shadow:0 5px 15px #0003}
-#videoPanel{min-width:0;padding:8px;background:rgba(0,0,0,.12)}
-#chatPanel{min-width:0;padding:8px;border:0;border-left:1px solid #ffffff30;border-radius:0;margin:0;box-shadow:none;background:transparent;display:flex;flex-direction:column}
-#chatPanel h3{margin:2px 0 8px}
-#messages{flex:1;min-height:170px;height:clamp(170px,25vw,360px)}
-#adminPanel{
-padding:6px;
-margin-top:5px;
-border-radius:9px;
-}
-#adminPanel h3{
-font-size:12px;
-margin:0 0 6px;
-}
-.adminControlsGrid{
-display:grid;
-grid-template-columns:repeat(2,minmax(0,1fr));
-gap:5px;
-align-items:end;
-}
-.adminControlsGrid>div{min-width:0}
-.adminControlsGrid label{
-display:block;
-font-size:9px;
-line-height:1.3;
-min-height:23px;
-}
-.adminControlsGrid input{
-width:100%;
-min-width:0;
-min-height:30px;
-height:30px;
-padding:4px 5px;
-margin:3px 0 4px;
-font-size:10px;
-border-radius:6px;
-}
-.adminControlsGrid input[type="file"]{
-font-size:9px;
-padding:4px;
-}
-.adminControlsGrid button{
-width:100%;
-min-height:29px;
-padding:6px 4px;
-font-size:10px;
-border-radius:6px;
-line-height:1.2;
-}
-.adminControlsGrid .clearVideoBtn{
-background:#ffd0d0;
-grid-column:1/-1;
-min-height:30px;
-}
+#roomLayout{display:grid;grid-template-columns:1.6fr 1fr;gap:7px;align-items:start}
 #playerWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
 #videoPlayer,#youtubeFrame,#websiteFrame{width:100%;height:100%;border:0;background:#000}
 #videoPlayer{object-fit:contain}
@@ -114,12 +61,21 @@ min-height:30px;
 #emojiPicker button{padding:5px 1px;font-size:19px;line-height:1.2;background:#ffffff12;color:white;border-radius:7px}
 #emojiPicker button:active{background:#267db1}
 #avatarInput{display:none}
-#progress{height:5px;background:#ffffff25;border-radius:20px;overflow:hidden;margin-top:5px}
+#progress{height:7px;background:#ffffff25;border-radius:20px;overflow:hidden;margin-top:7px}
 #progressBar{height:100%;width:0;background:#62d8ff}
-#uploadText,#notice{font-size:9px;color:#bceaff;margin-top:4px;overflow-wrap:anywhere}
+#uploadText,#notice{font-size:10px;color:#bceaff;margin-top:6px;overflow-wrap:anywhere}
 .roomTop{display:flex;justify-content:space-between;align-items:center;gap:7px;margin-bottom:6px}
 .roomTop h2{font-size:14px;margin:0}
 #roomCode{color:#83dcff}
+#adminPanel{padding:8px;margin-top:7px}
+#adminPanel h3,#chatPanel h3{font-size:13px;margin:2px 0 8px}
+#cameraPanel{margin-top:7px}
+.cameraTop{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.cameraTop h3{font-size:13px;margin:2px 0 8px}
+.cameraControls{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.cameraControls button{flex:1;min-width:105px}
+#cameraStatus{font-size:10px;color:#bdeaff;margin:5px 0}
+#cameraGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .cameraTile{position:relative;background:#061522;border:1px solid #ffffff30;border-radius:10px;overflow:hidden;min-height:110px;aspect-ratio:4/3}
 .cameraTile video{width:100%;height:100%;object-fit:cover;display:block}
 .cameraTile span{position:absolute;left:5px;bottom:5px;background:#000a;padding:4px 7px;border-radius:6px;font-size:10px}
@@ -130,23 +86,20 @@ header{padding-top:calc(8px + env(safe-area-inset-top))}
 header h1{font-size:21px}
 header p{font-size:8px}
 main{padding:4px}
-#roomLayout{grid-template-columns:1fr;gap:0}
-#chatPanel{border-left:0;border-top:1px solid #ffffff30}
-#videoPanel{padding:7px}
-#messages{height:175px;min-height:175px}
-#cameraGrid{grid-template-columns:repeat(auto-fill,minmax(95px,1fr))}
+#roomLayout{grid-template-columns:1fr;gap:5px}
 .panel{padding:8px;margin-bottom:5px;border-radius:11px}
 #playerWrap{border-radius:9px}
+#messages{height:175px}
+#chatPanel{padding:8px}
 #emojiPicker{grid-template-columns:repeat(8,minmax(0,1fr))}
 #emojiPicker button{font-size:19px;padding:5px 1px}
 #lobby{margin:5px auto}
 #lobby h2{font-size:16px}
 .roomTop{margin-bottom:5px}
-#adminPanel{margin-top:5px}
+#adminPanel{margin-top:6px}
 }
 @media(max-width:380px){
-#messages{height:175px;min-height:175px}
-.adminControlsGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#messages{height:155px}
 #emojiPicker{grid-template-columns:repeat(7,minmax(0,1fr))}
 .message{font-size:11px}
 }
@@ -158,7 +111,16 @@ main{padding:4px}
 <p>KAIA ISLAND • WATCH TOGETHER</p>
 </header>
 <main>
-<section id="lobby" class="panel">
+<section id="authPanel" class="panel">
+<h2 style="text-align:center">🔐 ĐĂNG NHẬP KIỆT WATCH</h2>
+<label>Email Supabase</label>
+<input id="authEmail" type="email" autocomplete="username" placeholder="Nhập email tài khoản">
+<label>Mật khẩu</label>
+<input id="authPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu">
+<button id="loginBtn" style="width:100%">ĐĂNG NHẬP</button>
+<div id="authStatus" style="font-size:11px;color:#bdeaff;margin-top:8px">Đăng nhập bằng tài khoản đã tạo trong Supabase Auth.</div>
+</section>
+<section id="lobby" class="panel hidden">
 <h2 style="text-align:center">🎬 Phòng xem chung</h2>
 <label>Tên người xem</label>
 <input id="userName" maxlength="25" placeholder="Nhập tên của mày">
@@ -168,6 +130,24 @@ main{padding:4px}
 <input id="joinCode" placeholder="Nhập mã phòng">
 <button id="joinBtn">VÀO PHÒNG</button>
 <div id="lobbyStatus"></div>
+<div class="roleTools">
+<div style="font-size:11px;color:#bdeaff">Tài khoản: <b id="accountLabel">Chưa đăng nhập</b> • Vai trò: <b id="roleLabel">—</b></div>
+<button id="logoutBtn" type="button" style="background:#ffffff20;color:white">ĐĂNG XUẤT</button>
+<section id="qtvManager" class="hidden" style="margin-top:10px">
+<h3 style="font-size:13px">👑 QUẢN LÝ QUẢN TRỊ VIÊN</h3>
+<label>UID tài khoản muốn cấp / thu hồi QTV</label>
+<input id="targetUid" placeholder="Dán User UID từ Supabase Auth">
+<div class="permGrid">
+<label><input id="permVideo" type="checkbox"> Quản lý video</label>
+<label><input id="permChat" type="checkbox"> Quản lý chat</label>
+<label><input id="permMembers" type="checkbox"> Quản lý thành viên</label>
+<label><input id="permRoom" type="checkbox"> Quản lý phòng</label>
+</div>
+<button id="grantQtvBtn">CẤP / CẬP NHẬT QTV</button>
+<button id="revokeQtvBtn" style="background:#ffd0d0;color:#401010">THU HỒI QTV</button>
+<div id="qtvStatus" style="font-size:10px;color:#bdeaff;margin-top:6px"></div>
+</section>
+</div>
 </section>
 
 <section id="roomSection" class="hidden">
@@ -175,9 +155,17 @@ main{padding:4px}
 <h2>🏝️ PHÒNG <span id="roomCode"></span></h2>
 <button id="leaveBtn">Rời phòng</button>
 </div>
+<div id="roomLayout">
+<section class="panel">
+<div id="playerWrap">
+<video id="videoPlayer" class="hidden" playsinline controls></video>
+<iframe id="youtubeFrame" class="hidden" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe id="websiteFrame" class="hidden" allowfullscreen></iframe>
+<div id="emptyPlayer"><strong>🎥</strong><h3>KIỆT WATCH</h3><p>Đang chờ Admin chọn video...</p></div>
+</div>
+<div id="playerStatus">Chưa có video.</div>
 
-<section id="topControls" class="panel">
-<div id="cameraPanel">
+<section id="cameraPanel" class="panel">
 <div class="cameraTop">
 <h3>📹 CAMERA PHÒNG</h3>
 <span id="cameraCount" style="font-size:10px;color:#bdeaff">1 người</span>
@@ -185,40 +173,8 @@ main{padding:4px}
 <div class="cameraControls">
 <button id="cameraBtn">📷 BẬT CAMERA</button>
 <button id="micBtn">🎙️ BẬT MICRO</button>
-<button id="avatarBtn" type="button">📷 ĐỔI AVT</button>
 </div>
 <div id="cameraStatus">Camera và micro đang tắt.</div>
-</div>
-
-<section id="adminPanel" class="hidden">
-<h3>👑 BẢNG ĐIỀU KHIỂN ADMIN</h3>
-<div class="adminControlsGrid">
-<div>
-<label>📁 Chọn video từ iPhone</label>
-<input id="uploadInput" type="file" accept="video/*,.mp4,.mov,.m4v,.webm">
-<button id="uploadBtn">⬆️ TẢI VIDEO LÊN VÀ PHÁT</button>
-</div>
-<div>
-<label>Link YouTube</label>
-<input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=...">
-<button id="youtubeBtn">Phát YouTube</button>
-</div>
-<div>
-<label>Link video trực tiếp MP4</label>
-<input id="directUrl" placeholder="https://example.com/video.mp4">
-<button id="directBtn">Phát video trực tiếp</button>
-</div>
-<div>
-<label>Website có hỗ trợ nhúng</label>
-<input id="websiteUrl" placeholder="https://example.com">
-<button id="websiteBtn">Mở website</button>
-</div>
-<button id="clearBtn" class="clearVideoBtn">DỪNG VIDEO</button>
-</div>
-<div id="progress" class="hidden"><div id="progressBar"></div></div>
-<div id="uploadText"></div>
-</section>
-
 <div id="cameraGrid">
 <div class="cameraTile" id="selfTile">
 <div class="camPlaceholder">👤</div>
@@ -228,25 +184,45 @@ main{padding:4px}
 </div>
 </section>
 
-<div id="roomLayout">
-<section id="videoPanel">
-<div id="playerWrap">
-<video id="videoPlayer" class="hidden" playsinline controls></video>
-<iframe id="youtubeFrame" class="hidden" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-<iframe id="websiteFrame" class="hidden" allowfullscreen></iframe>
-<div id="emptyPlayer"><strong>🎥</strong><h3>KIỆT WATCH</h3><p>Đang chờ Admin chọn video...</p></div>
-</div>
-<div id="playerStatus">Chưa có video.</div>
+<section id="adminPanel" class="panel hidden">
+<h3>👑 BẢNG ĐIỀU KHIỂN ADMIN</h3>
+<label>📁 Chọn video từ iPhone</label>
+<input id="uploadInput" type="file" accept="video/*,.mp4,.mov,.m4v,.webm">
+<button id="uploadBtn" style="width:100%">⬆️ TẢI VIDEO LÊN VÀ PHÁT</button>
+<div id="progress" class="hidden"><div id="progressBar"></div></div>
+<div id="uploadText"></div>
+<hr style="border-color:#ffffff20;margin:9px 0">
+<label>Link YouTube</label>
+<input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=...">
+<button id="youtubeBtn" style="width:100%">Phát YouTube</button>
+<label style="display:block;margin-top:9px">Link video trực tiếp MP4</label>
+<input id="directUrl" placeholder="https://example.com/video.mp4">
+<button id="directBtn" style="width:100%">Phát video trực tiếp</button>
+<label style="display:block;margin-top:9px">Website có hỗ trợ nhúng</label>
+<input id="websiteUrl" placeholder="https://example.com">
+<button id="websiteBtn" style="width:100%">Mở website</button>
+<button id="clearBtn" style="width:100%;margin-top:9px;background:#ffd0d0">DỪNG VIDEO</button>
+</section>
+<section id="memberTools" class="panel hidden">
+<h3>👥 QUẢN LÝ THÀNH VIÊN</h3>
+<div id="memberList"><small>Chưa có danh sách thành viên.</small></div>
+</section>
+<section id="roomTools" class="panel hidden">
+<h3>⚙️ QUẢN LÝ PHÒNG</h3>
+<button id="closeRoomBtn" style="width:100%;background:#ffd0d0;color:#401010">ĐÓNG PHÒNG VỚI TẤT CẢ THÀNH VIÊN</button>
+</section>
 </section>
 
-<section id="chatPanel">
+<section id="chatPanel" class="panel">
 <h3>💬 CHAT NHÓM</h3>
 <div class="myProfile">
 <img id="myAvatar" class="avatar avatarDefault" alt="Avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='25' fill='%2328516b'/%3E%3Ctext x='25' y='34' text-anchor='middle' font-size='27'%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E">
 <div class="profileInfo"><strong id="myName">Người xem</strong><small>Avatar của bạn</small></div>
+<button id="avatarBtn" type="button">📷 Đổi AVT</button>
 <input id="avatarInput" type="file" accept="image/*">
 </div>
 <div id="messages"></div>
+<div id="chatModTools" class="hidden" style="margin:6px 0"><button id="clearChatBtn" style="background:#ffd0d0;color:#401010;width:100%">🧹 XÓA TIN NHẮN TRONG PHÒNG</button></div>
 <div class="chatSend">
 <button id="emojiBtn" type="button">😊</button>
 <input id="chatInput" maxlength="500" placeholder="Nhập tin nhắn...">
@@ -273,25 +249,105 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
 let channel=null,room="",name="",admin=false,currentVideo=null,currentType="",lastSync=0,myAvatar="",avatarByName={};
-let adminRooms=JSON.parse(localStorage.getItem("kw_admin_rooms")||"[]");
+let adminRooms=[];
 let localId="";
+let authUser=null;
+let userRole="member";
+let userPermissions={video:false,chat:false,members:false,room:false};
+const roomMembers=new Map();
 let cameraStream=null,micStream=null;
 let cameraOn=false,micOn=false;
 const peers=new Map();
 const tiles=new Map();
 const pendingIce=new Map();
-const offeredPeers=new Set();
-const deviceStates=new Map();
-const negotiatingPeers=new Set();
 
+// STUN dự phòng. TURN sẽ được nạp từ Cloudflare Worker.
 let rtcConfig={
-iceServers:[{urls:"stun:stun.l.google.com:19302"}]
+  iceServers:[
+    {urls:"stun:stun.l.google.com:19302"}
+  ]
 };
 
 function say(t){$("notice").textContent=t||""}
 function lobbySay(t){$("lobbyStatus").textContent=t||""}
 function roomCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
 function avatarKey(){return "kw_avatar_"+name.trim().toLowerCase()}
+function can(permission){return userRole==="admin"||!!userPermissions[permission]}
+function updatePermissionUI(){
+$("accountLabel").textContent=authUser?.email||"Chưa đăng nhập";
+$("roleLabel").textContent=userRole==="admin"?"ADMIN":userRole==="moderator"?"QUẢN TRỊ VIÊN":"THÀNH VIÊN";
+$("qtvManager").classList.toggle("hidden",userRole!=="admin");
+$("adminPanel").classList.toggle("hidden",!can("video"));
+$("chatModTools").classList.toggle("hidden",!can("chat"));
+$("memberTools").classList.toggle("hidden",!can("members"));
+$("roomTools").classList.toggle("hidden",!can("room"));
+}
+async function loadMyRole(){
+if(!authUser)throw new Error("Chưa đăng nhập.");
+const {data,error}=await db.from("kw_user_roles").select("role,can_manage_video,can_manage_chat,can_manage_members,can_manage_room").eq("user_id",authUser.id).maybeSingle();
+if(error)throw error;
+if(!data){userRole="member";userPermissions={video:false,chat:false,members:false,room:false};}
+else{userRole=data.role||"member";userPermissions={video:!!data.can_manage_video,chat:!!data.can_manage_chat,members:!!data.can_manage_members,room:!!data.can_manage_room};}
+updatePermissionUI();
+}
+async function finishLogin(user){
+authUser=user;
+await loadMyRole();
+$("authPanel").classList.add("hidden");
+$("lobby").classList.remove("hidden");
+lobbySay("Đăng nhập thành công. Hãy tạo phòng hoặc tham gia phòng.");
+}
+async function doLogin(){
+const email=$("authEmail").value.trim();
+const password=$("authPassword").value;
+if(!email||!password){$("authStatus").textContent="Nhập email và mật khẩu.";return;}
+$("loginBtn").disabled=true;
+$("authStatus").textContent="Đang đăng nhập...";
+try{
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error)throw error;
+await finishLogin(data.user);
+}catch(e){console.error(e);$("authStatus").textContent="Đăng nhập lỗi: "+(e.message||"Kiểm tra email và mật khẩu.");}
+finally{$("loginBtn").disabled=false;}
+}
+$("loginBtn").onclick=doLogin;
+$("authPassword").onkeydown=e=>{if(e.key==="Enter")doLogin()};
+$("logoutBtn").onclick=async()=>{
+if(channel){await db.removeChannel(channel);channel=null;}
+await db.auth.signOut();authUser=null;userRole="member";userPermissions={video:false,chat:false,members:false,room:false};
+$("roomSection").classList.add("hidden");$("lobby").classList.add("hidden");$("authPanel").classList.remove("hidden");
+$("authPassword").value="";$("authStatus").textContent="Đã đăng xuất.";
+};
+async function restoreSession(){
+try{const {data,error}=await db.auth.getSession();if(error)throw error;if(data.session?.user)await finishLogin(data.session.user);}
+catch(e){console.error(e);$("authStatus").textContent="Không đọc được phiên đăng nhập: "+e.message;}
+}
+restoreSession();
+
+async function grantModerator(){
+if(userRole!=="admin")return;
+const uid=$("targetUid").value.trim();
+if(!uid)return $("qtvStatus").textContent="Hãy nhập UID tài khoản.";
+$("grantQtvBtn").disabled=true;
+try{
+const {error}=await db.rpc("kw_set_moderator",{target_user_id:uid,p_video:$("permVideo").checked,p_chat:$("permChat").checked,p_members:$("permMembers").checked,p_room:$("permRoom").checked});
+if(error)throw error;
+$("qtvStatus").textContent="Đã cấp / cập nhật quyền QTV thành công.";
+}catch(e){console.error(e);$("qtvStatus").textContent="Lỗi cấp QTV: "+e.message;}
+finally{$("grantQtvBtn").disabled=false;}
+}
+async function revokeModerator(){
+if(userRole!=="admin")return;
+const uid=$("targetUid").value.trim();
+if(!uid)return $("qtvStatus").textContent="Hãy nhập UID tài khoản.";
+if(!confirm("Thu hồi toàn bộ quyền QTV của UID này?"))return;
+$("revokeQtvBtn").disabled=true;
+try{const {error}=await db.rpc("kw_revoke_moderator",{target_user_id:uid});if(error)throw error;$("qtvStatus").textContent="Đã thu hồi quyền QTV.";}
+catch(e){console.error(e);$("qtvStatus").textContent="Lỗi thu hồi: "+e.message;}
+finally{$("revokeQtvBtn").disabled=false;}
+}
+$("grantQtvBtn").onclick=grantModerator;
+$("revokeQtvBtn").onclick=revokeModerator;
 function loadMyAvatar(){myAvatar=localStorage.getItem(avatarKey())||"";updateMyAvatar()}
 
 function updateMyAvatar(){
@@ -300,22 +356,39 @@ else{$("myAvatar").src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 $("myName").textContent=name||"Người xem";
 }
 
+// NẠP TURN SERVERS TỪ CLOUDFLARE WORKER
 async function loadTurnServers(){
 try{
-const response=await fetch(TURN_WORKER_URL,{method:"GET",cache:"no-store"});
-if(!response.ok)throw new Error("Worker trả về HTTP "+response.status);
-const data=await response.json();
-const servers=Array.isArray(data)?data:data?.iceServers;
-if(!Array.isArray(servers)||servers.length===0)throw new Error("Worker không trả về danh sách ICE Servers hợp lệ");
-rtcConfig={iceServers:[...servers,{urls:"stun:stun.l.google.com:19302"}]};
+const response=await fetch(TURN_WORKER_URL,{
+method:"GET",
+cache:"no-store"
+});
+
+if(!response.ok){
+throw new Error("Worker trả về HTTP "+response.status);
+}
+
+const servers=await response.json();
+
+if(!Array.isArray(servers)||servers.length===0){
+throw new Error("Danh sách ICE Servers không hợp lệ");
+}
+
+rtcConfig={iceServers:servers};
 console.log("KIET WATCH: TURN đã được nạp",servers.length);
 return true;
+
 }catch(error){
 console.error("KIET WATCH TURN:",error);
-rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
+rtcConfig={
+iceServers:[
+{urls:"stun:stun.l.google.com:19302"}
+]
+};
 return false;
 }
 }
+
 const rtcReady=loadTurnServers();
 
 function youtubeId(url){
@@ -357,13 +430,16 @@ hidePlayers();
 $("emptyPlayer").classList.add("hidden");
 currentVideo=data;
 currentType=data.type;
+
 if(data.type==="file"||data.type==="direct"){
 const v=$("videoPlayer");
 v.src=data.url;
 v.classList.remove("hidden");
 v.load();
 $("playerStatus").textContent=data.title||"Video đang phát";
-v.play().catch(()=>$("playerStatus").textContent="Nhấn Play để bắt đầu video.");
+v.play().catch(()=>{
+$("playerStatus").textContent="Nhấn Play để bắt đầu video.";
+});
 }else if(data.type==="youtube"){
 const id=youtubeId(data.url);
 if(!id)return emptyPlayer("Link YouTube không hợp lệ.");
@@ -379,8 +455,12 @@ $("playerStatus").textContent="Website đang mở. Một số trang chặn nhún
 
 async function send(event,payload){
 if(!channel)return;
-try{return await channel.send({type:"broadcast",event,payload})}
-catch(e){console.error(e);say("Lỗi gửi dữ liệu phòng.")}
+try{
+return await channel.send({type:"broadcast",event,payload});
+}catch(e){
+console.error(e);
+say("Lỗi gửi dữ liệu phòng.");
+}
 }
 
 function addMessage(sender,message,mine,avatar){
@@ -409,20 +489,29 @@ if(!file)return;
 if(!file.type.startsWith("image/"))return say("Hãy chọn một ảnh.");
 if(file.size>5*1024*1024)return say("Ảnh avatar tối đa 5 MB nhé.");
 if(!channel)return say("Hãy vào phòng trước khi đổi avatar.");
+
 const btn=$("avatarBtn");
 btn.disabled=true;
 say("Đang tải avatar lên...");
+
 try{
 const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"");
 const path="avatars/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
-const {data,error}=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});
+const {data,error}=await db.storage.from(BUCKET).upload(path,file,{
+cacheControl:"3600",
+contentType:file.type,
+upsert:false
+});
 if(error)throw error;
+
 const {data:publicData}=db.storage.from(BUCKET).getPublicUrl(data.path);
 myAvatar=publicData.publicUrl;
+
 try{localStorage.setItem(avatarKey(),myAvatar)}catch(e){}
 updateMyAvatar();
 await send("profile",{name,avatar:myAvatar});
 say("Đã đổi avatar thành công!");
+
 }catch(e){
 console.error(e);
 say("Lỗi tải avatar: "+(e.message||"Không rõ nguyên nhân"));
@@ -435,32 +524,13 @@ $("avatarInput").value="";
 $("avatarBtn").onclick=()=>$("avatarInput").click();
 $("avatarInput").onchange=e=>changeAvatar(e.target.files[0]);
 
+// CAMERA + MICRO RIÊNG BIỆT
 function updateCameraUI(){
 $("cameraBtn").textContent=cameraOn?"📷 TẮT CAMERA":"📷 BẬT CAMERA";
 $("micBtn").textContent=micOn?"🎙️ TẮT MICRO":"🎙️ BẬT MICRO";
 $("cameraStatus").textContent="Camera: "+(cameraOn?"Đang bật":"Đang tắt")+" • Micro: "+(micOn?"Đang bật":"Đang tắt");
 $("cameraCount").textContent=(1+tiles.size)+" người";
 $("selfLabel").textContent=(name||"Bạn")+" (Bạn)";
-}
-
-function broadcastDeviceStatus(){
-if(!channel||!localId)return;
-send("device-status",{id:localId,name,camera:cameraOn,mic:micOn});
-}
-
-function applyRemoteDeviceStatus(payload){
-if(!payload||!payload.id||payload.id===localId)return;
-if(payload.to&&payload.to!==localId)return;
-const state={
-name:payload.name||"Người xem",
-camera:!!payload.camera,
-mic:!!payload.mic
-};
-deviceStates.set(payload.id,state);
-const item=tiles.get(payload.id);
-if(item){
-item.caption.textContent=state.name+" • "+(state.camera?"📷 Bật":"📷 Tắt")+" • "+(state.mic?"🎙️ Bật":"🎙️ Tắt");
-}
 }
 
 function refreshSelfVideo(){
@@ -480,13 +550,8 @@ placeholder.textContent="👤";
 const video=document.createElement("video");
 video.autoplay=true;
 video.playsInline=true;
-video.setAttribute("playsinline","");
-video.muted=false;
 const caption=document.createElement("span");
-const state=deviceStates.get(id);
-caption.textContent=state
-?(state.name+" • "+(state.camera?"📷 Bật":"📷 Tắt")+" • "+(state.mic?"🎙️ Bật":"🎙️ Tắt"))
-:(label||"Người xem")+" • 📷 Chưa rõ • 🎙️ Chưa rõ";
+caption.textContent=label||"Người xem";
 tile.append(placeholder,video,caption);
 $("cameraGrid").appendChild(tile);
 const item={tile,video,placeholder,caption};
@@ -513,14 +578,12 @@ pc.close();
 peers.delete(id);
 }
 pendingIce.delete(id);
-offeredPeers.delete(id);
-negotiatingPeers.delete(id);
-deviceStates.delete(id);
 removeTile(id);
 }
 
 function createPeer(id,label){
 if(peers.has(id))return peers.get(id);
+
 const pc=new RTCPeerConnection(rtcConfig);
 const vt=pc.addTransceiver("video",{direction:"sendrecv"});
 const at=pc.addTransceiver("audio",{direction:"sendrecv"});
@@ -528,48 +591,39 @@ const item=makeTile(id,label);
 const remoteStream=new MediaStream();
 
 pc.ontrack=e=>{
-let stream;
-if(e.streams&&e.streams[0]){
-stream=e.streams[0];
-}else{
-if(!remoteStream.getTracks().some(t=>t.id===e.track.id))remoteStream.addTrack(e.track);
-stream=remoteStream;
+if(!remoteStream.getTracks().some(t=>t.id===e.track.id)){
+remoteStream.addTrack(e.track);
 }
-item.video.srcObject=stream;
-
-const refreshRemoteVideo=()=>{
-const hasLiveVideo=!!(item.video.srcObject&&item.video.srcObject.getVideoTracks().some(t=>t.readyState==="live"&&t.enabled));
-item.placeholder.classList.toggle("hidden",hasLiveVideo);
+item.video.srcObject=remoteStream;
+item.placeholder.classList.toggle("hidden",remoteStream.getVideoTracks().length>0);
+item.video.play().catch(()=>{});
+e.track.onended=()=>{
+if(e.track.kind==="video")item.placeholder.classList.remove("hidden");
 };
-if(e.track.kind==="video"){
-e.track.onunmute=refreshRemoteVideo;
-e.track.onmute=refreshRemoteVideo;
-e.track.onended=refreshRemoteVideo;
-}
-if(e.track.kind==="audio"){
-e.track.onunmute=()=>item.video.play().catch(()=>{});
-}
-refreshRemoteVideo();
-item.video.play().catch(()=>say("Nếu chưa nghe tiếng, hãy chạm vào video của người kia để cho phép phát âm thanh."));
 };
 
 pc.onicecandidate=e=>{
-if(e.candidate)send("rtc-ice",{to:id,from:localId,candidate:e.candidate});
+if(e.candidate){
+send("rtc-ice",{
+to:id,
+from:localId,
+candidate:e.candidate
+});
+}
 };
 
 pc.onconnectionstatechange=()=>{
 console.log("Peer",id,"connection:",pc.connectionState);
-if(pc.connectionState==="connected"){
-say("Đã kết nối camera/micro với người xem.");
-}
 if(pc.connectionState==="failed"){
-say("Kết nối với người xem bị lỗi. Hãy kiểm tra TURN và mạng.");
+say("Kết nối với một người xem bị lỗi. Đang thử kết nối lại...");
 }
-if(pc.connectionState==="closed")removeTile(id);
+if(pc.connectionState==="closed"){
+removeTile(id);
+}
 };
+
 pc.oniceconnectionstatechange=()=>{
 console.log("Peer",id,"ICE:",pc.iceConnectionState);
-if(pc.iceConnectionState==="failed")say("ICE thất bại. Kiểm tra cấu hình TURN.");
 };
 
 pc._videoSender=vt.sender;
@@ -580,28 +634,32 @@ return pc;
 }
 
 async function updatePeerTracksFor(pc){
-if(!pc||pc.signalingState==="closed")return;
 try{
-const videoTrack=cameraOn&&cameraStream?cameraStream.getVideoTracks()[0]||null:null;
-const audioTrack=micOn&&micStream?micStream.getAudioTracks()[0]||null:null;
-if(pc._videoSender&&pc._videoSender.track!==videoTrack)await pc._videoSender.replaceTrack(videoTrack);
-if(pc._audioSender&&pc._audioSender.track!==audioTrack)await pc._audioSender.replaceTrack(audioTrack);
-}catch(e){console.error("Track error",e)}
+await pc._videoSender.replaceTrack(
+cameraOn&&cameraStream?cameraStream.getVideoTracks()[0]||null:null
+);
+await pc._audioSender.replaceTrack(
+micOn&&micStream?micStream.getAudioTracks()[0]||null:null
+);
+}catch(e){
+console.error("Track error",e);
+}
 }
 
 async function updatePeerTracks(){
-for(const pc of peers.values())await updatePeerTracksFor(pc);
+for(const pc of peers.values()){
+await updatePeerTracksFor(pc);
+}
 }
 
+// TẠO OFFER SAU KHI TURN ĐÃ ĐƯỢC NẠP
 async function startOffer(id,label){
-if(!id||id===localId||localId>id||offeredPeers.has(id))return;
-offeredPeers.add(id);
+if(localId>id)return;
+
 await rtcReady;
-if(!channel)return;
-let pc=createPeer(id,label);
+
+const pc=createPeer(id,label);
 try{
-await updatePeerTracksFor(pc);
-if(pc.signalingState!=="stable")return;
 const offer=await pc.createOffer();
 await pc.setLocalDescription(offer);
 await send("rtc-offer",{
@@ -611,110 +669,92 @@ name,
 description:pc.localDescription
 });
 }catch(e){
-console.error("Tạo offer thất bại:",e);
-offeredPeers.delete(id);
-say("Không tạo được kết nối camera/micro. Hãy thử vào lại phòng.");
+console.error(e);
 }
 }
 
+// NHẬN OFFER SAU KHI TURN ĐÃ ĐƯỢC NẠP
 async function receiveOffer(p){
-if(!p||p.to!==localId||!p.from||p.from===localId)return;
+if(!p||p.to!==localId)return;
+
 await rtcReady;
-let pc=peers.get(p.from);
-if(pc&&pc.signalingState!=="stable"){
-console.warn("Bỏ qua offer trùng hoặc offer khi peer chưa ổn định.");
-return;
-}
-if(!pc)pc=createPeer(p.from,p.name);
+
+const pc=createPeer(p.from,p.name);
+
 try{
 await pc.setRemoteDescription(new RTCSessionDescription(p.description));
-await updatePeerTracksFor(pc);
+
 const queued=pendingIce.get(p.from)||[];
 for(const c of queued){
-try{await pc.addIceCandidate(new RTCIceCandidate(c))}
-catch(e){console.error("ICE queue error",e)}
+await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);
 }
 pendingIce.delete(p.from);
+
 const answer=await pc.createAnswer();
 await pc.setLocalDescription(answer);
+
 await send("rtc-answer",{
 to:p.from,
 from:localId,
 description:pc.localDescription
 });
+
+await updatePeerTracksFor(pc);
+
 }catch(e){
-console.error("Receive offer error:",e);
-say("Lỗi nhận kết nối camera/micro. Hãy thử vào lại phòng.");
+console.error(e);
+say("Lỗi kết nối thoại/camera.");
 }
 }
 
 async function receiveAnswer(p){
-if(!p||p.to!==localId||!p.from)return;
+if(!p||p.to!==localId)return;
 const pc=peers.get(p.from);
 if(!pc)return;
+
 try{
-if(pc.signalingState!=="have-local-offer")return;
 await pc.setRemoteDescription(new RTCSessionDescription(p.description));
-await updatePeerTracksFor(pc);
+
 const queued=pendingIce.get(p.from)||[];
 for(const c of queued){
-try{await pc.addIceCandidate(new RTCIceCandidate(c))}
-catch(e){console.error("ICE queue error",e)}
+await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);
 }
 pendingIce.delete(p.from);
 }catch(e){
-console.error("Receive answer error:",e);
+console.error(e);
 }
 }
 
 async function receiveIce(p){
-if(!p||p.to!==localId||!p.from||!p.candidate)return;
+if(!p||p.to!==localId||!p.candidate)return;
 const pc=peers.get(p.from);
+
 if(!pc||!pc.remoteDescription){
 if(!pendingIce.has(p.from))pendingIce.set(p.from,[]);
 pendingIce.get(p.from).push(p.candidate);
 return;
 }
+
 try{
 await pc.addIceCandidate(new RTCIceCandidate(p.candidate));
-}catch(e){console.error("Add ICE error:",e)}
+}catch(e){
+console.error(e);
 }
-
-async function announcePeers(){
-if(!channel||!localId)return;
-const state=channel.presenceState();
-const ids=new Set();
-
-for(const metas of Object.values(state)){
-for(const meta of metas||[]){
-if(meta&&meta.id&&meta.id!==localId)ids.add(meta.id);
-}
-}
-
-for(const id of ids){
-await send("cam-hello",{
-id:localId,
-name,
-to:id
-});
-}
-}
-
-function schedulePeerAnnouncement(){
-setTimeout(()=>announcePeers(),500);
-setTimeout(()=>announcePeers(),1800);
-setTimeout(()=>announcePeers(),4000);
 }
 
 async function startCamera(){
-if(!navigator.mediaDevices?.getUserMedia)return say("Camera không được hỗ trợ hoặc trang chưa dùng HTTPS.");
+if(!navigator.mediaDevices?.getUserMedia){
+return say("Camera không được hỗ trợ hoặc trang chưa dùng HTTPS.");
+}
 try{
-cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
+cameraStream=await navigator.mediaDevices.getUserMedia({
+video:{facingMode:"user"},
+audio:false
+});
 cameraOn=true;
 refreshSelfVideo();
 await updatePeerTracks();
 updateCameraUI();
-broadcastDeviceStatus();
 say("Đã bật camera.");
 }catch(e){
 console.error(e);
@@ -731,7 +771,6 @@ cameraStream=null;
 refreshSelfVideo();
 await updatePeerTracks();
 updateCameraUI();
-broadcastDeviceStatus();
 say(micOn?"Đã tắt camera. Micro vẫn đang bật.":"Đã tắt camera.");
 }
 
@@ -741,16 +780,21 @@ else await startCamera();
 }
 
 async function startMic(){
-if(!navigator.mediaDevices?.getUserMedia)return say("Micro không được hỗ trợ hoặc trang chưa dùng HTTPS.");
+if(!navigator.mediaDevices?.getUserMedia){
+return say("Micro không được hỗ trợ hoặc trang chưa dùng HTTPS.");
+}
 try{
 micStream=await navigator.mediaDevices.getUserMedia({
-audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+audio:{
+echoCancellation:true,
+noiseSuppression:true,
+autoGainControl:true
+},
 video:false
 });
 micOn=true;
 await updatePeerTracks();
 updateCameraUI();
-broadcastDeviceStatus();
 say("🎙️ Micro đã bật. Camera không được mở.");
 }catch(e){
 console.error(e);
@@ -766,7 +810,6 @@ micStream=null;
 }
 await updatePeerTracks();
 updateCameraUI();
-broadcastDeviceStatus();
 say(cameraOn?"Đã tắt micro. Camera vẫn đang bật.":"Đã tắt micro.");
 }
 
@@ -778,6 +821,7 @@ else await startMic();
 $("cameraBtn").onclick=toggleCamera;
 $("micBtn").onclick=toggleMic;
 
+// EMOJI
 const emojiList=["😀","😃","😄","😁","😆","😂","🤣","🥹","😊","😍","🥰","😘","😎","🤩","😭","😢","😡","🤔","😴","🤗","👍","👎","👏","🙏","❤️","💖","💕","💗","💞","💘","🔥","🎉","🎊","✨","💯","🌹","🌸","🍀","⭐","🌈"];
 const emojiPicker=$("emojiPicker");
 const chatInput=$("chatInput");
@@ -800,21 +844,45 @@ emojiPicker.appendChild(btn);
 });
 
 $("emojiBtn").onclick=()=>emojiPicker.classList.toggle("hidden");
+
 document.addEventListener("click",e=>{
-if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn"))emojiPicker.classList.add("hidden");
+if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn")){
+emojiPicker.classList.add("hidden");
+}
 });
 
+function renderMembers(){
+const list=$("memberList");
+if(!list)return;
+list.innerHTML="";
+if(!roomMembers.size){list.textContent="Chưa có danh sách thành viên.";return;}
+for(const [id,memberName] of roomMembers){
+const row=document.createElement("div");row.className="memberRow";
+const label=document.createElement("span");label.textContent=memberName+(id===localId?" (Bạn)":"");row.appendChild(label);
+if(id!==localId&&can("members")){
+const btn=document.createElement("button");btn.textContent="MỜI RA";btn.onclick=()=>send("kick",{to:id});row.appendChild(btn);
+}
+list.appendChild(row);
+}
+}
+$("clearChatBtn").onclick=async()=>{if(!can("chat"))return say("Không có quyền quản lý chat.");$("messages").innerHTML="";await send("clear-chat",{});say("Đã dọn chat trong phòng.");};
+$("closeRoomBtn").onclick=async()=>{if(!can("room"))return say("Không có quyền quản lý phòng.");if(!confirm("Đóng phòng này với tất cả thành viên?"))return;await send("room-close",{});$("leaveBtn").click();};
+
 async function connectRoom(code,isAdmin){
+if(!authUser){lobbySay("Hãy đăng nhập trước.");return;}
 room=code;
-admin=isAdmin;
+admin=(userRole==="admin"||can("video"));
 avatarByName={};
 localId=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now();
-
 loadMyAvatar();
+
 $("roomCode").textContent=code;
 $("lobby").classList.add("hidden");
 $("roomSection").classList.remove("hidden");
-$("adminPanel").classList.toggle("hidden",!admin);
+$("adminPanel").classList.toggle("hidden",!can("video"));
+$("chatModTools").classList.toggle("hidden",!can("chat"));
+$("memberTools").classList.toggle("hidden",!can("members"));
+$("roomTools").classList.toggle("hidden",!can("room"));
 $("messages").innerHTML="";
 emojiPicker.classList.add("hidden");
 emptyPlayer("Đang kết nối phòng...");
@@ -824,41 +892,11 @@ await db.removeChannel(channel);
 channel=null;
 }
 
-for(const id of [...peers.keys()])closePeer(id);
-pendingIce.clear();
-offeredPeers.clear();
-negotiatingPeers.clear();
-deviceStates.clear();
-
 channel=db.channel("kiet-watch-"+code,{
-config:{
-broadcast:{self:false},
-presence:{key:localId}
-}
+config:{broadcast:{self:false}}
 });
 
 channel
-.on("presence",{event:"sync"},async()=>{
-await announcePeers();
-})
-.on("presence",{event:"join"},async({newPresences})=>{
-for(const meta of newPresences||[]){
-if(meta&&meta.id&&meta.id!==localId){
-await send("cam-hello",{
-id:localId,
-name,
-to:meta.id
-});
-}
-}
-})
-.on("presence",{event:"leave"},({leftPresences})=>{
-for(const meta of leftPresences||[]){
-if(meta&&meta.id&&meta.id!==localId){
-closePeer(meta.id);
-}
-}
-})
 .on("broadcast",{event:"chat"},({payload})=>{
 if(payload){
 if(payload.avatar)avatarByName[payload.name]=payload.avatar;
@@ -869,9 +907,12 @@ addMessage(payload.name,payload.message,false,payload.avatar);
 if(!payload||!payload.name)return;
 avatarByName[payload.name]=payload.avatar||"";
 })
-.on("broadcast",{event:"device-status"},({payload})=>{
-applyRemoteDeviceStatus(payload);
-})
+.on("broadcast",{event:"clear-chat"},()=>{$("messages").innerHTML="";say("Chat đã được quản trị viên dọn.");})
+.on("broadcast",{event:"kick"},({payload})=>{if(payload&&payload.to===localId){say("Bạn đã bị mời khỏi phòng.");$("leaveBtn").click();}})
+.on("broadcast",{event:"room-close"},()=>{say("Phòng đã được đóng bởi quản trị viên.");$("leaveBtn").click();})
+.on("broadcast",{event:"member-hello"},({payload})=>{if(!payload||!payload.id)return;roomMembers.set(payload.id,payload.name||"Người xem");renderMembers();})
+.on("broadcast",{event:"member-list-request"},({payload})=>{if(payload&&payload.from!==localId)send("member-hello",{id:localId,name});})
+.on("broadcast",{event:"member-left"},({payload})=>{if(payload&&payload.id){roomMembers.delete(payload.id);renderMembers();}})
 .on("broadcast",{event:"video"},({payload})=>{
 if(!payload)return;
 if(payload.action==="clear")emptyPlayer("Admin đã dừng video.");
@@ -886,26 +927,11 @@ if(payload.action==="play")v.play().catch(()=>{});
 if(payload.action==="pause")v.pause();
 })
 .on("broadcast",{event:"request-video"},async()=>{
-if(admin&&currentVideo)await send("video",{video:currentVideo});
+if(can("video")&&currentVideo)await send("video",{video:currentVideo});
 })
 .on("broadcast",{event:"cam-hello"},async({payload})=>{
 if(!payload||payload.id===localId)return;
-if(payload.to&&payload.to!==localId)return;
-
-broadcastDeviceStatus();
-
-if(localId<payload.id){
-await startOffer(payload.id,payload.name);
-}else{
-await send("cam-hello-ack",{
-to:payload.id,
-id:localId,
-name
-});
-}
-})
-.on("broadcast",{event:"cam-hello-ack"},async({payload})=>{
-if(!payload||payload.to!==localId||!payload.id)return;
+roomMembers.set(payload.id,payload.name||"Người xem");renderMembers();
 if(localId<payload.id)await startOffer(payload.id,payload.name);
 })
 .on("broadcast",{event:"rtc-offer"},({payload})=>receiveOffer(payload))
@@ -913,25 +939,13 @@ if(localId<payload.id)await startOffer(payload.id,payload.name);
 .on("broadcast",{event:"rtc-ice"},({payload})=>receiveIce(payload))
 .subscribe(async state=>{
 if(state==="SUBSCRIBED"){
-say(admin?"Mày là Admin của phòng.":"Đã kết nối phòng.");
-
-try{
-await channel.track({
-id:localId,
-name,
-online_at:new Date().toISOString()
-});
-}catch(presenceError){
-console.error("Presence error:",presenceError);
-}
-
+say(userRole==="admin"?"Bạn là Admin hệ thống.":can("video")?"Bạn có quyền quản lý video.":"Đã kết nối phòng.");
 await send("profile",{name,avatar:myAvatar});
-broadcastDeviceStatus();
+roomMembers.set(localId,name);renderMembers();
+await send("member-hello",{id:localId,name});
+await send("member-list-request",{from:localId});
 await send("cam-hello",{id:localId,name});
-
 if(!admin)await send("request-video",{});
-
-schedulePeerAnnouncement();
 }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){
 say("Kết nối lỗi. Hãy tải lại trang.");
 }
@@ -941,32 +955,32 @@ updateCameraUI();
 }
 
 $("createBtn").onclick=async()=>{
+if(!authUser)return lobbySay("Hãy đăng nhập trước.");
 name=$("userName").value.trim();
 if(!name)return lobbySay("Nhập tên trước nhé.");
 const code=roomCode();
-adminRooms.push(code);
-localStorage.setItem("kw_admin_rooms",JSON.stringify(adminRooms));
 lobbySay("Đang tạo phòng...");
-await connectRoom(code,true);
+await connectRoom(code,userRole==="admin"||can("video"));
 };
 
 $("joinBtn").onclick=async()=>{
+if(!authUser)return lobbySay("Hãy đăng nhập trước.");
 name=$("userName").value.trim();
 const code=$("joinCode").value.trim().toUpperCase();
 if(!name)return lobbySay("Nhập tên trước nhé.");
 if(!/^[A-Z0-9]{4,12}$/.test(code))return lobbySay("Mã phòng không hợp lệ.");
-await connectRoom(code,adminRooms.includes(code));
+await connectRoom(code,userRole==="admin"||can("video"));
 };
 
 $("leaveBtn").onclick=async()=>{
+if(channel&&localId)await send("member-left",{id:localId});
 await stopCamera();
 await stopMic();
-
 for(const id of [...peers.keys()])closePeer(id);
-
 if(channel)await db.removeChannel(channel);
 channel=null;
 room="";
+roomMembers.clear();renderMembers();
 emojiPicker.classList.add("hidden");
 $("roomSection").classList.add("hidden");
 $("lobby").classList.remove("hidden");
@@ -990,7 +1004,7 @@ sendChat();
 };
 
 async function setRoomVideo(data){
-if(!admin)return say("Chỉ Admin mới được đổi video.");
+if(!can("video"))return say("Tài khoản không có quyền quản lý video.");
 showVideo(data);
 await send("video",{video:data});
 }
@@ -1015,13 +1029,13 @@ await setRoomVideo({type:"website",url,title:"Website"});
 };
 
 $("clearBtn").onclick=async()=>{
-if(!admin)return;
-emptyPlayer("Admin đã dừng video.");
+if(!can("video"))return;
+emptyPlayer("Đã dừng video.");
 await send("video",{action:"clear"});
 };
 
 $("uploadBtn").onclick=async()=>{
-if(!admin)return say("Chỉ Admin mới được tải video.");
+if(!can("video"))return say("Tài khoản không có quyền quản lý video.");
 const file=$("uploadInput").files[0];
 if(!file)return say("Chọn video trước nhé.");
 if(!file.type.startsWith("video/"))return say("Hãy chọn tệp video.");
@@ -1039,7 +1053,6 @@ label.textContent="Đang tải video lên... Hãy giữ trang mở.";
 try{
 const cleanName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
 const path=room+"/"+Date.now()+"-"+cleanName;
-
 bar.style.width="15%";
 
 const {data,error}=await db.storage.from(BUCKET).upload(path,file,{
@@ -1051,14 +1064,19 @@ upsert:false
 if(error)throw error;
 
 bar.style.width="85%";
-
 const {data:publicData}=db.storage.from(BUCKET).getPublicUrl(data.path);
-await setRoomVideo({type:"file",url:publicData.publicUrl,title:file.name});
+
+await setRoomVideo({
+type:"file",
+url:publicData.publicUrl,
+title:file.name
+});
 
 bar.style.width="100%";
 label.textContent="Tải lên thành công! Video đã gửi cho phòng.";
 say("Video đã sẵn sàng.");
 $("uploadInput").value="";
+
 }catch(e){
 console.error(e);
 label.textContent="Lỗi tải lên: "+(e.message||"Không rõ nguyên nhân");
@@ -1071,7 +1089,7 @@ btn.disabled=false;
 const video=$("videoPlayer");
 
 function syncControl(action){
-if(!admin||!channel||!currentVideo)return;
+if(!can("video")||!channel||!currentVideo)return;
 send("control",{action,time:video.currentTime||0});
 }
 
@@ -1080,7 +1098,7 @@ video.addEventListener("pause",()=>syncControl("pause"));
 video.addEventListener("seeked",()=>syncControl("seek"));
 
 video.addEventListener("timeupdate",()=>{
-if(!admin||!channel||video.paused)return;
+if(!can("video")||!channel||video.paused)return;
 const now=Date.now();
 if(now-lastSync>4000){
 lastSync=now;
