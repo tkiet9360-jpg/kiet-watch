@@ -1549,6 +1549,7 @@ function bshipMerge(incoming){
  if(incoming.hits)bship.hits=incoming.hits;
  if(Number.isInteger(incoming.turn))bship.turn=incoming.turn;
  if(Number.isInteger(incoming.winner))bship.winner=incoming.winner;
+ if(bship.winner&&bship.players[bship.winner])recordGameResult("Bắn tàu",bship.players[bship.winner].name+" thắng","bship-result-"+bship.winner+"-"+Object.values(bship.shots||{}).flat().join("-"));
  renderBship();
 }
 async function bshipPublish(){if(channel)await send("bship-state",{state:bshipSnapshot()});}
@@ -1688,7 +1689,7 @@ createPeer(payload.id,payload.name,payload.role||peerRoles[payload.id]||"member"
 if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role||peerRoles[payload.id]);
 })
 .on("broadcast",{event:"member-list-request"},({payload})=>{
-if(payload&&payload.from!==localId)send("member-sync",{id:localId,name,screenSharing});
+if(payload&&payload.from!==localId)send("member-sync",{id:localId,name,screenSharing,role:userRole});
 })
 .on("broadcast",{event:"bship-state-request"},({payload})=>{
 if(payload&&payload.from!==localId&&Object.keys(bship.players).length)send("bship-state",{state:bshipSnapshot()});
@@ -1712,8 +1713,8 @@ if(existed&&payload.id!==localId)playMemberSound("leave");
 })
 .on("broadcast",{event:"video"},({payload})=>{
 if(!payload)return;
-if(payload.action==="clear")emptyPlayer("Admin đã dừng video.");
-else if(payload.video)showVideo(payload.video);
+if(payload.action==="clear"){emptyPlayer("Admin đã dừng video.");say("👑 QTV đã dừng video.");}
+else if(payload.video){showVideo(payload.video);say("👑 QTV đã cập nhật video trong phòng.");}
 })
 .on("broadcast",{event:"control"},({payload})=>{
 if(!payload||admin)return;
