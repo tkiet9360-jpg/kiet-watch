@@ -1333,6 +1333,7 @@ $("saveProfileBtn").onclick=saveSocialProfile;$("sendFriendBtn").onclick=sendFri
 
 async function finishLogin(user){
 authUser=user;
+window.dispatchEvent(new CustomEvent("kw-auth-ready",{detail:user}));
 await loadMyRole();
 await loadSocialProfile();
 $("authPanel").classList.add("hidden");
