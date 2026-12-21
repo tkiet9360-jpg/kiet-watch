@@ -2723,7 +2723,7 @@ $("leaveBtn").click();
 /* CARO 15x15 - DONG BO QUA PHONG HIEN TAI */
 const CARO_SIZE=15;
 let caroCells=Array(CARO_SIZE*CARO_SIZE).fill("");
-let caroTurn="X",caroMark="",caroFinished=false;
+let caroTurn="X",caroMark="",caroFinished=false,caroPlayers={};
 function caroWinnerAt(index,mark){
  const row=Math.floor(index/CARO_SIZE),col=index%CARO_SIZE;
  for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
@@ -2737,10 +2737,11 @@ function formatGameTime(ms){const total=Math.max(0,Math.floor(ms/1000));return S
 let caroStartedAt=0;
 function renderCaro(){
  const board=$("caroBoard");if(!board)return;board.innerHTML="";
- caroCells.forEach((mark,index)=>{const b=document.createElement("button");b.type="button";b.className="caroCell"+(mark?" "+mark.toLowerCase():"");b.textContent=mark;b.disabled=!!mark||caroFinished||!caroMark||caroTurn!==caroMark||!channel;b.setAttribute("aria-label","Ô "+(index+1)+" "+(mark||"trống"));b.onclick=()=>playCaro(index);board.appendChild(b);});
+ caroCells.forEach((mark,index)=>{const b=document.createElement("button");b.type="button";b.className="caroCell"+(mark?" "+mark.toLowerCase():"");b.textContent=mark;b.disabled=!!mark||caroFinished||!caroMark||!caroPlayers.X||!caroPlayers.O||caroTurn!==caroMark||!channel;b.setAttribute("aria-label","Ô "+(index+1)+" "+(mark||"trống"));b.onclick=()=>playCaro(index);board.appendChild(b);});
  const status=$("caroStatus");
  if(caroFinished)status.textContent=caroFinished==="draw"?"Hòa! Có thể chơi ván mới.":"Quân "+caroFinished+" đã thắng! Có thể chơi ván mới.";
- else status.textContent="Bạn: "+(caroMark||"chưa chọn")+" • Lượt: "+caroTurn+(caroTurn===caroMark?" — Đến lượt bạn":" — Chờ đối thủ");
+ else if(!caroPlayers.X||!caroPlayers.O)status.textContent="Bạn: "+(caroMark||"chưa chọn")+" • Đang chờ đủ hai người chọn X và O.";
+ else status.textContent="Bạn: "+(caroMark||"khán giả")+" • Lượt: "+caroTurn+(caroTurn===caroMark?" — Đến lượt bạn":" — Chờ đối thủ");
  const replay=$("caroReset");if(replay)replay.disabled=!caroFinished;
  const timer=$("caroTimer");if(timer)timer.textContent="⏱ Thời gian: "+(caroStartedAt?formatGameTime(Date.now()-caroStartedAt):"00:00");
 }
@@ -2857,7 +2858,7 @@ function kwApplyCaroState(st){
  if(!st||st.game!=="caro"||!st.state)return;
  const x=st.state;
  if(Array.isArray(x.cells)&&x.cells.length===225)caroCells=x.cells.map(v=>v==="X"||v==="O"?v:"");
- caroTurn=x.turn==="O"?"O":"X";caroFinished=x.winner||false;caroStartedAt=kwGameTime(x.startedAt);
+ caroTurn=x.turn==="O"?"O":"X";caroFinished=x.winner||false;caroStartedAt=kwGameTime(x.startedAt);caroPlayers=x.players||{};
  caroMark=Object.entries(x.players||{}).find(([k,p])=>p?.id===authUser?.id)?.[0]||"";
  renderCaro();
 }
@@ -3042,6 +3043,7 @@ if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role);
 .on("broadcast",{event:"rtc-ice"},({payload})=>receiveIce(payload))
 .subscribe(async state=>{
 if(state==="SUBSCRIBED"){
+await kwSyncGames();
 say(userRole==="admin"?"Bạn là Admin hệ thống.":can("video")?"Bạn có quyền quản lý video.":"Đã kết nối phòng.");
 await send("profile",{id:localId,name,avatar:myAvatar,role:userRole});
 roomMembers.set(localId,name);
