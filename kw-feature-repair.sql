@@ -143,6 +143,27 @@ with check (
 
 commit;
 
+-- 4) Remove duplicate legacy feed storage policies; retain one canonical upload/delete policy.
+drop policy if exists "feed storage upload own" on storage.objects;
+drop policy if exists "feed v2 storage upload own" on storage.objects;
+drop policy if exists "feed v2 story storage upload own" on storage.objects;
+drop policy if exists "feed storage delete own" on storage.objects;
+drop policy if exists "feed storage read members" on storage.objects;
+drop policy if exists "feed v2 storage read members" on storage.objects;
+drop policy if exists "feed v2 story storage read members" on storage.objects;
+
+-- Stories can only be deleted together with their own media by the owner.
+drop policy if exists "feed v2 story storage delete own" on storage.objects;
+create policy "feed v2 story storage delete own"
+on storage.objects
+for delete
+to authenticated
+using (
+  bucket_id = 'kiet-watch-videos'
+  and (storage.foldername(name))[1] = 'stories'
+  and (storage.foldername(name))[2] = auth.uid()::text
+);
+
 -- Verify the active upload policy.
 select policyname, roles, cmd
 from pg_policies
