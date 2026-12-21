@@ -3,6 +3,11 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
+<meta name="theme-color" content="#09233c">
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icons/icon-192.svg">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <title>KIỆT WATCH</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -296,6 +301,14 @@ main{padding:4px}
  background:rgba(1,13,28,.32);
  padding:7px;
 }
+.chatExtras{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chatExtras button{background:#ffffff16;color:#eaf8ff;border:1px solid #ffffff30;font-size:10px}
+.chatReplyHint{font-size:10px;color:#ffe3a0;padding:5px 7px;background:#ffffff10;border-radius:7px;margin:5px 0}
+.messageActions{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.messageActions button{padding:3px 6px;font-size:11px;background:#ffffff18;color:#fff;border:1px solid #ffffff22}
+.messageReactions{font-size:11px;color:#ffe3a0;margin-top:3px}
+.levelPill{display:inline-block;padding:3px 7px;border-radius:20px;background:linear-gradient(120deg,#ffe8a0,#bd7b20);color:#382300;font-size:10px;font-weight:900}
+#installAppBtn{display:none}
 #chatPanel .chatSend{
  padding:5px;
  border:1px solid rgba(230,187,99,.42);
@@ -369,6 +382,7 @@ main{padding:4px}
 <div id="lobbyStatus"></div>
 <div class="roleTools">
 <div style="font-size:11px;color:#bdeaff">Tài khoản: <b id="accountLabel">Chưa đăng nhập</b> • Vai trò: <b id="roleLabel">—</b></div>
+<button id="installAppBtn" type="button" style="width:100%;margin-top:6px">📲 CÀI KIỆT WATCH RA MÀN HÌNH CHÍNH</button>
 <button id="logoutBtn" type="button" style="background:#ffffff20;color:white">ĐĂNG XUẤT</button>
 
 <section id="qtvManager" class="hidden" style="margin-top:10px">
@@ -388,7 +402,7 @@ main{padding:4px}
 </div>
 <section id="socialPanel" class="panel" style="margin-top:10px">
 <h3>👤 HỒ SƠ CỦA MÀY</h3>
-<div class="socialProfile"><img id="profileAvatar" alt="Avatar hồ sơ" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 50 50%27%3E%3Crect width=%2750%27 height=%2750%27 rx=%2725%27 fill=%27%2328516b%27/%3E%3Ctext x=%2725%27 y=%2734%27 text-anchor=%27middle%27 font-size=%2727%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E"><div style="flex:1;min-width:0"><label>Biệt danh</label><input id="profileNameInput" maxlength="25" placeholder="Tên hiển thị"><div id="profileMeta" class="socialHint">Hồ sơ người chơi</div><div id="profileStats" class="socialHint">Thành tích: chưa có trận</div></div></div>
+<div class="socialProfile"><img id="profileAvatar" alt="Avatar hồ sơ" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 50 50%27%3E%3Crect width=%2750%27 height=%2750%27 rx=%2725%27 fill=%27%2328516b%27/%3E%3Ctext x=%2725%27 y=%2734%27 text-anchor=%27middle%27 font-size=%2727%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E"><div style="flex:1;min-width:0"><label>Biệt danh</label><input id="profileNameInput" maxlength="25" placeholder="Tên hiển thị"><div id="profileMeta" class="socialHint">Hồ sơ người chơi</div><div id="profileLevel" class="socialHint"><span class="levelPill">CẤP 1</span> • 0 XP</div><div id="profileStats" class="socialHint">Thành tích: chưa có trận</div></div></div>
 <label>Ảnh đại diện</label><input id="profileAvatarFile" type="file" accept="image/*"><button id="saveProfileBtn" type="button">LƯU HỒ SƠ</button><div id="profileStatus" class="socialHint"></div>
 <div class="socialGrid"><section><h3>🔔 THÔNG BÁO <span id="notificationCount" class="socialCount">0</span></h3><button id="refreshNotificationsBtn" type="button">LÀM MỚI</button><button id="enableBrowserNotificationsBtn" type="button">BẬT THÔNG BÁO TRÌNH DUYỆT</button><button id="readNotificationsBtn" type="button">ĐÁNH DẤU ĐÃ ĐỌC</button><div id="notificationList" class="socialList">Chưa có thông báo.</div></section>
 <section><h3>🤝 BẠN BÈ</h3><label>UID tài khoản muốn kết bạn</label><input id="friendUidInput" placeholder="Dán UID Supabase của bạn bè"><button id="sendFriendBtn" type="button">GỬI LỜI MỜI</button><div id="friendList" class="socialList">Chưa có bạn bè.</div></section>
@@ -509,6 +523,11 @@ main{padding:4px}
 <div class="profileInfo"><strong id="myName">Người xem</strong><small>Avatar của bạn</small></div>
 <button id="avatarBtn" type="button">📷 Đổi AVT</button>
 <input id="avatarInput" type="file" accept="image/*">
+</div>
+<div id="chatReplyHint" class="chatReplyHint hidden"></div>
+<div class="chatExtras">
+<button id="chatStickerBtn" type="button">✨ Gửi sticker</button>
+<button id="chatCancelReplyBtn" type="button">Hủy trả lời</button>
 </div>
 <div id="messages"></div>
 <div id="chatModTools" class="hidden" style="margin:6px 0"><button id="clearChatBtn" style="background:#ffd0d0;color:#401010;width:100%">🧹 XÓA TIN NHẮN TRONG PHÒNG</button></div>
@@ -910,9 +929,35 @@ return false;
 }
 }
 
-function addMessage(sender,message,mine,avatar,role){
+let pendingReply="";
+const chatReactions=new Map();
+function applyChatReaction(messageId,reaction){
+ if(!messageId||!reaction)return;
+ const el=document.querySelector('[data-message-id="'+CSS.escape(messageId)+'"]');
+ if(!el)return;
+ const counts=chatReactions.get(messageId)||{};
+ counts[reaction]=(counts[reaction]||0)+1;chatReactions.set(messageId,counts);
+ let box=el.querySelector(".messageReactions");
+ if(!box){box=document.createElement("div");box.className="messageReactions";el.querySelector(".messageBody").appendChild(box);}
+ box.textContent=Object.entries(counts).map(([k,v])=>k+" "+v).join(" • ");
+}
+function setReply(sender){
+ pendingReply=sender||"";
+ const hint=$("chatReplyHint");
+ if(pendingReply){hint.textContent="↪ Đang trả lời "+pendingReply;hint.classList.remove("hidden");$("chatInput").value="↪ "+pendingReply+": "+$("chatInput").value;}
+ else{hint.textContent="";hint.classList.add("hidden");}
+ $("chatInput").focus();
+}
+$("chatCancelReplyBtn").onclick=()=>setReply("");
+$("chatStickerBtn").onclick=()=>{
+ const stickers=["🎉","🥰","😂","❤️","🔥","👏","🌴","✨","🐉","🎬"];
+ const sticker=stickers[Math.floor(Math.random()*stickers.length)];
+ $("chatInput").value=($("chatInput").value+" "+sticker).trim();$("chatInput").focus();
+};
+function addMessage(sender,message,mine,avatar,role,messageId){
 const el=document.createElement("div");
 el.className="message"+(mine?" mine":"")+(role==="admin"||role==="moderator"?" qtvMessage":"")+(mine?"":" newMessage");
+el.dataset.messageId=messageId||("msg-"+Date.now()+"-"+Math.random().toString(36).slice(2,8));
 const img=document.createElement("img");
 img.className="avatar";
 img.alt="Avatar "+sender;
@@ -925,6 +970,10 @@ const messageEl=document.createElement("div");
 messageEl.textContent=message;
 body.appendChild(senderEl);
 body.appendChild(messageEl);
+const actions=document.createElement("div");actions.className="messageActions";
+const reply=document.createElement("button");reply.type="button";reply.textContent="↩ Trả lời";reply.onclick=()=>setReply(sender);actions.appendChild(reply);
+["❤️","😂","👍"].forEach(reaction=>{const b=document.createElement("button");b.type="button";b.textContent=reaction;b.onclick=()=>{applyChatReaction(el.dataset.messageId,reaction);send("chat-reaction",{messageId:el.dataset.messageId,reaction});};actions.appendChild(b);});
+body.appendChild(actions);
 el.appendChild(img);
 el.appendChild(body);
 $("messages").appendChild(el);
@@ -1670,7 +1719,7 @@ channel=db.channel("kiet-watch-"+code,{config:{broadcast:{self:false}}});
 
 channel
 .on("broadcast",{event:"chat"},({payload})=>{
-if(payload){if(payload.avatar)avatarByName[payload.name]=payload.avatar;addMessage(payload.name,payload.message,false,payload.avatar,payload.role);unreadChat++;updateUnread();if(payload.role==="admin"||payload.role==="moderator")say("👑 QTV "+payload.name+": "+payload.message);if(document.hidden&&"Notification" in window&&Notification.permission==="granted")new Notification("KIỆT WATCH • "+(payload.name||"Tin nhắn"),{body:payload.message||"Bạn có tin nhắn mới."});}
+if(payload){if(payload.avatar)avatarByName[payload.name]=payload.avatar;addMessage(payload.name,payload.message,false,payload.avatar,payload.role,payload.id);unreadChat++;updateUnread();if(payload.role==="admin"||payload.role==="moderator")say("👑 QTV "+payload.name+": "+payload.message);if(document.hidden&&"Notification" in window&&Notification.permission==="granted")new Notification("KIỆT WATCH • "+(payload.name||"Tin nhắn"),{body:payload.message||"Bạn có tin nhắn mới."});}
 })
 .on("broadcast",{event:"profile"},({payload})=>{
 if(!payload||!payload.name)return;
@@ -1687,6 +1736,7 @@ roleItem.tile.classList.toggle("qtvTile",payload.role==="admin"||payload.role===
 const item=payload.id?tiles.get(payload.id):null;
 if(item)setTileAvatar(item,payload.avatar||"");
 })
+.on("broadcast",{event:"chat-reaction"},({payload})=>{if(payload)applyChatReaction(payload.messageId,payload.reaction);})
 .on("broadcast",{event:"clear-chat"},()=>{
 $("messages").innerHTML="";
 say("Chat đã được quản trị viên dọn.");
@@ -1751,9 +1801,10 @@ else if(payload.video){showVideo(payload.video);say("👑 QTV đã cập nhật 
 if(!payload||admin)return;
 const v=$("videoPlayer");
 if(currentType!=="file"&&currentType!=="direct")return;
-if(Number.isFinite(payload.time))v.currentTime=payload.time;
+if(Number.isFinite(payload.time)&&Math.abs(v.currentTime-payload.time)>1.25)v.currentTime=payload.time;
 if(payload.action==="play")v.play().catch(()=>{});
 if(payload.action==="pause")v.pause();
+if(payload.action==="seek"&&Number.isFinite(payload.time))v.currentTime=payload.time;
 })
 .on("broadcast",{event:"request-video"},async()=>{
 if(can("video")&&currentVideo)await send("video",{video:currentVideo});
@@ -1846,8 +1897,8 @@ async function sendChat(){
 const msg=$("chatInput").value.trim();
 if(!msg||!channel)return;
 $("chatInput").value="";
-addMessage(name,msg,true,myAvatar,userRole);
-await send("chat",{name,message:msg,avatar:myAvatar,role:userRole});
+const id="msg-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);addMessage(name,msg,true,myAvatar,userRole,id);pendingReply="";$("chatReplyHint").classList.add("hidden");
+await send("chat",{id,name,message:msg,avatar:myAvatar,role:userRole});
 }
 $("sendBtn").onclick=sendChat;
 $("chatInput").onkeydown=e=>{
@@ -1935,6 +1986,31 @@ if(screenStream)screenStream.getTracks().forEach(t=>t.stop());
 for(const pc of peers.values())pc.close();
 });
 
+// Cấp độ dựa trên kết quả đã ghi nhận trong bảng thành tích.
+async function refreshPlayerLevel(){
+ if(!authUser)return;
+ try{
+  const {data,error}=await db.from("kw_game_results").select("outcome").eq("user_id",authUser.id).limit(1000);
+  if(error)throw error;
+  const wins=(data||[]).filter(x=>x.outcome==="win").length;
+  const xp=(data||[]).length*10+wins*15;
+  const level=Math.max(1,Math.floor(xp/100)+1);
+  $("profileLevel").innerHTML='<span class="levelPill">CẤP '+level+'</span> • '+xp+' XP • '+(xp%100)+'/100 XP tới cấp tiếp';
+ }catch(e){$("profileLevel").textContent="Cấp độ sẽ hiện khi bảng thành tích sẵn sàng.";}
+}
+const oldFinishLogin=finishLogin;
+const installBtn=$("installAppBtn");
+let installPromptEvent=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installPromptEvent=e;installBtn.style.display="block";});
+installBtn.onclick=async()=>{
+ if(installPromptEvent){installPromptEvent.prompt();await installPromptEvent.userChoice;installPromptEvent=null;installBtn.style.display="none";}
+ else lobbySay("Trên iPhone: mở nút Chia sẻ trong Safari rồi chọn Thêm vào MH chính.");
+};
+if("serviceWorker" in navigator&&location.protocol==="https:"){
+ window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("PWA chưa bật:",e)));
+}
+const _finishLogin=finishLogin;
+finishLogin=async function(user){await _finishLogin(user);refreshPlayerLevel();};
 updateCameraUI();
 emptyPlayer("Chào mừng đến KIỆT WATCH!");
 
