@@ -1976,6 +1976,7 @@ emptyPlayer("Đã rời phòng.");
 async function sendChat(){
 const msg=$("chatInput").value.trim();
 if(!msg||!channel)return;
+kwMissionIncrement("chat",1);
 $("chatInput").value="";
 const id="msg-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);addMessage(name,msg,true,myAvatar,userRole,id);pendingReply="";$("chatReplyHint").classList.add("hidden");
 await send("chat",{id,name,message:msg,avatar:myAvatar,role:userRole});
@@ -2131,10 +2132,12 @@ $("kwClearSubtitle").onclick=()=>{$("videoPlayer").querySelectorAll("track[data-
 function kwRenderWatchHistory(){const list=$("kwWatchHistory");if(!list)return;const rows=kwStore("watch-history",[]);list.innerHTML="<strong>Lịch sử xem gần đây</strong>";if(!rows.length){list.appendChild(document.createTextNode(" • Chưa có video."));return;}rows.slice().reverse().slice(0,8).forEach(x=>{const row=document.createElement("div");row.className="featureItem";row.textContent=x.title+" • "+new Date(x.time).toLocaleString("vi-VN");list.appendChild(row);});}
 let kwLastHistory=0;video.addEventListener("timeupdate",()=>{if(!currentVideo||!video.duration||!Number.isFinite(video.duration))return;const now=Date.now();if(now-kwLastHistory<15000)return;kwLastHistory=now;let rows=kwStore("watch-history",[]);rows=rows.filter(x=>x.url!==currentVideo.url);rows.push({title:currentVideo.title||"Video",url:currentVideo.url,time:now,position:video.currentTime});kwSave("watch-history",rows.slice(-40));kwRenderWatchHistory();kwMissionIncrement("watch",15);});
 video.addEventListener("ended",()=>kwMissionIncrement("watch",Math.max(0,Math.ceil((video.duration-video.currentTime)/60))));
-$("kwTournamentJoin").onclick=async()=>{if(!channel)return kwFeatureSay("Hãy vào phòng trước.");await send("kw-tournament", {action:"join",name:$("kwTournamentName").value.trim()||"Giải đấu phòng",player:name||"Người chơi",uid:localId});kwFeatureSay("Đã gửi yêu cầu tham gia giải đấu tới thành viên trong phòng.");};
+$("kwTournamentJoin").onclick=async()=>{if(!channel)return kwFeatureSay("Hãy vào phòng trước.");kwHandleTournament({action:"join",event:$("kwTournamentName").value.trim()||"Giải đấu phòng",player:name||"Người chơi",uid:localId});
+await send("kw-tournament", {action:"join",name:$("kwTournamentName").value.trim()||"Giải đấu phòng",player:name||"Người chơi",uid:localId});kwFeatureSay("Đã gửi yêu cầu tham gia giải đấu tới thành viên trong phòng.");};
 let kwTournamentPlayers=[];
 function kwRenderTournament(){const list=$("kwTournamentList");list.innerHTML="";const title=document.createElement("strong");title.textContent="Giải hiện tại • "+(kwTournamentPlayers[0]?.event||"Chưa tạo");list.appendChild(title);kwTournamentPlayers.forEach((p,i)=>{const row=document.createElement("div");row.className="featureItem";row.textContent=(i+1)+". "+p.player;list.appendChild(row);});}
-$("kwTournamentStart").onclick=async()=>{if(!channel)return kwFeatureSay("Hãy vào phòng trước.");if(!can("room")&&userRole!=="admin")return kwFeatureSay("Chỉ QTV hoặc người có quyền quản lý phòng mới có thể tạo giải.");kwTournamentPlayers=[];await send("kw-tournament",{action:"start",event:$("kwTournamentName").value.trim()||"Giải KIỆT WATCH",player:name||"Quản trị viên",uid:localId});kwFeatureSay("Đã gửi thông báo tạo giải trong phòng.");};
+$("kwTournamentStart").onclick=async()=>{if(!channel)return kwFeatureSay("Hãy vào phòng trước.");if(!can("room")&&userRole!=="admin")return kwFeatureSay("Chỉ QTV hoặc người có quyền quản lý phòng mới có thể tạo giải.");kwTournamentPlayers=[];kwHandleTournament({action:"start",event:$("kwTournamentName").value.trim()||"Giải KIỆT WATCH",player:name||"Quản trị viên",uid:localId});
+await send("kw-tournament",{action:"start",event:$("kwTournamentName").value.trim()||"Giải KIỆT WATCH",player:name||"Quản trị viên",uid:localId});kwFeatureSay("Đã gửi thông báo tạo giải trong phòng.");};
 function kwHandleTournament(payload){if(!payload)return;if(payload.action==="start")kwTournamentPlayers=[{player:payload.player,event:payload.event,uid:payload.uid}];else if(payload.action==="join"&&!kwTournamentPlayers.some(x=>x.uid===payload.uid))kwTournamentPlayers.push(payload);kwRenderTournament();}
 $("kwBlockAdd").onclick=()=>{const n=$("kwBlockName").value.trim();if(!n)return;const a=kwStore("blocked-names",[]);if(!a.includes(n))a.push(n);kwSave("blocked-names",a);$("kwBlockName").value="";kwRenderBlocks();kwFeatureSay("Đã ẩn tên này khỏi chat trên thiết bị hiện tại.");};
 function kwRenderBlocks(){const list=$("kwBlockList");list.innerHTML="";kwStore("blocked-names",[]).forEach((n,i)=>{const row=document.createElement("div");row.className="featureItem";row.textContent="🚫 "+n;const b=document.createElement("button");b.textContent="Bỏ chặn";b.onclick=()=>{const a=kwStore("blocked-names",[]);a.splice(i,1);kwSave("blocked-names",a);kwRenderBlocks();};row.appendChild(b);list.appendChild(row);});}
@@ -2142,10 +2145,7 @@ $("kwSignOutOthers").onclick=async()=>{if(!authUser)return kwFeatureSay("Chưa �
 async function kwSecurityRefresh(){if(!authUser){$("kwSecurityInfo").textContent="Chưa đăng nhập.";return;}const {data}=await db.auth.getSession();const session=data?.session;$("kwSecurityInfo").textContent="Tài khoản: "+(authUser.email||"đã đăng nhập")+" • Phiên hiện tại: "+(session?"đang hoạt động":"không tìm thấy")+" • Không hiển thị token truy cập.";};
 const kwOldAddMessage=addMessage;
 addMessage=function(sender,message,mine,avatar,role,messageId){const blocked=kwStore("blocked-names",[]);if(!mine&&blocked.includes(sender))return;kwOldAddMessage(sender,message,mine,avatar,role,messageId);};
-const kwOldSendChat=sendChat;
-if(typeof kwOldSendChat==="function"){} // chat mission is counted at the send button below
-const kwOriginalSendBtn=$("sendBtn").onclick;
-$("sendBtn").onclick=async()=>{kwMissionIncrement("chat",1);if(kwOriginalSendBtn)await kwOriginalSendBtn();};
+
 const kwOldApplyCaro=applyCaroMove;
 applyCaroMove=function(index,mark){const before=caroFinished;const result=kwOldApplyCaro(index,mark);if(!before&&caroFinished)kwMissionIncrement("game",1);return result;};
 const kwOldBshipFire=bshipFire;
