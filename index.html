@@ -1444,11 +1444,12 @@ if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
 if(isNew)playMemberSound("join");
 })
-.on("broadcast",{event:"member-sync"},({payload})=>{
+.on("broadcast",{event:"member-sync"},async({payload})=>{
 if(!payload||!payload.id||payload.id===localId)return;
 roomMembers.set(payload.id,payload.name||"Người xem");
 if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
+if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role||peerRoles[payload.id]);
 })
 .on("broadcast",{event:"member-list-request"},({payload})=>{
 if(payload&&payload.from!==localId)send("member-sync",{id:localId,name,screenSharing});
