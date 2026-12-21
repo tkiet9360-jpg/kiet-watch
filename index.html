@@ -416,19 +416,25 @@ const pendingIce=new Map();
 const peerRestarting=new Set();
 
 /* BỘ PHÂN TÍCH ÂM THANH ĐỂ NHẬN DIỆN NGƯỜI ĐANG NÓI */
-let speechAudioContext=null;
+/* Mỗi ô thành viên dùng AudioContext riêng để tránh meter của người mới vào
+   làm gián đoạn meter micro của người đang nói trên iPhone/Safari. */
+const speechAudioContexts=new Map();
 const speechMeters=new Map();
 const SPEECH_THRESHOLD=0.012;
 
-function getSpeechAudioContext(){
+function getSpeechAudioContext(key="self"){
 try{
 const AudioCtx=window.AudioContext||window.webkitAudioContext;
 if(!AudioCtx)return null;
-if(!speechAudioContext)speechAudioContext=new AudioCtx();
-if(speechAudioContext.state==="suspended"){
-speechAudioContext.resume().catch(e=>console.warn("Không thể kích hoạt AudioContext:",e));
+let ctx=speechAudioContexts.get(key);
+if(!ctx||ctx.state==="closed"){
+ctx=new AudioCtx();
+speechAudioContexts.set(key,ctx);
 }
-return speechAudioContext;
+if(ctx.state==="suspended"){
+ctx.resume().catch(e=>console.warn("Không thể kích hoạt AudioContext:",e));
+}
+return ctx;
 }catch(e){
 console.warn("Không tạo được AudioContext:",e);
 return null;
@@ -463,7 +469,7 @@ if(!audioTracks.length){
 setMicIndicator(target,false);
 return;
 }
-const ctx=getSpeechAudioContext();
+const ctx=getSpeechAudioContext(key);
 if(!ctx)return;
 try{
 if(ctx.state==="suspended")ctx.resume().catch(e=>console.warn("Audio meter resume:",e));
@@ -1533,6 +1539,8 @@ await stopCamera();
 await stopMic();
 for(const id of [...peers.keys()])closePeer(id);
 for(const key of [...speechMeters.keys()])stopSpeechMeter(key);
+for(const ctx of speechAudioContexts.values()){try{ctx.close();}catch(e){}}
+speechAudioContexts.clear();
 setMicIndicator($("selfTile"),false);
 if(channel)await db.removeChannel(channel);
 channel=null;room="";
