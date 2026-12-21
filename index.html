@@ -926,6 +926,59 @@ footer{padding:22px 10px;color:#8195b2;letter-spacing:.5px}
  button{transition:none}
 }
 
+
+/* KIET WATCH — COMPACT ACTION LAYOUT */
+button{white-space:normal;line-height:1.25}
+.cameraControls,.caroTools,.bshipTools,.featureControls{
+ display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;align-items:stretch
+}
+.cameraControls button,.caroTools button,.bshipTools button,.featureControls button{
+ width:100%;min-width:0;min-height:42px;margin:0;padding:8px 7px
+}
+.mediaDeviceRow{grid-template-columns:repeat(2,minmax(0,1fr))}
+.socialGrid>section{display:flex;flex-direction:column;align-items:stretch;gap:5px}
+.socialGrid>section>button{width:100%;min-height:38px;margin:0}
+.socialGrid>section>.socialList{width:100%;flex:1}
+.featureCard{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.featureCard button{width:100%;min-height:39px;margin:0}
+.featureCard .featureControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.featureCard .featureControls label{grid-column:1/-1}
+.featureCard .featureControls select{width:100%;max-width:none}
+.kwUpgradeCard{display:flex;flex-direction:column;align-items:stretch;gap:6px}
+.kwUpgradeCard button{width:100%;min-height:39px;margin:0}
+.kwUpgradeCard .kwPrivacyToggle{display:flex;align-items:center}
+#adminPanel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#adminPanel h3,#adminPanel>label,#adminPanel>hr,#adminPanel>#progress,#adminPanel>#uploadText,
+#adminPanel>#notice{grid-column:1/-1}
+#adminPanel>input,#adminPanel>button{width:100%;min-width:0;margin:0}
+#adminPanel>button{min-height:42px}
+#adminPanel>label{margin-top:5px}
+#adminPanel>hr{width:100%}
+#qtvManager button{width:100%;margin:4px 0}
+#roomInvitePanel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:end}
+#roomInvitePanel h3,#roomInvitePanel>div{grid-column:1/-1}
+#roomInvitePanel input{min-width:0;margin:0}
+#roomInvitePanel button{margin:0;min-height:42px}
+#chatPanel .chatSend{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px}
+#chatPanel .chatSend button{min-width:42px;min-height:42px;margin:0}
+#chatPanel .chatSend input{width:100%;min-width:0}
+@media(max-width:720px){
+ .cameraControls,.caroTools,.bshipTools{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .featureControls{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .featureCard .featureControls{grid-template-columns:1fr 1fr}
+ .socialGrid>section{padding:10px}
+ #adminPanel{grid-template-columns:1fr 1fr}
+ #roomInvitePanel{grid-template-columns:1fr}
+ #roomInvitePanel h3{grid-column:1}
+ #chatPanel .chatSend{grid-template-columns:minmax(0,1fr) auto auto}
+}
+@media(max-width:390px){
+ .cameraControls,.caroTools,.bshipTools{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #adminPanel{grid-template-columns:1fr}
+ #adminPanel h3,#adminPanel>label,#adminPanel>hr,#adminPanel>#progress,#adminPanel>#uploadText,
+ #adminPanel>#notice{grid-column:1}
+}
+
 </style>
 
 <style>
