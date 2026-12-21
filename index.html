@@ -172,7 +172,8 @@ main{padding:4px}
 <span id="cameraCount" style="font-size:10px;color:#bdeaff">1 người</span>
 </div>
 <div class="cameraControls">
-<button id="cameraBtn">📷🎙️ BẬT CAMERA + MICRO</button>
+<button id="cameraBtn">📷 BẬT CAMERA</button>
+<button id="micBtn">🎙️ BẬT MICRO</button>
 <button id="screenBtn" style="background:linear-gradient(120deg,#b9a2ff,#8b79ed)">📱 CHIA SẺ MÀN HÌNH</button>
 </div>
 <div id="cameraStatus">Camera, micro và màn hình đang tắt.</div>
@@ -591,11 +592,10 @@ $("avatarInput").onchange=e=>changeAvatar(e.target.files[0]);
 
 // CAMERA + MICRO + CHIA SẺ MÀN HÌNH
 function updateCameraUI(){
-const mediaBtn=$("cameraBtn");
-mediaBtn.textContent=(cameraBusy||micBusy)
-?"⏳ ĐANG BẬT CAMERA + MICRO..."
-:((cameraOn&&micOn)?"📷🎙️ TẮT CAMERA + MICRO":"📷🎙️ BẬT CAMERA + MICRO");
-mediaBtn.disabled=cameraBusy||micBusy;
+const cameraBtn=$("cameraBtn");
+const micBtn=$("micBtn");
+cameraBtn.textContent=cameraBusy?"⏳ ĐANG MỞ CAMERA...":(cameraOn?"📷 TẮT CAMERA":"📷 BẬT CAMERA");
+micBtn.textContent=micBusy?"⏳ ĐANG MỞ MICRO...":(micOn?"🎙️ TẮT MICRO":"🎙️ BẬT MICRO");
 $("screenBtn").textContent=screenSharing?"🛑 DỪNG CHIẾU MÀN HÌNH":"📱 CHIA SẺ MÀN HÌNH";
 $("cameraStatus").textContent=
 "Camera: "+(cameraOn?"Đang bật":"Đang tắt")+
@@ -905,6 +905,7 @@ else await startMic();
 }
 
 $("cameraBtn").onclick=toggleCamera;
+$("micBtn").onclick=toggleMic;
 $("screenBtn").onclick=toggleScreenShare;
 
 // TẠO OFFER SAU KHI TURN ĐÃ ĐƯỢC NẠP
@@ -958,160 +959,6 @@ return;
 }
 try{await pc.addIceCandidate(new RTCIceCandidate(p.candidate));}catch(e){console.error(e);}
 }
-
-async function startCamera(){
-if(!navigator.mediaDevices?.getUserMedia)return say("Camera không được hỗ trợ hoặc trang chưa dùng HTTPS.");
-try{
-cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
-cameraOn=true;
-refreshSelfVideo();
-await updatePeerTracks();
-updateCameraUI();
-say("Đã bật camera.");
-}catch(e){console.error(e);say("Không mở được camera. Hãy kiểm tra quyền camera.");}
-}
-
-async function stopCamera(){
-cameraOn=false;
-if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
-refreshSelfVideo();
-await updatePeerTracks();
-updateCameraUI();
-say(micOn?"Đã tắt camera. Micro vẫn đang bật.":"Đã tắt camera.");
-}
-
-async function toggleCamera(){
-if(cameraOn)await stopCamera();
-else await startCamera();
-}
-
-async function startMic(){
-if(!navigator.mediaDevices?.getUserMedia)return say("Micro không được hỗ trợ hoặc trang chưa dùng HTTPS.");
-try{
-micStream=await navigator.mediaDevices.getUserMedia({
-audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
-video:false
-});
-micOn=true;
-await updatePeerTracks();
-updateCameraUI();
-say("🎙️ Micro đã bật. Camera không được mở.");
-}catch(e){console.error(e);say("Không mở được micro. Hãy cấp quyền micro cho trình duyệt.");}
-}
-
-async function stopMic(){
-micOn=false;
-if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
-await updatePeerTracks();
-updateCameraUI();
-say(cameraOn?"Đã tắt micro. Camera vẫn đang bật.":"Đã tắt micro.");
-}
-
-async function toggleMic(){
-if(micOn)await stopMic();
-else await startMic();
-}
-
-$("cameraBtn").onclick=toggleCamera;
-$("screenBtn").onclick=toggleScreenShare;
-
-// NÚT DUY NHẤT: BẬT/TẮT CAMERA VÀ MICRO CÙNG NHAU
-async function toggleCameraAndMic(){
-if(cameraBusy||micBusy)return;
-if(cameraOn&&micOn){
-cameraBusy=true;
-micBusy=true;
-updateCameraUI();
-try{
-cameraOn=false;
-micOn=false;
-if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
-if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
-refreshSelfVideo();
-await updatePeerTracks();
-say("Đã tắt cả camera và micro.");
-}finally{
-cameraBusy=false;
-micBusy=false;
-updateCameraUI();
-}
-return;
-}
-if(!window.isSecureContext){
-say("Camera và micro cần mở KIỆT WATCH bằng đường dẫn HTTPS.");
-return;
-}
-if(!navigator.mediaDevices?.getUserMedia){
-say("Trình duyệt không hỗ trợ camera/micro. Hãy thử mở bằng Safari.");
-return;
-}
-cameraBusy=!cameraOn;
-micBusy=!micOn;
-updateCameraUI();
-const failures=[];
-const jobs=[];
-if(!cameraOn){
-jobs.push((async()=>{
-try{
-const stream=await openCamera();
-const track=stream.getVideoTracks()[0];
-if(!track)throw new Error("Không nhận được hình ảnh từ camera.");
-track.enabled=true;
-if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
-cameraStream=stream;
-cameraOn=true;
-}catch(e){
-console.error("Camera error:",e);
-cameraOn=false;
-if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
-failures.push("Camera: "+(e.message||e.name||"không mở được"));
-}
-})());
-}
-if(!micOn){
-jobs.push((async()=>{
-try{
-let stream;
-try{
-stream=await navigator.mediaDevices.getUserMedia({
-audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
-video:false
-});
-}catch(firstError){
-console.warn("Micro cấu hình nâng cao lỗi, thử cấu hình cơ bản:",firstError);
-stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
-}
-const track=stream.getAudioTracks()[0];
-if(!track)throw new Error("Không nhận được âm thanh từ micro.");
-track.enabled=true;
-if(micStream)micStream.getTracks().forEach(t=>t.stop());
-micStream=stream;
-micOn=true;
-}catch(e){
-console.error("Micro error:",e);
-micOn=false;
-if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
-failures.push("Micro: "+(e.message||e.name||"không mở được"));
-}
-})());
-}
-try{
-await Promise.all(jobs);
-refreshSelfVideo();
-await updatePeerTracks();
-if(failures.length){
-say("Chưa bật đủ thiết bị. "+failures.join(" | ")+". Kiểm tra quyền Camera/Micro trong Cài đặt iPhone → Safari.");
-}else{
-say("📷🎙️ Camera đã bật và micro đang hoạt động. Thành viên trong phòng có thể thấy hình và nghe tiếng của mày.");
-}
-}finally{
-cameraBusy=false;
-micBusy=false;
-updateCameraUI();
-}
-}
-
-$("cameraBtn").onclick=toggleCameraAndMic;
 
 // EMOJI
 const emojiList=["😀","😃","😄","😁","😆","😂","🤣","🥹","😊","😍","🥰","😘","😎","🤩","😭","😢","😡","🤔","😴","🤗","👍","👎","👏","🙏","❤️","💖","💕","💗","💞","💘","🔥","🎉","🎊","✨","💯","🌹","🌸","🍀","⭐","🌈"];
