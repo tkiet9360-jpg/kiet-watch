@@ -414,7 +414,7 @@ main{padding:4px}
 <section id="roomSection" class="hidden">
 <div class="roomTop">
 <h2>🏝️ PHÒNG <span id="roomCode"></span></h2>
-<div id="roomPresence" aria-live="polite">🟢 Đang kết nối • 1 người</div><div id="networkStatus" class="networkOnline">🌐 Có mạng</div>
+<div id="roomPresence" aria-live="polite">🟢 Đang kết nối • 1 người</div><div id="networkStatus" class="networkOnline">🌐 Có mạng</div><button id="copyRoomLinkBtn" type="button">🔗 Chia sẻ phòng</button>
 <button id="leaveBtn">Rời phòng</button>
 </div>
 
@@ -1986,6 +1986,13 @@ if(screenStream)screenStream.getTracks().forEach(t=>t.stop());
 for(const pc of peers.values())pc.close();
 });
 
+// Chia sẻ liên kết có điền sẵn mã phòng; người nhận vẫn phải đăng nhập và bấm Vào phòng.
+$("copyRoomLinkBtn").onclick=async()=>{
+ const link=location.origin+location.pathname+"?room="+encodeURIComponent(room);
+ try{await navigator.clipboard.writeText(link);say("Đã sao chép liên kết phòng.");}
+ catch(e){const box=document.createElement("textarea");box.value=link;document.body.appendChild(box);box.select();try{document.execCommand("copy");say("Đã sao chép liên kết phòng.");}catch(err){say("Không sao chép tự động được. Mã phòng: "+room);}box.remove();}
+};
+try{const inviteCode=new URLSearchParams(location.search).get("room");if(inviteCode&&/^[A-Z0-9]{4,12}$/i.test(inviteCode))$("joinCode").value=inviteCode.toUpperCase();}catch(e){}
 // Cấp độ dựa trên kết quả đã ghi nhận trong bảng thành tích.
 async function refreshPlayerLevel(){
  if(!authUser)return;
