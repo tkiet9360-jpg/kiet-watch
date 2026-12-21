@@ -84,22 +84,90 @@ label{font-size:11px;color:#bdeaff}
 .cameraTile{position:relative;background:#061522;border:1px solid #ffffff30;border-radius:10px;overflow:hidden;min-height:110px;aspect-ratio:4/3}
 .cameraTile video{width:100%;height:100%;object-fit:cover;display:block}
 .cameraTile span{position:absolute;left:5px;bottom:5px;background:#000a;padding:4px 7px;border-radius:6px;font-size:10px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cameraTile .camPlaceholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#9bc6df;background:#061522}.camAvatarImg{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
+.cameraTile .camPlaceholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#9bc6df;background:#061522}
+.camAvatarImg{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 .liveBadge{display:none;position:absolute;top:6px;left:6px;z-index:3;background:#e52235;color:#fff;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px #0008}
 .cameraTile.is-live .liveBadge{display:block}
-/* QTV RONG HOANG KIM: bo vien chu nhat, chi hien than rong quanh mep */
-.cameraTile.qtvTile{border:0!important;outline:0;box-shadow:0 0 12px #ffbf3d55;isolation:isolate;}
-.cameraTile.qtvTile::after{content:"";position:absolute;inset:-5%;z-index:6;pointer-events:none;background:url("KIET_WATCH_RONG_HOANG_KIM.png") center/100% 100% no-repeat;filter:drop-shadow(0 0 4px #ffc33d) drop-shadow(0 0 8px #ff9d18);-webkit-mask-image:radial-gradient(ellipse 57% 55% at 50% 50%,transparent 0 51%,#000 62%);mask-image:radial-gradient(ellipse 57% 55% at 50% 50%,transparent 0 51%,#000 62%);}
-.cameraTile.qtvTile video,.cameraTile.qtvTile .camPlaceholder{position:relative;z-index:1}
-.qtvBadge{display:none;position:absolute;top:6px;left:6px;z-index:8;background:linear-gradient(135deg,#ffe28a,#d58a16);color:#342000;border:1px solid #fff1b8;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:900;box-shadow:0 2px 8px #0008}
+
+/* QTV - KHUNG VANG PHAT SANG, ANH SANG CHAY QUANH VIEN */
+.cameraTile.qtvTile{
+  position:relative;
+  border:2px solid #ffd45c!important;
+  border-radius:12px;
+  outline:none!important;
+  isolation:isolate;
+  box-shadow:
+    0 0 5px #ffd45c,
+    0 0 12px #ffb300,
+    0 0 22px #ffb30066,
+    inset 0 0 8px #ffca4d;
+}
+
+/* TIA SANG CHAY QUANH KHUNG */
+.cameraTile.qtvTile::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  border-radius:inherit;
+  padding:3px;
+  pointer-events:none;
+  z-index:6;
+  background:conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    #fff3b0 45deg,
+    #ffb300 90deg,
+    #fff8d6 135deg,
+    transparent 180deg,
+    #ffc533 225deg,
+    #fff0a0 270deg,
+    transparent 360deg
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  animation:qtvGoldRun 3s linear infinite;
+}
+
+@keyframes qtvGoldRun{
+  to{transform:rotate(360deg)}
+}
+
+/* GIU VIDEO VA AVATAR O GIUA */
+.cameraTile.qtvTile video,
+.cameraTile.qtvTile .camPlaceholder{
+  position:relative;
+  z-index:1;
+}
+
+.qtvBadge{
+  display:none;
+  position:absolute;
+  top:6px;
+  left:6px;
+  z-index:8;
+  background:linear-gradient(135deg,#ffe28a,#d58a16);
+  color:#342000;
+  border:1px solid #fff1b8;
+  border-radius:6px;
+  padding:4px 7px;
+  font-size:10px;
+  font-weight:900;
+  box-shadow:0 2px 8px #0008;
+}
 .cameraTile.qtvTile .qtvBadge{display:block}
 .cameraTile.qtvTile .liveBadge{top:31px;z-index:8}
-.cameraTile.qtvTile .tileExpand,.cameraTile.qtvTile>span{z-index:8}
+.cameraTile.qtvTile .tileExpand,
+.cameraTile.qtvTile>span{z-index:8}
+
 .tileExpand{position:absolute;right:6px;top:6px;z-index:4;padding:5px 7px;background:#071b2dcc;color:white;border:1px solid #ffffff55;font-size:10px}
 .cameraTile.expanded{position:fixed!important;inset:12px!important;width:auto!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;z-index:99999;border:2px solid #6bdcff;box-shadow:0 0 0 9999px #000d}
 .cameraTile.expanded video{object-fit:contain;background:#000}
 body.hasExpandedTile{overflow:hidden}
 footer{text-align:center;font-size:9px;color:#bdd2e3;padding:10px}
+
 @media(max-width:720px){
 header{padding-top:calc(8px + env(safe-area-inset-top))}
 header h1{font-size:21px}
@@ -140,6 +208,7 @@ main{padding:4px}
 <button id="registerBtn" style="width:100%;margin-top:8px;background:#16a36a">ĐĂNG KÝ TÀI KHOẢN MỚI</button>
 <div id="authStatus" style="font-size:11px;color:#bdeaff;margin-top:8px">Chưa có tài khoản? Nhập email và mật khẩu rồi nhấn ĐĂNG KÝ.</div>
 </section>
+
 <section id="lobby" class="panel hidden">
 <h2 style="text-align:center">🎬 Phòng xem chung</h2>
 <label>Tên người xem</label>
@@ -153,6 +222,7 @@ main{padding:4px}
 <div class="roleTools">
 <div style="font-size:11px;color:#bdeaff">Tài khoản: <b id="accountLabel">Chưa đăng nhập</b> • Vai trò: <b id="roleLabel">—</b></div>
 <button id="logoutBtn" type="button" style="background:#ffffff20;color:white">ĐĂNG XUẤT</button>
+
 <section id="qtvManager" class="hidden" style="margin-top:10px">
 <h3 style="font-size:13px">👑 QUẢN LÝ QUẢN TRỊ VIÊN</h3>
 <label>UID tài khoản muốn cấp / thu hồi QTV</label>
@@ -231,10 +301,12 @@ main{padding:4px}
 <button id="websiteBtn" style="width:100%">Mở website</button>
 <button id="clearBtn" style="width:100%;margin-top:9px;background:#ffd0d0">DỪNG VIDEO</button>
 </section>
+
 <section id="memberTools" class="panel hidden">
 <h3>👥 QUẢN LÝ THÀNH VIÊN</h3>
 <div id="memberList"><small>Chưa có danh sách thành viên.</small></div>
 </section>
+
 <section id="roomTools" class="panel hidden">
 <h3>⚙️ QUẢN LÝ PHÒNG</h3>
 <button id="closeRoomBtn" style="width:100%;background:#ffd0d0;color:#401010">ĐÓNG PHÒNG VỚI TẤT CẢ THÀNH VIÊN</button>
@@ -293,7 +365,6 @@ const tiles=new Map();
 const pendingIce=new Map();
 const peerRestarting=new Set();
 
-// STUN dự phòng. TURN sẽ được nạp từ Cloudflare Worker.
 let rtcConfig={
   iceServers:[
     {urls:"stun:stun.l.google.com:19302"}
@@ -453,7 +524,6 @@ else{$("myAvatar").src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/
 $("myName").textContent=name||"Người xem";
 }
 
-// NẠP TURN SERVERS TỪ CLOUDFLARE WORKER
 async function loadTurnServers(){
 try{
 const response=await fetch(TURN_WORKER_URL,{
@@ -631,7 +701,6 @@ $("avatarInput").value="";
 $("avatarBtn").onclick=()=>$("avatarInput").click();
 $("avatarInput").onchange=e=>changeAvatar(e.target.files[0]);
 
-// CAMERA + MICRO + CHIA SẺ MÀN HÌNH
 function updateCameraUI(){
 const cameraBtn=$("cameraBtn");
 const micBtn=$("micBtn");
@@ -922,7 +991,6 @@ if(screenSharing)await stopScreenShare();
 else await startScreenShare();
 }
 
-// Lấy camera với cấu hình tương thích iPhone; nếu cấu hình HD lỗi thì thử cấu hình đơn giản.
 async function openCamera(){
 try{
 return await navigator.mediaDevices.getUserMedia({
@@ -991,7 +1059,6 @@ if(cameraOn)await stopCamera();
 else await startCamera();
 }
 
-// Micro được xin quyền riêng để người dùng có thể bật micro mà không cần bật camera.
 async function startMic(){
 if(micBusy||micOn)return;
 if(!window.isSecureContext)return say("Micro cần mở KIỆT WATCH bằng đường dẫn HTTPS.");
@@ -1052,7 +1119,6 @@ $("cameraBtn").onclick=toggleCamera;
 $("micBtn").onclick=toggleMic;
 $("screenBtn").onclick=toggleScreenShare;
 
-// TẠO OFFER SAU KHI TURN ĐÃ ĐƯỢC NẠP
 async function startOffer(id,label,role){
 if(localId>id)return;
 await rtcReady;
@@ -1066,7 +1132,6 @@ await send("rtc-offer",{to:id,from:localId,name,role:userRole,description:pc.loc
 }catch(e){console.error("Không tạo được kết nối WebRTC:",e);say("Chưa tạo được kết nối hình/tiếng. Hãy thử vào lại phòng.");}
 }
 
-// NHẬN OFFER SAU KHI TURN ĐÃ ĐƯỢC NẠP
 async function receiveOffer(p){
 if(!p||p.to!==localId)return;
 await rtcReady;
@@ -1111,7 +1176,6 @@ return;
 try{await pc.addIceCandidate(new RTCIceCandidate(p.candidate));}catch(e){console.error(e);}
 }
 
-// EMOJI
 const emojiList=["😀","😃","😄","😁","😆","😂","🤣","🥹","😊","😍","🥰","😘","😎","🤩","😭","😢","😡","🤔","😴","🤗","👍","👎","👏","🙏","❤️","💖","💕","💗","💞","💘","🔥","🎉","🎊","✨","💯","🌹","🌸","🍀","⭐","🌈"];
 const emojiPicker=$("emojiPicker");
 const chatInput=$("chatInput");
