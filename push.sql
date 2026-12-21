@@ -25,3 +25,5 @@ drop policy if exists "Users delete own push subscriptions" on public.kw_push_su
 create policy "Users delete own push subscriptions"
   on public.kw_push_subscriptions for delete to authenticated
   using (auth.uid() = user_id);
+
+grant select, insert, update, delete on public.kw_push_subscriptions to authenticated;
