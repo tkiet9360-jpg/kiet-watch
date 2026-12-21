@@ -174,8 +174,9 @@ main{padding:4px}
 <div class="cameraControls">
 <button id="cameraBtn">📷 BẬT CAMERA</button>
 <button id="micBtn">🎙️ BẬT MICRO</button>
+<button id="screenBtn" style="background:linear-gradient(120deg,#b9a2ff,#8b79ed)">📱 CHIA SẺ MÀN HÌNH</button>
 </div>
-<div id="cameraStatus">Camera và micro đang tắt.</div>
+<div id="cameraStatus">Camera, micro và màn hình đang tắt.</div>
 <div id="cameraGrid">
 <div class="cameraTile" id="selfTile">
 <div class="camPlaceholder">👤</div>
@@ -257,6 +258,7 @@ let userRole="member";
 let userPermissions={video:false,chat:false,members:false,room:false};
 const roomMembers=new Map();
 let cameraStream=null,micStream=null;
+let screenStream=null,screenSharing=false;
 let cameraOn=false,micOn=false;
 const peers=new Map();
 const tiles=new Map();
@@ -587,20 +589,21 @@ $("avatarInput").value="";
 $("avatarBtn").onclick=()=>$("avatarInput").click();
 $("avatarInput").onchange=e=>changeAvatar(e.target.files[0]);
 
-// CAMERA + MICRO RIÊNG BIỆT
+// CAMERA + MICRO + CHIA SẺ MÀN HÌNH
 function updateCameraUI(){
 $("cameraBtn").textContent=cameraOn?"📷 TẮT CAMERA":"📷 BẬT CAMERA";
 $("micBtn").textContent=micOn?"🎙️ TẮT MICRO":"🎙️ BẬT MICRO";
-$("cameraStatus").textContent="Camera: "+(cameraOn?"Đang bật":"Đang tắt")+" • Micro: "+(micOn?"Đang bật":"Đang tắt");
+$("screenBtn").textContent=screenSharing?"🛑 DỪNG CHIẾU MÀN HÌNH":"📱 CHIA SẺ MÀN HÌNH";
+$("cameraStatus").textContent="Camera: "+(cameraOn?"Đang bật":"Đang tắt")+" • Micro: "+(micOn?"Đang bật":"Đang tắt")+" • Màn hình: "+(screenSharing?"Đang chiếu":"Không chiếu");
 $("cameraCount").textContent=(1+tiles.size)+" người";
-$("selfLabel").textContent=(name||"Bạn")+" (Bạn)";
+$("selfLabel").textContent=screenSharing?(name+" (Đang chiếu màn hình)"):(name||"Bạn")+" (Bạn)";
 }
 
 function refreshSelfVideo(){
 const video=$("selfVideo");
-video.srcObject=cameraStream||null;
-$("selfTile").querySelector(".camPlaceholder").classList.toggle("hidden",cameraOn);
-if(cameraOn)video.play().catch(()=>{});
+video.srcObject=screenSharing?screenStream:cameraStream;
+$("selfTile").querySelector(".camPlaceholder").classList.toggle("hidden",cameraOn||screenSharing);
+if(screenSharing||cameraOn)video.play().catch(()=>{});
 }
 
 function makeTile(id,label){
@@ -698,12 +701,12 @@ return pc;
 
 async function updatePeerTracksFor(pc){
 try{
-await pc._videoSender.replaceTrack(
-cameraOn&&cameraStream?cameraStream.getVideoTracks()[0]||null:null
-);
-await pc._audioSender.replaceTrack(
-micOn&&micStream?micStream.getAudioTracks()[0]||null:null
-);
+const videoTrack=screenSharing&&screenStream
+?screenStream.getVideoTracks()[0]
+:(cameraOn&&cameraStream?cameraStream.getVideoTracks()[0]:null);
+const audioTrack=micOn&&micStream?micStream.getAudioTracks()[0]:null;
+await pc._videoSender.replaceTrack(videoTrack||null);
+await pc._audioSender.replaceTrack(audioTrack||null);
 }catch(e){
 console.error("Track error",e);
 }
@@ -715,122 +718,119 @@ await updatePeerTracksFor(pc);
 }
 }
 
+async function startScreenShare(){
+if(!navigator.mediaDevices?.getDisplayMedia){
+return say("Trình duyệt chưa hỗ trợ chia sẻ màn hình. Hãy thử mở KIỆT WATCH bằng Safari trên iOS 27.");
+}
+try{
+const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+const track=stream.getVideoTracks()[0];
+if(!track)throw new Error("Không nhận được hình ảnh màn hình.");
+screenStream=stream;
+screenSharing=true;
+track.onended=()=>{
+if(screenSharing)stopScreenShare(true);
+};
+refreshSelfVideo();
+await updatePeerTracks();
+updateCameraUI();
+await send("screen-state",{from:localId,name,active:true});
+say("📱 Đang chia sẻ màn hình cho các thành viên đã kết nối.");
+}catch(e){
+console.error("Screen share:",e);
+if(e.name==="NotAllowedError"||e.name==="AbortError"){
+say("Đã hủy hoặc chưa cấp quyền chia sẻ màn hình.");
+}else{
+say("Không thể chia sẻ màn hình: "+(e.message||"Hãy thử Safari trên iOS 27."));
+}
+}
+}
+
+async function stopScreenShare(systemStopped=false){
+if(!screenSharing)return;
+const oldStream=screenStream;
+screenStream=null;
+screenSharing=false;
+if(oldStream&&!systemStopped)oldStream.getTracks().forEach(track=>track.stop());
+refreshSelfVideo();
+await updatePeerTracks();
+updateCameraUI();
+await send("screen-state",{from:localId,name,active:false});
+say("Đã dừng chia sẻ màn hình.");
+}
+
+async function toggleScreenShare(){
+if(screenSharing)await stopScreenShare();
+else await startScreenShare();
+}
+
 // TẠO OFFER SAU KHI TURN ĐÃ ĐƯỢC NẠP
 async function startOffer(id,label){
 if(localId>id)return;
-
 await rtcReady;
-
 const pc=createPeer(id,label);
 try{
 const offer=await pc.createOffer();
 await pc.setLocalDescription(offer);
-await send("rtc-offer",{
-to:id,
-from:localId,
-name,
-description:pc.localDescription
-});
-}catch(e){
-console.error(e);
-}
+await send("rtc-offer",{to:id,from:localId,name,description:pc.localDescription});
+}catch(e){console.error(e);}
 }
 
 // NHẬN OFFER SAU KHI TURN ĐÃ ĐƯỢC NẠP
 async function receiveOffer(p){
 if(!p||p.to!==localId)return;
-
 await rtcReady;
-
 const pc=createPeer(p.from,p.name);
-
 try{
 await pc.setRemoteDescription(new RTCSessionDescription(p.description));
-
 const queued=pendingIce.get(p.from)||[];
-for(const c of queued){
-await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);
-}
+for(const c of queued){await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);}
 pendingIce.delete(p.from);
-
 const answer=await pc.createAnswer();
 await pc.setLocalDescription(answer);
-
-await send("rtc-answer",{
-to:p.from,
-from:localId,
-description:pc.localDescription
-});
-
+await send("rtc-answer",{to:p.from,from:localId,description:pc.localDescription});
 await updatePeerTracksFor(pc);
-
-}catch(e){
-console.error(e);
-say("Lỗi kết nối thoại/camera.");
-}
+}catch(e){console.error(e);say("Lỗi kết nối thoại/camera.");}
 }
 
 async function receiveAnswer(p){
 if(!p||p.to!==localId)return;
 const pc=peers.get(p.from);
 if(!pc)return;
-
 try{
 await pc.setRemoteDescription(new RTCSessionDescription(p.description));
-
 const queued=pendingIce.get(p.from)||[];
-for(const c of queued){
-await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);
-}
+for(const c of queued){await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);}
 pendingIce.delete(p.from);
-}catch(e){
-console.error(e);
-}
+}catch(e){console.error(e);}
 }
 
 async function receiveIce(p){
 if(!p||p.to!==localId||!p.candidate)return;
 const pc=peers.get(p.from);
-
 if(!pc||!pc.remoteDescription){
 if(!pendingIce.has(p.from))pendingIce.set(p.from,[]);
 pendingIce.get(p.from).push(p.candidate);
 return;
 }
-
-try{
-await pc.addIceCandidate(new RTCIceCandidate(p.candidate));
-}catch(e){
-console.error(e);
-}
+try{await pc.addIceCandidate(new RTCIceCandidate(p.candidate));}catch(e){console.error(e);}
 }
 
 async function startCamera(){
-if(!navigator.mediaDevices?.getUserMedia){
-return say("Camera không được hỗ trợ hoặc trang chưa dùng HTTPS.");
-}
+if(!navigator.mediaDevices?.getUserMedia)return say("Camera không được hỗ trợ hoặc trang chưa dùng HTTPS.");
 try{
-cameraStream=await navigator.mediaDevices.getUserMedia({
-video:{facingMode:"user"},
-audio:false
-});
+cameraStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"user"},audio:false});
 cameraOn=true;
 refreshSelfVideo();
 await updatePeerTracks();
 updateCameraUI();
 say("Đã bật camera.");
-}catch(e){
-console.error(e);
-say("Không mở được camera. Hãy kiểm tra quyền camera.");
-}
+}catch(e){console.error(e);say("Không mở được camera. Hãy kiểm tra quyền camera.");}
 }
 
 async function stopCamera(){
 cameraOn=false;
-if(cameraStream){
-cameraStream.getTracks().forEach(t=>t.stop());
-cameraStream=null;
-}
+if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
 refreshSelfVideo();
 await updatePeerTracks();
 updateCameraUI();
@@ -843,34 +843,22 @@ else await startCamera();
 }
 
 async function startMic(){
-if(!navigator.mediaDevices?.getUserMedia){
-return say("Micro không được hỗ trợ hoặc trang chưa dùng HTTPS.");
-}
+if(!navigator.mediaDevices?.getUserMedia)return say("Micro không được hỗ trợ hoặc trang chưa dùng HTTPS.");
 try{
 micStream=await navigator.mediaDevices.getUserMedia({
-audio:{
-echoCancellation:true,
-noiseSuppression:true,
-autoGainControl:true
-},
+audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
 video:false
 });
 micOn=true;
 await updatePeerTracks();
 updateCameraUI();
 say("🎙️ Micro đã bật. Camera không được mở.");
-}catch(e){
-console.error(e);
-say("Không mở được micro. Hãy cấp quyền micro cho trình duyệt.");
-}
+}catch(e){console.error(e);say("Không mở được micro. Hãy cấp quyền micro cho trình duyệt.");}
 }
 
 async function stopMic(){
 micOn=false;
-if(micStream){
-micStream.getTracks().forEach(t=>t.stop());
-micStream=null;
-}
+if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
 await updatePeerTracks();
 updateCameraUI();
 say(cameraOn?"Đã tắt micro. Camera vẫn đang bật.":"Đã tắt micro.");
@@ -883,6 +871,7 @@ else await startMic();
 
 $("cameraBtn").onclick=toggleCamera;
 $("micBtn").onclick=toggleMic;
+$("screenBtn").onclick=toggleScreenShare;
 
 // EMOJI
 const emojiList=["😀","😃","😄","😁","😆","😂","🤣","🥹","😊","😍","🥰","😘","😎","🤩","😭","😢","😡","🤔","😴","🤗","👍","👎","👏","🙏","❤️","💖","💕","💗","💞","💘","🔥","🎉","🎊","✨","💯","🌹","🌸","🍀","⭐","🌈"];
@@ -909,9 +898,7 @@ emojiPicker.appendChild(btn);
 $("emojiBtn").onclick=()=>emojiPicker.classList.toggle("hidden");
 
 document.addEventListener("click",e=>{
-if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn")){
-emojiPicker.classList.add("hidden");
-}
+if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn"))emojiPicker.classList.add("hidden");
 });
 
 function renderMembers(){
@@ -920,32 +907,26 @@ if(!list)return;
 list.innerHTML="";
 if(!roomMembers.size){list.textContent="Chưa có danh sách thành viên.";return;}
 for(const [id,memberName] of roomMembers){
- const row=document.createElement("div");
- row.className="memberRow";
- const label=document.createElement("span");
- label.textContent=memberName+(id===localId?" (Bạn)":"");
- row.appendChild(label);
- if(id!==localId&&can("members")){
-  const btn=document.createElement("button");
-  btn.type="button";
-  btn.textContent="MỜI RA";
-  btn.onclick=async()=>{
-   if(!can("members"))return say("Bạn không có quyền mời thành viên.");
-   if(!confirm("Mời "+memberName+" rời khỏi phòng?"))return;
-   btn.disabled=true;
-   btn.textContent="ĐANG GỬI...";
-   const ok=await send("kick",{to:id,from:localId});
-   if(ok){
-    say("Đã gửi lệnh mời "+memberName+" rời phòng.");
-    btn.textContent="ĐÃ GỬI";
-   }else{
-    btn.disabled=false;
-    btn.textContent="MỜI RA";
-   }
-  };
-  row.appendChild(btn);
- }
- list.appendChild(row);
+const row=document.createElement("div");
+row.className="memberRow";
+const label=document.createElement("span");
+label.textContent=memberName+(id===localId?" (Bạn)":"");
+row.appendChild(label);
+if(id!==localId&&can("members")){
+const btn=document.createElement("button");
+btn.type="button";
+btn.textContent="MỜI RA";
+btn.onclick=async()=>{
+if(!can("members"))return say("Bạn không có quyền mời thành viên.");
+if(!confirm("Mời "+memberName+" rời khỏi phòng?"))return;
+btn.disabled=true;btn.textContent="ĐANG GỬI...";
+const ok=await send("kick",{to:id,from:localId});
+if(ok){say("Đã gửi lệnh mời "+memberName+" rời phòng.");btn.textContent="ĐÃ GỬI";}
+else{btn.disabled=false;btn.textContent="MỜI RA";}
+};
+row.appendChild(btn);
+}
+list.appendChild(row);
 }
 }
 $("clearChatBtn").onclick=async()=>{if(!can("chat"))return say("Không có quyền quản lý chat.");$("messages").innerHTML="";await send("clear-chat",{});say("Đã dọn chat trong phòng.");};
@@ -959,7 +940,6 @@ admin=(userRole==="admin"||can("video"));
 avatarByName={};
 localId=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now();
 loadMyAvatar();
-
 $("roomCode").textContent=code;
 $("lobby").classList.add("hidden");
 $("roomSection").classList.remove("hidden");
@@ -970,22 +950,12 @@ $("roomTools").classList.toggle("hidden",!can("room"));
 $("messages").innerHTML="";
 emojiPicker.classList.add("hidden");
 emptyPlayer("Đang kết nối phòng...");
-
-if(channel){
-await db.removeChannel(channel);
-channel=null;
-}
-
-channel=db.channel("kiet-watch-"+code,{
-config:{broadcast:{self:false}}
-});
+if(channel){await db.removeChannel(channel);channel=null;}
+channel=db.channel("kiet-watch-"+code,{config:{broadcast:{self:false}}});
 
 channel
 .on("broadcast",{event:"chat"},({payload})=>{
-if(payload){
-if(payload.avatar)avatarByName[payload.name]=payload.avatar;
-addMessage(payload.name,payload.message,false,payload.avatar);
-}
+if(payload){if(payload.avatar)avatarByName[payload.name]=payload.avatar;addMessage(payload.name,payload.message,false,payload.avatar);}
 })
 .on("broadcast",{event:"profile"},({payload})=>{
 if(!payload||!payload.name)return;
@@ -1003,8 +973,7 @@ if(isNew)playMemberSound("join");
 })
 .on("broadcast",{event:"member-sync"},({payload})=>{
 if(!payload||!payload.id||payload.id===localId)return;
-roomMembers.set(payload.id,payload.name||"Người xem");
-renderMembers();
+roomMembers.set(payload.id,payload.name||"Người xem");renderMembers();
 })
 .on("broadcast",{event:"member-list-request"},({payload})=>{
 if(payload&&payload.from!==localId)send("member-sync",{id:localId,name});
@@ -1032,6 +1001,11 @@ if(payload.action==="pause")v.pause();
 .on("broadcast",{event:"request-video"},async()=>{
 if(can("video")&&currentVideo)await send("video",{video:currentVideo});
 })
+.on("broadcast",{event:"screen-state"},({payload})=>{
+if(!payload||!payload.from)return;
+const item=tiles.get(payload.from);
+if(item)item.caption.textContent=payload.active?(payload.name+" • ĐANG CHIẾU MÀN HÌNH"):(payload.name||"Người xem");
+})
 .on("broadcast",{event:"cam-hello"},async({payload})=>{
 if(!payload||payload.id===localId)return;
 roomMembers.set(payload.id,payload.name||"Người xem");renderMembers();
@@ -1049,11 +1023,8 @@ await send("member-hello",{id:localId,name});
 await send("member-list-request",{from:localId});
 await send("cam-hello",{id:localId,name});
 if(!admin)await send("request-video",{});
-}else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){
-say("Kết nối lỗi. Hãy tải lại trang.");
-}
+}else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){say("Kết nối lỗi. Hãy tải lại trang.");}
 });
-
 updateCameraUI();
 }
 
@@ -1077,12 +1048,12 @@ await connectRoom(code,userRole==="admin"||can("video"));
 
 $("leaveBtn").onclick=async()=>{
 if(channel&&localId)await send("member-left",{id:localId});
+await stopScreenShare();
 await stopCamera();
 await stopMic();
 for(const id of [...peers.keys()])closePeer(id);
 if(channel)await db.removeChannel(channel);
-channel=null;
-room="";
+channel=null;room="";
 roomMembers.clear();renderMembers();
 emojiPicker.classList.add("hidden");
 $("roomSection").classList.add("hidden");
@@ -1097,14 +1068,8 @@ $("chatInput").value="";
 addMessage(name,msg,true,myAvatar);
 await send("chat",{name,message:msg,avatar:myAvatar});
 }
-
 $("sendBtn").onclick=sendChat;
-$("chatInput").onkeydown=e=>{
-if(e.key==="Enter"){
-e.preventDefault();
-sendChat();
-}
-};
+$("chatInput").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();sendChat();}};
 
 async function setRoomVideo(data){
 if(!can("video"))return say("Tài khoản không có quyền quản lý video.");
@@ -1118,19 +1083,16 @@ if(!youtubeId(url))return say("Link YouTube không hợp lệ.");
 await setRoomVideo({type:"youtube",url,title:"YouTube"});
 say("Đã gửi YouTube cho phòng.");
 };
-
 $("directBtn").onclick=async()=>{
 const url=$("directUrl").value.trim();
 if(!/^https?:\/\//i.test(url))return say("Link video không hợp lệ.");
 await setRoomVideo({type:"direct",url,title:"Video trực tiếp"});
 };
-
 $("websiteBtn").onclick=async()=>{
 const url=$("websiteUrl").value.trim();
 if(!/^https?:\/\//i.test(url))return say("Link website không hợp lệ.");
 await setRoomVideo({type:"website",url,title:"Website"});
 };
-
 $("clearBtn").onclick=async()=>{
 if(!can("video"))return;
 emptyPlayer("Đã dừng video.");
@@ -1142,76 +1104,40 @@ if(!can("video"))return say("Tài khoản không có quyền quản lý video.")
 const file=$("uploadInput").files[0];
 if(!file)return say("Chọn video trước nhé.");
 if(!file.type.startsWith("video/"))return say("Hãy chọn tệp video.");
-
-const btn=$("uploadBtn");
-const progress=$("progress");
-const bar=$("progressBar");
-const label=$("uploadText");
-
-btn.disabled=true;
-progress.classList.remove("hidden");
-bar.style.width="5%";
-label.textContent="Đang tải video lên... Hãy giữ trang mở.";
-
+const btn=$("uploadBtn"),progress=$("progress"),bar=$("progressBar"),label=$("uploadText");
+btn.disabled=true;progress.classList.remove("hidden");bar.style.width="5%";label.textContent="Đang tải video lên... Hãy giữ trang mở.";
 try{
 const cleanName=file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
 const path=room+"/"+Date.now()+"-"+cleanName;
 bar.style.width="15%";
-
-const {data,error}=await db.storage.from(BUCKET).upload(path,file,{
-cacheControl:"3600",
-contentType:file.type||"video/mp4",
-upsert:false
-});
-
+const {data,error}=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",contentType:file.type||"video/mp4",upsert:false});
 if(error)throw error;
-
 bar.style.width="85%";
 const {data:publicData}=db.storage.from(BUCKET).getPublicUrl(data.path);
-
-await setRoomVideo({
-type:"file",
-url:publicData.publicUrl,
-title:file.name
-});
-
-bar.style.width="100%";
-label.textContent="Tải lên thành công! Video đã gửi cho phòng.";
-say("Video đã sẵn sàng.");
-$("uploadInput").value="";
-
-}catch(e){
-console.error(e);
-label.textContent="Lỗi tải lên: "+(e.message||"Không rõ nguyên nhân");
-say("Kiểm tra bucket, quyền Storage và giới hạn gói Supabase.");
-}finally{
-btn.disabled=false;
-}
+await setRoomVideo({type:"file",url:publicData.publicUrl,title:file.name});
+bar.style.width="100%";label.textContent="Tải lên thành công! Video đã gửi cho phòng.";say("Video đã sẵn sàng.");$("uploadInput").value="";
+}catch(e){console.error(e);label.textContent="Lỗi tải lên: "+(e.message||"Không rõ nguyên nhân");say("Kiểm tra bucket, quyền Storage và giới hạn gói Supabase.");}
+finally{btn.disabled=false;}
 };
 
 const video=$("videoPlayer");
-
 function syncControl(action){
 if(!can("video")||!channel||!currentVideo)return;
 send("control",{action,time:video.currentTime||0});
 }
-
 video.addEventListener("play",()=>syncControl("play"));
 video.addEventListener("pause",()=>syncControl("pause"));
 video.addEventListener("seeked",()=>syncControl("seek"));
-
 video.addEventListener("timeupdate",()=>{
 if(!can("video")||!channel||video.paused)return;
 const now=Date.now();
-if(now-lastSync>4000){
-lastSync=now;
-syncControl("play");
-}
+if(now-lastSync>4000){lastSync=now;syncControl("play");}
 });
 
 window.addEventListener("beforeunload",()=>{
 if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
 if(micStream)micStream.getTracks().forEach(t=>t.stop());
+if(screenStream)screenStream.getTracks().forEach(t=>t.stop());
 for(const pc of peers.values())pc.close();
 });
 
