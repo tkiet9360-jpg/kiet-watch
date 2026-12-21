@@ -1210,6 +1210,22 @@ button{white-space:normal;line-height:1.25}
  left:5px!important;right:5px!important;width:auto!important;max-width:none!important;
  text-align:center!important;
 }
+/* ADMIN camera frame: seven-color RGB cycle, restricted to the owner's tile */
+#cameraGrid #selfTile.kwAdminTile{
+ animation:kwAdminRainbowFrame 3.5s steps(1,end) infinite!important;
+}
+@keyframes kwAdminRainbowFrame{
+ 0%{outline:2px solid #ff3030!important;box-shadow:0 0 0 2px #ff3030,0 0 10px #ff3030,0 0 22px #ff303099!important}
+ 14.28%{outline:2px solid #ff8a00!important;box-shadow:0 0 0 2px #ff8a00,0 0 10px #ff8a00,0 0 22px #ff8a0099!important}
+ 28.56%{outline:2px solid #ffe600!important;box-shadow:0 0 0 2px #ffe600,0 0 10px #ffe600,0 0 22px #ffe60099!important}
+ 42.84%{outline:2px solid #28e85b!important;box-shadow:0 0 0 2px #28e85b,0 0 10px #28e85b,0 0 22px #28e85b99!important}
+ 57.12%{outline:2px solid #20d9ff!important;box-shadow:0 0 0 2px #20d9ff,0 0 10px #20d9ff,0 0 22px #20d9ff99!important}
+ 71.4%{outline:2px solid #4169ff!important;box-shadow:0 0 0 2px #4169ff,0 0 10px #4169ff,0 0 22px #4169ff99!important}
+ 85.68%,100%{outline:2px solid #c34dff!important;box-shadow:0 0 0 2px #c34dff,0 0 10px #c34dff,0 0 22px #c34dff99!important}
+}
+@media(prefers-reduced-motion:reduce){
+ #cameraGrid #selfTile.kwAdminTile{animation:none!important;outline:2px solid #20d9ff!important;box-shadow:0 0 0 2px #20d9ff,0 0 12px #20d9ff!important}
+}
 </style>
 
 <style>
