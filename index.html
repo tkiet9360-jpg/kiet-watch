@@ -371,6 +371,34 @@ main{padding:4px}
 .featureXP{font-size:10px;color:#ffe4a1}
 @media(max-width:520px){.featureGrid{grid-template-columns:1fr}.featureCard{padding:8px}}
 
+
+/* KIET WATCH PRO UPGRADE */
+.kwPro{margin:9px 0;padding:11px;border:1px solid #f0cf7a88;border-radius:14px;background:linear-gradient(145deg,#102d48f2,#07192ff2);box-shadow:0 7px 22px #0004}
+.kwPro h3{font-size:14px;color:#ffe5a6;margin:2px 0 9px}
+.kwProGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kwProCard{min-width:0;padding:9px;border-radius:10px;border:1px solid #ffffff28;background:#ffffff0a}
+.kwProCard h4{margin:0 0 7px;color:#aee8ff;font-size:12px}
+.kwProCard p,.kwProHint{font-size:10px;line-height:1.45;color:#c8e2f3}
+.kwProCard button{margin:3px 3px 3px 0;font-size:10px;padding:7px 9px}
+.kwProCard input,.kwProCard select,.kwProCard textarea{width:100%;margin:4px 0 7px;padding:8px;border:1px solid #ffffff35;border-radius:8px;background:#ffffff12;color:#fff}
+.kwProCard option{color:#10243a}
+.kwProList{max-height:190px;overflow:auto;font-size:10px}
+.kwProItem{padding:7px 3px;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}
+.kwProStatus{font-size:10px;color:#ffe4a1;margin-top:7px;overflow-wrap:anywhere}
+.kwProScene{position:relative;min-height:155px;overflow:hidden;border-radius:12px;border:1px solid #f0cf7a99;background:radial-gradient(ellipse at 50% 90%,#58b8a2 0 15%,transparent 16%),linear-gradient(180deg,#69c8e9 0%,#b2e6e9 45%,#4b9b7b 46%,#1d665c 100%);perspective:500px}
+.kwProIsland{position:absolute;left:8%;right:8%;bottom:-35px;height:110px;border-radius:50%;background:linear-gradient(160deg,#8dd18d,#397e55);transform:rotateX(48deg);box-shadow:inset 0 8px 0 #d4e8a1,0 -8px 22px #fff5}
+.kwProChair{position:absolute;bottom:34px;width:54px;height:55px;border:5px solid #8c5428;border-bottom-width:8px;border-radius:12px 12px 5px 5px;background:linear-gradient(90deg,#a96d37,#e0a45b,#75401f);box-shadow:0 8px 0 #57351f;transform:rotateX(-8deg)}
+.kwProChair.left{left:25%}.kwProChair.right{right:25%}
+.kwProAvatar{position:absolute;bottom:72px;font-size:30px;filter:drop-shadow(0 5px 3px #1238);animation:kwBob 2s ease-in-out infinite}
+.kwProAvatar.left{left:27%}.kwProAvatar.right{right:27%;animation-delay:.4s}
+.kwProPet{position:absolute;bottom:25px;font-size:23px;animation:kwPet 2.7s ease-in-out infinite}
+.kwProPet.left{left:13%}.kwProPet.right{right:13%;animation-delay:.6s}
+.kwProScene.entering .kwProAvatar{animation:kwEnter .8s ease-out both,kwBob 2s 0.8s ease-in-out infinite}
+.kwProScene.entering .kwProPet{animation:kwEnter .8s ease-out both,kwPet 2.7s .8s ease-in-out infinite}
+@keyframes kwBob{50%{transform:translateY(-7px)}}@keyframes kwPet{50%{transform:translateY(-5px) rotate(8deg)}}@keyframes kwEnter{from{opacity:0;transform:translateY(45px) scale(.65)}to{opacity:1;transform:translateY(0) scale(1)}}
+.kwStatusGood{color:#9dffc0}.kwStatusBad{color:#ffb6b6}
+@media(max-width:560px){.kwProGrid{grid-template-columns:1fr}.kwProScene{min-height:145px}}
+
 </style>
 </head>
 <body>
@@ -621,6 +649,28 @@ main{padding:4px}
 </div>
 </section>
 </main>
+
+<section id="kwProAdmin" class="kwPro hidden">
+<h3>👑 KIỆT WATCH • TRUNG TÂM QTV PRO</h3>
+<div class="kwProGrid">
+ <div class="kwProCard"><h4>👤 Tài khoản & quyền</h4><input id="kwAdminUid" placeholder="UID tài khoản cần quản lý"><div class="kwProHint">Quản lý quyền QTV bằng RPC hiện có; khóa tài khoản toàn hệ thống cần Edge Function dùng Service Role.</div><button id="kwAdminFind">Kiểm tra hồ sơ</button><button id="kwAdminGrant">Cấp QTV theo quyền đang chọn</button><button id="kwAdminRevoke">Thu hồi QTV</button><div id="kwAdminUserInfo" class="kwProList"></div></div>
+ <div class="kwProCard"><h4>🚨 Báo cáo vi phạm</h4><div id="kwAdminReports" class="kwProList">Đang tải báo cáo…</div><button id="kwAdminRefreshReports">Làm mới báo cáo</button></div>
+ <div class="kwProCard"><h4>📋 Nhật ký & tổng quan</h4><div id="kwAdminMetrics" class="kwProList">Đang tải…</div><button id="kwAdminRefresh">Làm mới bảng QTV</button></div>
+ <div class="kwProCard"><h4>🛡️ Trạng thái bảo vệ</h4><p>QTV chỉ thao tác qua quyền Supabase/RPC đã được kiểm tra. Không lưu Service Role Key trong trình duyệt.</p><div id="kwAdminSecurity" class="kwProHint">Đang kiểm tra quyền…</div></div>
+</div><div id="kwAdminStatus" class="kwProStatus" aria-live="polite"></div>
+</section>
+<section id="kwProTools" class="kwPro">
+<h3>✨ KIỆT WATCH PRO • PHÒNG ĐẢO & CÔNG CỤ</h3>
+<div class="kwProGrid">
+ <div class="kwProCard"><h4>🏝️ Đảo tương tác 3D</h4><div id="kwProScene" class="kwProScene"><div class="kwProIsland"></div><div class="kwProChair left"></div><div class="kwProChair right"></div><div class="kwProAvatar left">🧑🏻</div><div class="kwProAvatar right">🧑🏽</div><div class="kwProPet left">🐶</div><div class="kwProPet right">🐱</div></div><button id="kwProEnterIsland">✨ Hiệu ứng vào đảo</button><p class="kwProHint">Cảnh đảo tương tác nhẹ, không can thiệp ô camera hoặc video call.</p></div>
+ <div class="kwProCard"><h4>🔧 Chẩn đoán & tự khôi phục</h4><button id="kwRunDiagnostics">Chạy kiểm tra hệ thống</button><button id="kwRoomResync">Đồng bộ lại phòng</button><button id="kwRoomReconnect">Kết nối lại phòng</button><div id="kwDiagnostics" class="kwProList">Chưa chạy kiểm tra.</div></div>
+ <div class="kwProCard"><h4>💬 Tin nhắn riêng</h4><input id="kwDmUid" placeholder="UID người nhận"><textarea id="kwDmText" rows="2" maxlength="1000" placeholder="Viết tin nhắn riêng…"></textarea><button id="kwDmSend">Gửi tin nhắn riêng</button><div id="kwDmList" class="kwProList">Tin nhắn riêng sẽ hiện ở đây.</div><button id="kwDmRefresh">Làm mới hộp thư</button></div>
+ <div class="kwProCard"><h4>🖼️ Ảnh chat • Ghim • Tìm kiếm</h4><input id="kwChatImage" type="file" accept="image/*"><button id="kwSendChatImage">Gửi ảnh vào phòng</button><input id="kwChatSearch" placeholder="Tìm nội dung tin nhắn"><button id="kwChatSearchBtn">Tìm trong chat đang tải</button><div id="kwChatSearchResult" class="kwProList"></div><div id="kwPinnedList" class="kwProList">Chưa có tin nhắn ghim.</div></div>
+ <div class="kwProCard"><h4>🚩 Báo cáo thành viên</h4><input id="kwReportUid" placeholder="UID thành viên (nếu biết)"><textarea id="kwReportReason" rows="2" maxlength="500" placeholder="Mô tả sự việc cần QTV xem xét"></textarea><button id="kwSendReport">Gửi báo cáo cho QTV</button><div id="kwReportStatus" class="kwProStatus"></div></div>
+ <div class="kwProCard"><h4>🔐 Bảo mật tài khoản</h4><input id="kwNewPassword" type="password" autocomplete="new-password" placeholder="Mật khẩu mới (ít nhất 8 ký tự)"><button id="kwChangePassword">Đổi mật khẩu</button><button id="kwResendVerify">Gửi lại email xác nhận</button><button id="kwSignOutEverywhere">Đăng xuất mọi thiết bị</button><div id="kwAccountSecurity" class="kwProStatus">Thông tin phiên được bảo vệ.</div></div>
+</div>
+<div id="kwProGlobalStatus" class="kwProStatus" aria-live="polite"></div>
+</section>
 <footer>KIỆT WATCH © 2026 • WATCH TOGETHER</footer>
 
 <script>
@@ -2151,6 +2201,83 @@ applyCaroMove=function(index,mark){const before=caroFinished;const result=kwOldA
 const kwOldBshipFire=bshipFire;
 bshipFire=async function(index){const before=bship.winner;await kwOldBshipFire(index);if(!before&&bship.winner)kwMissionIncrement("game",1);};
 kwRenderLibrary();kwRenderMissions();kwRenderGroups();kwRenderWatchHistory();kwRenderBlocks();kwSecurityRefresh();kwRenderTournament();
+
+
+/* PRO UPGRADES: dashboard, messaging, diagnostics, security */
+const kwProSay=m=>{const e=$("kwProGlobalStatus");if(e)e.textContent=m;};
+const kwSafeText=(el,value)=>{if(el)el.textContent=value;};
+function kwAddProRow(el,text){const d=document.createElement("div");d.className="kwProItem";d.textContent=text;el.appendChild(d);}
+async function kwAdminRefresh(){
+ if(userRole!=="admin")return;
+ $("kwAdminMetrics").textContent="Đang tải số liệu…";
+ try{
+  const [p,r,a]=await Promise.all([
+   db.from("kw_profiles").select("user_id,display_name,created_at").limit(500),
+   db.from("kw_game_results").select("id").limit(1000),
+   db.from("kw_admin_audit").select("action,created_at").order("created_at",{ascending:false}).limit(8)
+  ]);
+  if(p.error)throw p.error;if(r.error)throw r.error;if(a.error)throw a.error;
+  const el=$("kwAdminMetrics");el.innerHTML="";
+  kwAddProRow(el,"👥 Hồ sơ thành viên tải được: "+(p.data||[]).length);
+  kwAddProRow(el,"🎮 Kết quả trò chơi: "+(r.data||[]).length);
+  kwAddProRow(el,"🧾 Nhật ký QTV gần đây: "+(a.data||[]).length);
+  (a.data||[]).forEach(x=>kwAddProRow(el,x.action+" • "+new Date(x.created_at).toLocaleString("vi-VN")));
+  $("kwAdminSecurity").textContent="Đã xác thực quyền Admin qua vai trò hiện tại. Không dùng khóa bí mật trong trình duyệt.";
+ }catch(e){$("kwAdminMetrics").textContent="Không tải được số liệu: "+e.message;}
+}
+async function kwAdminFindUser(){
+ if(userRole!=="admin")return;
+ const uid=$("kwAdminUid").value.trim();if(!/^[0-9a-f-]{36}$/i.test(uid))return kwSafeText($("kwAdminUserInfo"),"UID không hợp lệ.");
+ const [p,r]=await Promise.all([db.from("kw_profiles").select("user_id,display_name,created_at").eq("user_id",uid).maybeSingle(),db.from("kw_user_roles").select("role").eq("user_id",uid).maybeSingle()]);
+ $("kwAdminUserInfo").textContent=p.error?"Lỗi hồ sơ: "+p.error.message:(p.data?("Tên: "+p.data.display_name+" • UID: "+uid):"Không tìm thấy hồ sơ.")+(r.error?" • Không đọc được vai trò: "+r.error.message:" • Vai trò: "+(r.data?.role||"member"));
+}
+async function kwAdminRefreshReports(){
+ if(userRole!=="admin")return;
+ const el=$("kwAdminReports");el.textContent="Đang tải báo cáo…";
+ try{const {data,error}=await db.from("kw_reports").select("id,reporter_id,target_user_id,room_code,reason,details,status,created_at").order("created_at",{ascending:false}).limit(50);if(error)throw error;el.innerHTML="";if(!data?.length){el.textContent="Chưa có báo cáo.";return;}
+ data.forEach(x=>{const d=document.createElement("div");d.className="kwProItem";d.textContent="🚩 "+x.reason+" • "+(x.details||"")+" • UID: "+(x.target_user_id||"không rõ")+" • "+new Date(x.created_at).toLocaleString("vi-VN")+" • "+x.status;const b=document.createElement("button");b.textContent="Đánh dấu đã xem";b.onclick=async()=>{const {error}=await db.from("kw_reports").update({status:"reviewed"}).eq("id",x.id);if(error)kwSafeText($("kwAdminStatus"),"Không cập nhật được: "+error.message);else{await writeAudit("report_reviewed",x.target_user_id,{report_id:x.id});kwAdminRefreshReports();}};d.appendChild(b);el.appendChild(d);});
+ }catch(e){el.textContent="Chưa có bảng báo cáo. Hãy chạy kw-pro-upgrade.sql. "+e.message;}
+}
+$("kwAdminFind").onclick=kwAdminFindUser;$("kwAdminRefresh").onclick=()=>{kwAdminRefresh();loadAudit();};$("kwAdminRefreshReports").onclick=kwAdminRefreshReports;
+$("kwAdminGrant").onclick=async()=>{if(userRole!=="admin")return;const uid=$("kwAdminUid").value.trim();if(!uid)return;const {error}=await db.rpc("kw_set_moderator",{target_user_id:uid,p_video:$("permVideo").checked,p_chat:$("permChat").checked,p_members:$("permMembers").checked,p_room:$("permRoom").checked});if(error){$("kwAdminStatus").textContent="Cấp quyền thất bại: "+error.message;return;}await writeAudit("pro_grant_moderator",uid,{});$("kwAdminStatus").textContent="Đã cập nhật quyền QTV.";};
+$("kwAdminRevoke").onclick=async()=>{if(userRole!=="admin")return;const uid=$("kwAdminUid").value.trim();if(!uid||!confirm("Thu hồi toàn bộ quyền QTV của UID này?"))return;const {error}=await db.rpc("kw_revoke_moderator",{target_user_id:uid});$("kwAdminStatus").textContent=error?"Thu hồi thất bại: "+error.message:"Đã thu hồi quyền QTV.";if(!error)await writeAudit("pro_revoke_moderator",uid,{});};
+const kwBaseFinish=finishLogin;
+finishLogin=async function(user){await kwBaseFinish(user);const locked=await db.from("kw_user_controls").select("locked,lock_reason").eq("user_id",user.id).maybeSingle();if(!locked.error&&locked.data?.locked){await db.auth.signOut();authUser=null;$("lobby").classList.add("hidden");$("authPanel").classList.remove("hidden");$("authStatus").textContent="Tài khoản đang bị hạn chế trong KIỆT WATCH: "+(locked.data.lock_reason||"Liên hệ QTV");return;}$("kwProAdmin").classList.toggle("hidden",userRole!=="admin");if(userRole==="admin"){kwAdminRefresh();kwAdminRefreshReports();}kwLoadPrivateMessages();kwSafeText($("kwAccountSecurity"),"Đăng nhập: "+(user.email||"đã xác thực")+" • Phiên hiện tại đang hoạt động.");};
+$("kwProEnterIsland").onclick=()=>{const s=$("kwProScene");s.classList.remove("entering");void s.offsetWidth;s.classList.add("entering");kwProSay("Nhân vật và thú cưng đã bước vào đảo.");};
+async function kwRunDiagnostics(){
+ const el=$("kwDiagnostics");el.innerHTML="";
+ const item=(name,ok,detail)=>kwAddProRow(el,(ok?"✅ ":"⚠️ ")+name+" — "+detail);
+ item("Trình duyệt",!!window.fetch,navigator.userAgent.includes("CriOS")?"Chrome iPhone":"Đã sẵn sàng");
+ item("Internet",navigator.onLine,navigator.onLine?"Đang online":"Thiết bị đang offline");
+ let sessionOk=false;try{const {data,error}=await db.auth.getSession();sessionOk=!!data?.session&&!error;item("Phiên Supabase",sessionOk,error?.message|| (sessionOk?"Đang đăng nhập":"Chưa có phiên"));}catch(e){item("Phiên Supabase",false,e.message);}
+ item("Realtime phòng",!!channel&&channel.state==="joined",!channel?"Chưa vào phòng":"Trạng thái: "+channel.state);
+ item("Video",!!currentVideo,currentVideo?.title||"Chưa phát video");
+ if(currentType==="file"||currentType==="direct"){const v=$("videoPlayer");item("Phát video",!v.error,v.error?"Mã lỗi "+v.error.code:(v.paused?"Đang tạm dừng":"Đang phát / sẵn sàng"));}
+ try{const response=await fetch(TURN_WORKER_URL,{cache:"no-store"});const data=await response.json();item("Máy chủ kết nối video",response.ok&&Array.isArray(data)&&data.length>0,response.ok?"Đã nhận cấu hình ICE":"HTTP "+response.status);}catch(e){item("Máy chủ kết nối video",false,e.message);}
+ kwProSay("Đã chạy chẩn đoán. Nếu mục nào cảnh báo, gửi ảnh kết quả cho tao.");
+}
+$("kwRunDiagnostics").onclick=kwRunDiagnostics;
+$("kwRoomResync").onclick=async()=>{if(!channel)return kwProSay("Hãy vào phòng trước.");await send("member-list-request",{from:localId});await send("request-video",{});await send("bship-state-request",{from:localId});kwProSay("Đã yêu cầu đồng bộ danh sách thành viên, video và trạng thái trò chơi.");};
+$("kwRoomReconnect").onclick=async()=>{if(!room)return kwProSay("Hãy vào phòng trước.");const code=room;kwProSay("Đang kết nối lại phòng…");await connectRoom(code,userRole==="admin"||can("video"));};
+async function kwLoadPrivateMessages(){
+ if(!authUser)return;const el=$("kwDmList");if(!el)return;
+ try{const {data,error}=await db.from("kw_private_messages").select("id,sender_id,recipient_id,body,created_at,read_at").or("sender_id.eq."+authUser.id+",recipient_id.eq."+authUser.id).order("created_at",{ascending:false}).limit(40);if(error)throw error;el.innerHTML="";if(!data?.length){el.textContent="Chưa có tin nhắn riêng.";return;}data.forEach(x=>kwAddProRow(el,(x.sender_id===authUser.id?"Bạn → "+x.recipient_id.slice(0,8):x.sender_id.slice(0,8)+" → Bạn")+": "+x.body+" • "+new Date(x.created_at).toLocaleString("vi-VN")));}catch(e){el.textContent="Hãy chạy SQL nâng cấp: "+e.message;}
+}
+$("kwDmSend").onclick=async()=>{if(!authUser)return;const to=$("kwDmUid").value.trim(),body=$("kwDmText").value.trim();if(!/^[0-9a-f-]{36}$/i.test(to)||!body)return kwProSay("Nhập UID hợp lệ và nội dung tin nhắn.");const {error}=await db.from("kw_private_messages").insert({sender_id:authUser.id,recipient_id:to,body});if(error)return kwProSay("Gửi tin riêng lỗi: "+error.message);$("kwDmText").value="";await kwLoadPrivateMessages();kwProSay("Đã gửi tin nhắn riêng.");};
+$("kwDmRefresh").onclick=kwLoadPrivateMessages;
+$("kwSendReport").onclick=async()=>{if(!authUser)return;const reason=$("kwReportReason").value.trim(),target=$("kwReportUid").value.trim();if(!reason)return kwSafeText($("kwReportStatus"),"Hãy mô tả sự việc.");try{const {error}=await db.from("kw_reports").insert({reporter_id:authUser.id,target_user_id:target||null,room_code:room||null,reason:"Báo cáo thành viên",details:reason});if(error)throw error;$("kwReportReason").value="";kwSafeText($("kwReportStatus"),"Đã gửi báo cáo tới khu vực QTV.");}catch(e){kwSafeText($("kwReportStatus"),"Chưa gửi được. Chạy SQL nâng cấp trước: "+e.message);}};
+$("kwChangePassword").onclick=async()=>{const password=$("kwNewPassword").value;if(!authUser||password.length<8)return kwProSay("Mật khẩu mới cần ít nhất 8 ký tự.");const {error}=await db.auth.updateUser({password});kwProSay(error?"Đổi mật khẩu thất bại: "+error.message:"Đã đổi mật khẩu.");if(!error)$("kwNewPassword").value="";};
+$("kwResendVerify").onclick=async()=>{if(!authUser?.email)return kwProSay("Không tìm thấy email tài khoản.");const {error}=await db.auth.resend({type:"signup",email:authUser.email});kwProSay(error?"Không gửi được email: "+error.message:"Đã yêu cầu gửi lại email xác nhận.");};
+$("kwSignOutEverywhere").onclick=async()=>{if(!authUser||!confirm("Đăng xuất tài khoản trên tất cả thiết bị, kể cả thiết bị này?"))return;const {error}=await db.auth.signOut({scope:"global"});kwProSay(error?"Không thể đăng xuất mọi thiết bị: "+error.message:"Đã gửi yêu cầu đăng xuất mọi thiết bị.");};
+$("kwSendChatImage").onclick=async()=>{const file=$("kwChatImage").files[0];if(!file||!channel||!authUser)return kwProSay("Chọn ảnh và vào phòng trước.");if(!file.type.startsWith("image/")||file.size>4*1024*1024)return kwProSay("Ảnh phải dưới 4 MB.");try{const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"");const path="chat/"+authUser.id+"/"+Date.now()+"."+ext;const {data,error}=await db.storage.from(BUCKET).upload(path,file,{contentType:file.type,upsert:false});if(error)throw error;const url=db.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl;await send("chat",{id:"img-"+Date.now(),name,message:"🖼️ "+url,avatar:myAvatar,role:userRole});addMessage(name,"🖼️ "+url,true,myAvatar,userRole,"img-"+Date.now());$("kwChatImage").value="";kwProSay("Đã gửi đường dẫn ảnh vào chat. Bucket phải cho phép tải lên.");}catch(e){kwProSay("Không tải được ảnh: "+e.message);}};
+$("kwChatSearchBtn").onclick=()=>{const q=$("kwChatSearch").value.trim().toLowerCase(),el=$("kwChatSearchResult");el.innerHTML="";if(!q)return;let n=0;document.querySelectorAll("#messages .message").forEach(m=>{if(m.textContent.toLowerCase().includes(q)){kwAddProRow(el,m.textContent);n++;}});if(!n)el.textContent="Không tìm thấy trong phần chat đang tải.";};
+const kwPinKey=()=> "kw-pinned-"+(room||"lobby");
+const kwOldAddMessagePro=addMessage;
+addMessage=function(sender,message,mine,avatar,role,messageId){kwOldAddMessagePro(sender,message,mine,avatar,role,messageId);const el=$("messages").lastElementChild;if(!el)return;const pin=document.createElement("button");pin.type="button";pin.textContent="📌 Ghim";pin.onclick=()=>{const rows=kwStore(kwPinKey(),[]);rows.unshift({sender,message,time:Date.now()});kwSave(kwPinKey(),rows.slice(0,20));kwRenderPinned();};el.querySelector(".messageActions")?.appendChild(pin);};
+function kwRenderPinned(){const el=$("kwPinnedList");if(!el)return;el.innerHTML="";const rows=kwStore(kwPinKey(),[]);if(!rows.length){el.textContent="Chưa có tin nhắn ghim.";return;}rows.forEach((x,i)=>{kwAddProRow(el,"📌 "+x.sender+": "+x.message);const b=document.createElement("button");b.textContent="Bỏ ghim";b.onclick=()=>{const a=kwStore(kwPinKey(),[]);a.splice(i,1);kwSave(kwPinKey(),a);kwRenderPinned();};el.appendChild(b);});}
+kwRenderPinned();
+const kwOldConnectRoom=connectRoom;
+connectRoom=async function(code,asAdmin){await kwOldConnectRoom(code,asAdmin);kwRenderPinned();};
 
 updateCameraUI();
 emptyPlayer("Chào mừng đến KIỆT WATCH!");
