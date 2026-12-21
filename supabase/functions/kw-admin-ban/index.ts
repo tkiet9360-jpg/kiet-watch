@@ -48,7 +48,7 @@ Deno.serve(async (req: Request) => {
   try {
     await adminClient.from("kw_admin_audit").insert({
       actor_id: authData.user.id,
-      target_user_id: target,
+      target_id: target,
       action: action === "ban" ? "auth_ban_user" : "auth_unban_user",
       details: { reason: String(body.reason || "").slice(0, 300) },
     });
