@@ -4186,5 +4186,26 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   box-shadow:none!important;
 }
 </style>
+
+<style id="kw-tv-rainbow-animation-fix">
+/* Animate a registered hue variable so the TV edge visibly cycles like the camera */
+@property --kw-tv-hue {
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+#playerWrap{
+  --kw-tv-hue:0;
+  animation:kwTvHueCycle 9s linear infinite!important;
+  border:2px solid hsl(var(--kw-tv-hue) 78% 70%)!important;
+  outline:1px solid hsl(var(--kw-tv-hue) 78% 70%)!important;
+  outline-offset:2px!important;
+  box-shadow:0 0 7px 1px hsl(var(--kw-tv-hue) 78% 70%)!important;
+}
+@keyframes kwTvHueCycle{
+  from{--kw-tv-hue:0}
+  to{--kw-tv-hue:360}
+}
+</style>
 </body>
 </html>
