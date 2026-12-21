@@ -1448,6 +1448,7 @@ roomMembers.set(payload.id,payload.name||"Người xem");
 if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
 if(isNew)playMemberSound("join");
+createPeer(payload.id,payload.name,payload.role||peerRoles[payload.id]||"member");
 if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role||peerRoles[payload.id]);
 })
 .on("broadcast",{event:"member-sync"},async({payload})=>{
@@ -1455,6 +1456,7 @@ if(!payload||!payload.id||payload.id===localId)return;
 roomMembers.set(payload.id,payload.name||"Người xem");
 if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
+createPeer(payload.id,payload.name,payload.role||peerRoles[payload.id]||"member");
 if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role||peerRoles[payload.id]);
 })
 .on("broadcast",{event:"member-list-request"},({payload})=>{
@@ -1499,6 +1501,7 @@ roomMembers.set(payload.id,payload.name||"Người xem");
 if(payload.role)peerRoles[payload.id]=payload.role;
 if(payload.avatar)avatarById[payload.id]=payload.avatar;
 renderMembers();
+createPeer(payload.id,payload.name,payload.role||"member");
 if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role);
 })
 .on("broadcast",{event:"rtc-offer"},({payload})=>receiveOffer(payload))
@@ -1511,7 +1514,10 @@ await send("profile",{id:localId,name,avatar:myAvatar,role:userRole});
 roomMembers.set(localId,name);
 renderMembers();
 await send("member-hello",{id:localId,name,screenSharing});
+/* Yêu cầu danh sách nhiều lần để tránh bỏ lỡ broadcast lúc hai máy vừa vào phòng */
 await send("member-list-request",{from:localId});
+setTimeout(()=>{if(channel)send("member-list-request",{from:localId});},900);
+setTimeout(()=>{if(channel)send("member-list-request",{from:localId});},2400);
 await send("cam-hello",{id:localId,name,role:userRole,avatar:myAvatar});
 if(!admin)await send("request-video",{});
 }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){
