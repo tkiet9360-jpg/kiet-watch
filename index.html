@@ -3712,23 +3712,32 @@ style.textContent=`
 #cameraGrid .cameraTile.qtvTile video,
 #cameraGrid .cameraTile.qtvTile .camPlaceholder{z-index:1!important}
 #cameraGrid .cameraTile.qtvTile .tileExpand{z-index:11!important}
-/* QTV name: compact premium gold tag, clearly separated from LIVE */
-#cameraGrid .cameraTile.qtvTile .qtvBadge{
- top:7px!important;left:7px!important;
- display:inline-flex!important;align-items:center!important;
- min-height:0!important;height:17px!important;
- padding:0 6px!important;
- border:1px solid rgba(255,224,145,.95)!important;
+/* Camera labels: same compact size for every member and QTV; no LIVE tag */
+#cameraGrid .cameraTile .liveBadge{display:none!important}
+#cameraGrid .cameraTile .qtvBadge{display:none!important}
+#cameraGrid .cameraTile>span{
+ left:5px!important;bottom:5px!important;
+ max-width:calc(100% - 42px)!important;
+ padding:2px 6px!important;
+ border:1px solid rgba(255,255,255,.22)!important;
  border-radius:5px!important;
- background:linear-gradient(115deg,rgba(30,20,7,.94),rgba(91,57,8,.9))!important;
- color:#ffe39a!important;
- font-size:8px!important;line-height:17px!important;
- letter-spacing:.45px!important;font-weight:900!important;
- text-shadow:0 0 5px rgba(255,198,69,.75)!important;
- box-shadow:0 1px 5px #0009,0 0 7px rgba(255,190,65,.35),inset 0 1px rgba(255,245,205,.2)!important;
- white-space:nowrap!important;
+ background:rgba(0,0,0,.76)!important;
+ color:#fff!important;
+ font-size:8px!important;line-height:12px!important;
+ font-weight:800!important;letter-spacing:.1px!important;
+ text-shadow:0 1px 2px #000!important;
+ box-shadow:0 1px 4px #0007!important;
 }
-#cameraGrid .cameraTile.qtvTile .liveBadge{top:29px!important;left:7px!important;font-size:8px!important;padding:2px 5px!important}
+#cameraGrid .cameraTile.qtvTile>span.qtvName{
+ font-size:8px!important;line-height:12px!important;
+ padding:2px 6px!important;
+ color:#ffe28a!important;
+ background:rgba(42,27,5,.88)!important;
+ border:1px solid rgba(255,211,104,.75)!important;
+ border-radius:5px!important;
+ box-shadow:0 1px 5px #0008,0 0 5px rgba(231,167,43,.25)!important;
+ letter-spacing:.1px!important;
+}
 /* QTV frame redesign: clean royal gold, no emoji overlay, camera center unobstructed */
 #cameraGrid .cameraTile.qtvTile{
  position:relative!important;
