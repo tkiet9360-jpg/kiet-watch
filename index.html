@@ -2502,14 +2502,15 @@ await send("chat",{id,name,message:msg,avatar:myAvatar,role:userRole,senderId:au
 $("sendBtn").onclick=sendChat;
 
 /* TIN NHẮN THOẠI: nhấn giữ để ghi âm, thả tay để tải lên và gửi vào chat. */
-let kwVoiceRecorder=null,kwVoiceStream=null,kwVoiceChunks=[],kwVoiceStartedAt=0,kwVoicePointer=null;
+let kwVoiceRecorder=null,kwVoiceStream=null,kwVoiceChunks=[],kwVoiceStartedAt=0,kwVoicePointer=null,kwVoiceReleased=false;
 const kwVoiceButton=$("voiceRecordBtn");
 async function kwStartVoiceRecording(e){
  if(!kwVoiceButton||kwVoiceRecorder||!channel||!authUser)return say("Hãy đăng nhập và vào phòng trước khi ghi âm.");
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return say("Trình duyệt chưa hỗ trợ ghi âm. Hãy mở KIỆT WATCH bằng Safari/HTTPS.");
- e?.preventDefault?.();kwVoicePointer=e?.pointerId??null;kwVoiceButton.classList.add("recording");kwVoiceButton.textContent="🔴 Đang ghi âm • thả để gửi";
+ e?.preventDefault?.();kwVoiceReleased=false;kwVoicePointer=e?.pointerId??null;kwVoiceButton.classList.add("recording");kwVoiceButton.textContent="🔴 Đang ghi âm • thả để gửi";
  try{
   kwVoiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  if(kwVoiceReleased){kwVoiceStream.getTracks().forEach(t=>t.stop());kwVoiceStream=null;kwVoiceButton.classList.remove("recording");kwVoiceButton.textContent="🎙️ Giữ để nói";return;}
   const types=["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm"];
   const mimeType=types.find(t=>MediaRecorder.isTypeSupported?.(t))||"";
   kwVoiceRecorder=new MediaRecorder(kwVoiceStream,mimeType?{mimeType}:undefined);kwVoiceChunks=[];kwVoiceStartedAt=Date.now();
@@ -2520,7 +2521,7 @@ async function kwStartVoiceRecording(e){
    if(kwVoiceStream)kwVoiceStream.getTracks().forEach(t=>t.stop());kwVoiceStream=null;kwVoiceRecorder=null;kwVoiceChunks=[];kwVoiceButton.classList.remove("recording");kwVoiceButton.textContent="🎙️ Giữ để nói";
    try{
     const blob=new Blob(chunks,{type:mime});if(!blob.size)return say("Không thu được âm thanh. Thử ghi lại nhé.");if(blob.size>5*1024*1024)return say("Tin nhắn thoại tối đa 5 MB. Hãy ghi ngắn hơn.");
-    const ext=mime.includes("mp4")?"m4a":"webm";const path="chat/voice/"+authUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+    const ext=mime.includes("mp4")?"m4a":"webm";const path="chat/"+authUser.id+"/voice-"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
     const {data,error}=await db.storage.from(BUCKET).upload(path,blob,{cacheControl:"3600",contentType:mime,upsert:false});if(error)throw error;
     const url=db.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl;const msgId="voice-"+Date.now();const message="KWVOICE|"+elapsed+"|"+url;
     const ok=await send("chat",{id:msgId,name,message,avatar:myAvatar,role:userRole,senderId:authUser?.id||""});if(ok)addMessage(name,message,true,myAvatar,userRole,msgId);say(ok?"Đã gửi tin nhắn thoại.":"Không gửi được tin nhắn thoại vào phòng.");
@@ -2529,7 +2530,7 @@ async function kwStartVoiceRecording(e){
   kwVoiceRecorder.start();
  }catch(err){console.error(err);if(kwVoiceStream)kwVoiceStream.getTracks().forEach(t=>t.stop());kwVoiceStream=null;kwVoiceRecorder=null;kwVoiceButton.classList.remove("recording");kwVoiceButton.textContent="🎙️ Giữ để nói";say("Không mở được micro để ghi âm: "+(err.message||err.name));}
 }
-function kwStopVoiceRecording(e){if(!kwVoiceRecorder||kwVoiceRecorder.state==="inactive")return;if(kwVoicePointer!==null&&e?.pointerId!==undefined&&e.pointerId!==kwVoicePointer)return;kwVoicePointer=null;try{kwVoiceRecorder.stop();}catch(err){console.warn(err);}}
+function kwStopVoiceRecording(e){kwVoiceReleased=true;if(!kwVoiceRecorder||kwVoiceRecorder.state==="inactive")return;if(kwVoicePointer!==null&&e?.pointerId!==undefined&&e.pointerId!==kwVoicePointer)return;kwVoicePointer=null;try{kwVoiceRecorder.stop();}catch(err){console.warn(err);}}
 kwVoiceButton?.addEventListener("pointerdown",kwStartVoiceRecording);
 kwVoiceButton?.addEventListener("pointerup",kwStopVoiceRecording);
 kwVoiceButton?.addEventListener("pointercancel",kwStopVoiceRecording);
