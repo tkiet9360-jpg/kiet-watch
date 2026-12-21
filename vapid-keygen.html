@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KIỆT WATCH • Tạo khóa Push</title>
+<style>
+body{font:16px -apple-system,Arial;background:#09233c;color:white;padding:20px;max-width:650px;margin:auto}
+button{padding:12px;border:0;border-radius:9px;background:#8ce5ff;font-weight:bold;margin:4px 0}
+textarea{width:100%;height:75px;margin:8px 0;background:#102f49;color:white;border:1px solid #6ab8d8;border-radius:8px;padding:9px;overflow-wrap:anywhere}
+p{line-height:1.5;color:#ccecff}
+</style></head><body>
+<h2>🔐 Tạo khóa Push KIỆT WATCH</h2>
+<p>Trang tạo cặp khóa ngay trên thiết bị. Khóa riêng tư chỉ hiển thị tại đây; không gửi cho ai và không đưa vào GitHub.</p>
+<button id="make">TẠO CẶP KHÓA</button>
+<h3>VAPID_PUBLIC_KEY</h3><textarea id="pub" readonly></textarea><button data-copy="pub">Sao chép khóa công khai</button>
+<h3>VAPID_PRIVATE_KEY</h3><textarea id="priv" readonly></textarea><button data-copy="priv">Sao chép khóa riêng tư</button>
+<p>Giữ khóa riêng tư bí mật. Dán khóa này vào Supabase Edge Function Secret; chỉ khóa công khai được đặt trong index.html.</p><div id="status"></div>
+<script>
+const b64 = bytes => {
+  let s = "";
+  for (const byte of bytes) s += String.fromCharCode(byte);
+  return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+};
+document.getElementById("make").onclick = async () => {
+  try {
+    const pair = await crypto.subtle.generateKey({name:"ECDSA",namedCurve:"P-256"},true,["sign","verify"]);
+    const jwk = await crypto.subtle.exportKey("jwk",pair.privateKey);
+    const decode = value => Uint8Array.from(atob(value.replace(/-/g,"+").replace(/_/g,"/")+"="),c=>c.charCodeAt(0));
+    const raw = new Uint8Array(65); raw[0] = 4; raw.set(decode(jwk.x),1); raw.set(decode(jwk.y),33);
+    document.getElementById("pub").value = b64(raw);
+    document.getElementById("priv").value = jwk.d;
+    document.getElementById("status").textContent = "Đã tạo khóa. Hãy lưu lại cả hai khóa.";
+  } catch (e) { document.getElementById("status").textContent = "Lỗi: " + e.message; }
+};
+document.querySelectorAll("[data-copy]").forEach(button => button.onclick = async () => {
+  const field = document.getElementById(button.dataset.copy);
+  await navigator.clipboard.writeText(field.value);
+  button.textContent = "Đã sao chép";
+});
+</script></body></html>
