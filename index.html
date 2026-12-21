@@ -49,6 +49,7 @@ label{font-size:11px;color:#bdeaff}
 .message.qtvMessage{border:1px solid #ffd45c;box-shadow:0 0 10px #ffca4d55}
 @keyframes messageArrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 #gameHistoryPanel{margin:8px 0;padding:9px;border:1px solid #ffd45c88;border-radius:12px;background:#081b2dcc}
+.socialProfile{display:flex;align-items:center;gap:10px;margin:8px 0}.socialProfile img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #f5cf70;background:#24445c}.socialHint{font-size:10px;color:#bdeaff;margin:5px 0}.socialGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.socialGrid>section{min-width:0;padding:8px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff08}.socialGrid h3{font-size:12px;color:#ffe4a3;margin:2px 0 7px}.socialGrid button{margin:2px 3px 4px 0;padding:6px;font-size:9px}.socialList{font-size:10px;color:#e5f4ff;max-height:180px;overflow:auto;margin-top:5px}.socialItem{padding:6px;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}.socialCount{display:inline-block;padding:2px 6px;background:#a76b13;border-radius:12px;color:#fff}@media(max-width:620px){.socialGrid{grid-template-columns:1fr}#roomLayout{grid-template-columns:1fr}.roomTop{flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){.message.newMessage,.chatUnread{animation:none!important}}
 #gameHistoryPanel h3{font-size:13px;color:#ffe3a0;margin:2px 0 7px}
 .historyRow{display:flex;justify-content:space-between;gap:8px;padding:6px;border-bottom:1px solid #ffffff18;font-size:10px}
 .historyWin{color:#9dffbf;font-weight:800}
@@ -385,6 +386,15 @@ main{padding:4px}
 <div id="qtvStatus" style="font-size:10px;color:#bdeaff;margin-top:6px"></div>
 </section>
 </div>
+<section id="socialPanel" class="panel" style="margin-top:10px">
+<h3>👤 HỒ SƠ CỦA MÀY</h3>
+<div class="socialProfile"><img id="profileAvatar" alt="Avatar hồ sơ" src="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 50 50%27%3E%3Crect width=%2750%27 height=%2750%27 rx=%2725%27 fill=%27%2328516b%27/%3E%3Ctext x=%2725%27 y=%2734%27 text-anchor=%27middle%27 font-size=%2727%27%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E"><div style="flex:1;min-width:0"><label>Biệt danh</label><input id="profileNameInput" maxlength="25" placeholder="Tên hiển thị"><div id="profileMeta" class="socialHint">Hồ sơ người chơi</div></div></div>
+<label>Ảnh đại diện</label><input id="profileAvatarFile" type="file" accept="image/*"><button id="saveProfileBtn" type="button">LƯU HỒ SƠ</button><div id="profileStatus" class="socialHint"></div>
+<div class="socialGrid"><section><h3>🔔 THÔNG BÁO <span id="notificationCount" class="socialCount">0</span></h3><button id="refreshNotificationsBtn" type="button">LÀM MỚI</button><button id="readNotificationsBtn" type="button">ĐÁNH DẤU ĐÃ ĐỌC</button><div id="notificationList" class="socialList">Chưa có thông báo.</div></section>
+<section><h3>🤝 BẠN BÈ</h3><label>UID tài khoản muốn kết bạn</label><input id="friendUidInput" placeholder="Dán UID Supabase của bạn bè"><button id="sendFriendBtn" type="button">GỬI LỜI MỜI</button><div id="friendList" class="socialList">Chưa có bạn bè.</div></section>
+<section><h3>🏆 BẢNG XẾP HẠNG</h3><button id="refreshLeaderboardBtn" type="button">CẬP NHẬT</button><div id="leaderboardList" class="socialList">Chưa có dữ liệu.</div></section>
+<section id="auditPanel" class="hidden"><h3>🛡️ NHẬT KÝ ADMIN</h3><button id="refreshAuditBtn" type="button">LÀM MỚI</button><div id="auditList" class="socialList">Chỉ Admin xem được.</div></section></div>
+</section>
 </section>
 
 <section id="roomSection" class="hidden">
@@ -689,12 +699,26 @@ if(!data){userRole="member";userPermissions={video:false,chat:false,members:fals
 else{userRole=data.role||"member";userPermissions={video:!!data.can_manage_video,chat:!!data.can_manage_chat,members:!!data.can_manage_members,room:!!data.can_manage_room};}
 updatePermissionUI();
 }
+async function loadSocialProfile(){if(!authUser)return;const localName=localStorage.getItem("kw_display_name_"+authUser.id)||"";let p=null;try{const {data,error}=await db.from("kw_profiles").select("display_name,avatar_url,created_at").eq("user_id",authUser.id).maybeSingle();if(error)throw error;p=data;}catch(e){console.warn("Bảng hồ sơ chưa sẵn sàng:",e.message);}const display=(p?.display_name||localName||authUser.email?.split("@")[0]||"Người xem").slice(0,25);$("profileNameInput").value=display;$("userName").value=display;if(p?.avatar_url){$("profileAvatar").src=p.avatar_url;myAvatar=p.avatar_url;updateMyAvatar();}else if(myAvatar)$("profileAvatar").src=myAvatar;$("profileMeta").textContent="Tài khoản: "+(authUser.email||"")+" • "+(p?.created_at?new Date(p.created_at).toLocaleDateString("vi-VN"):"Hồ sơ mới");}
+async function saveSocialProfile(){if(!authUser)return;const display=$("profileNameInput").value.trim();if(!display)return $("profileStatus").textContent="Nhập biệt danh trước.";if(display.length>25)return $("profileStatus").textContent="Biệt danh tối đa 25 ký tự.";let avatar=$("profileAvatar").src;if(avatar.startsWith("data:"))avatar=null;const file=$("profileAvatarFile").files[0],btn=$("saveProfileBtn");btn.disabled=true;$("profileStatus").textContent="Đang lưu hồ sơ...";try{if(file){if(!file.type.startsWith("image/")||file.size>5*1024*1024)throw new Error("Ảnh phải là hình và tối đa 5 MB.");const ext=(file.name.split(".").pop()||"jpg").replace(/[^a-z0-9]/gi,"");const path="avatars/profile-"+authUser.id+"-"+Date.now()+"."+ext;const {data,error}=await db.storage.from(BUCKET).upload(path,file,{cacheControl:"3600",contentType:file.type,upsert:false});if(error)throw error;avatar=db.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl;myAvatar=avatar;updateMyAvatar();$("profileAvatar").src=avatar;}const {error}=await db.from("kw_profiles").upsert({user_id:authUser.id,display_name:display,avatar_url:avatar,updated_at:new Date().toISOString()},{onConflict:"user_id"});if(error)throw error;localStorage.setItem("kw_display_name_"+authUser.id,display);$("userName").value=display;name=display;if(channel)await send("profile",{id:localId,name,avatar:myAvatar,role:userRole});$("profileStatus").textContent="Đã lưu hồ sơ.";await writeAudit("profile_update",null,{display_name:display});}catch(e){console.error(e);$("profileStatus").textContent="Chưa lưu được. Hãy chạy file SQL trong Supabase trước. "+e.message;}finally{btn.disabled=false;$("profileAvatarFile").value="";}}
+async function createUserNotification(recipient,kind,title,body,metadata={}){if(!authUser||!recipient||recipient===authUser.id)return;try{const {error}=await db.from("kw_notifications").insert({recipient_id:recipient,actor_id:authUser.id,kind,title,body,metadata});if(error)throw error;}catch(e){console.warn("Không gửi được thông báo:",e.message);}}
+async function loadNotifications(){const el=$("notificationList");if(!authUser)return;try{const {data,error}=await db.from("kw_notifications").select("id,kind,title,body,read_at,created_at").eq("recipient_id",authUser.id).order("created_at",{ascending:false}).limit(25);if(error)throw error;const rows=data||[];$("notificationCount").textContent=rows.filter(x=>!x.read_at).length;el.innerHTML="";if(!rows.length){el.textContent="Chưa có thông báo.";return;}rows.forEach(x=>{const d=document.createElement("div");d.className="socialItem";d.textContent=(x.read_at?"":"🔔 ")+x.title+" — "+x.body+" • "+new Date(x.created_at).toLocaleString("vi-VN");el.appendChild(d);});}catch(e){el.textContent="Chưa bật được thông báo. Hãy chạy file SQL trước.";}}
+async function loadFriends(){const el=$("friendList");if(!authUser)return;try{const {data,error}=await db.from("kw_friendships").select("id,requester_id,addressee_id,status,created_at").or("requester_id.eq."+authUser.id+",addressee_id.eq."+authUser.id).order("created_at",{ascending:false}).limit(50);if(error)throw error;const rows=data||[];el.innerHTML="";if(!rows.length){el.textContent="Chưa có bạn bè hoặc lời mời.";return;}const ids=[...new Set(rows.map(x=>x.requester_id===authUser.id?x.addressee_id:x.requester_id))];let profiles={};if(ids.length){const p=await db.from("kw_profiles").select("user_id,display_name").in("user_id",ids);if(!p.error)(p.data||[]).forEach(x=>profiles[x.user_id]=x);}rows.forEach(x=>{const incoming=x.addressee_id===authUser.id&&x.status==="pending",other=x.requester_id===authUser.id?x.addressee_id:x.requester_id,item=document.createElement("div");item.className="socialItem";const label=document.createElement("div");label.textContent=(profiles[other]?.display_name||other.slice(0,8))+" • "+(x.status==="accepted"?"Bạn bè":incoming?"Lời mời đến":"Đang chờ");item.appendChild(label);if(incoming){const yes=document.createElement("button");yes.textContent="CHẤP NHẬN";yes.onclick=()=>respondFriend(x,true);const no=document.createElement("button");no.textContent="TỪ CHỐI";no.onclick=()=>respondFriend(x,false);item.append(yes,no);}el.appendChild(item);});}catch(e){el.textContent="Danh sách bạn bè chưa sẵn sàng. Hãy chạy file SQL trước.";}}
+async function sendFriendRequest(){const id=$("friendUidInput").value.trim();if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(id))return lobbySay("UID bạn bè không hợp lệ.");if(id===authUser.id)return lobbySay("Không thể kết bạn với chính mình.");try{const {error}=await db.from("kw_friendships").insert({requester_id:authUser.id,addressee_id:id,status:"pending"});if(error)throw error;await createUserNotification(id,"friend_request","Lời mời kết bạn",($("profileNameInput").value||"Một thành viên")+" muốn kết bạn.");$("friendUidInput").value="";lobbySay("Đã gửi lời mời kết bạn.");await loadFriends();}catch(e){lobbySay("Gửi lời mời chưa thành công. Kiểm tra UID hoặc chạy file SQL. "+e.message);}}
+async function respondFriend(row,accept){try{const {error}=await db.from("kw_friendships").update({status:accept?"accepted":"declined",updated_at:new Date().toISOString()}).eq("id",row.id);if(error)throw error;await createUserNotification(row.requester_id,accept?"friend_accepted":"friend_declined",accept?"Đã chấp nhận kết bạn":"Lời mời kết bạn bị từ chối",$("profileNameInput").value||"Thành viên");await loadFriends();await loadNotifications();}catch(e){lobbySay("Không cập nhật được lời mời: "+e.message);}}
+async function loadLeaderboard(){const el=$("leaderboardList");try{const {data,error}=await db.from("kw_game_results").select("user_id,display_name,game,outcome,created_at").order("created_at",{ascending:false}).limit(500);if(error)throw error;const stats={};(data||[]).forEach(x=>{const k=x.user_id+"|"+x.game;stats[k]??={name:x.display_name,game:x.game,wins:0,losses:0,draws:0};if(x.outcome==="win")stats[k].wins++;else if(x.outcome==="loss")stats[k].losses++;else stats[k].draws++;});const rows=Object.values(stats).sort((a,b)=>b.wins-a.wins||a.losses-b.losses).slice(0,15);el.innerHTML="";if(!rows.length){el.textContent="Chưa có kết quả. Chơi xong sẽ xuất hiện ở đây.";return;}rows.forEach((x,i)=>{const d=document.createElement("div");d.className="socialItem";d.textContent=(i+1)+". "+x.name+" • "+x.game+" • "+x.wins+" thắng / "+x.losses+" thua / "+x.draws+" hòa";el.appendChild(d);});}catch(e){el.textContent="Bảng xếp hạng cần chạy file SQL và có trận đấu mới.";}}
+async function writeAudit(action,target,details={}){if(!authUser||userRole!=="admin")return;try{const {error}=await db.from("kw_admin_audit").insert({actor_id:authUser.id,action,target_id:target||null,details});if(error)throw error;}catch(e){console.warn("Không ghi được nhật ký admin:",e.message);}}
+async function loadAudit(){const el=$("auditList");if(userRole!=="admin")return;try{const {data,error}=await db.from("kw_admin_audit").select("action,target_id,details,created_at").order("created_at",{ascending:false}).limit(30);if(error)throw error;el.innerHTML="";(data||[]).forEach(x=>{const d=document.createElement("div");d.className="socialItem";d.textContent=x.action+" • "+(x.target_id||"—")+" • "+new Date(x.created_at).toLocaleString("vi-VN");el.appendChild(d);});if(!data?.length)el.textContent="Chưa có hoạt động quản trị.";}catch(e){el.textContent="Không tải được nhật ký. Kiểm tra SQL và quyền Admin.";}}
+$("saveProfileBtn").onclick=saveSocialProfile;$("sendFriendBtn").onclick=sendFriendRequest;$("refreshNotificationsBtn").onclick=loadNotifications;$("readNotificationsBtn").onclick=async()=>{if(!authUser)return;const {error}=await db.from("kw_notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",authUser.id).is("read_at",null);if(error)lobbySay("Không đánh dấu được thông báo: "+error.message);else loadNotifications();};$("refreshLeaderboardBtn").onclick=loadLeaderboard;$("refreshAuditBtn").onclick=loadAudit;
+
 async function finishLogin(user){
 authUser=user;
 await loadMyRole();
+await loadSocialProfile();
 $("authPanel").classList.add("hidden");
 $("lobby").classList.remove("hidden");
 lobbySay("Đăng nhập thành công. Hãy tạo phòng hoặc tham gia phòng.");
+$("auditPanel").classList.toggle("hidden",userRole!=="admin");loadNotifications();loadFriends();loadLeaderboard();if(userRole==="admin")loadAudit();
 }
 async function doLogin(){
 const email=$("authEmail").value.trim();
@@ -753,6 +777,7 @@ $("grantQtvBtn").disabled=true;
 try{
 const {error}=await db.rpc("kw_set_moderator",{target_user_id:uid,p_video:$("permVideo").checked,p_chat:$("permChat").checked,p_members:$("permMembers").checked,p_room:$("permRoom").checked});
 if(error)throw error;
+await writeAudit("grant_or_update_moderator",uid,{video:$("permVideo").checked,chat:$("permChat").checked,members:$("permMembers").checked,room:$("permRoom").checked});
 $("qtvStatus").textContent="Đã cấp / cập nhật quyền QTV thành công.";
 }catch(e){console.error(e);$("qtvStatus").textContent="Lỗi cấp QTV: "+e.message;}
 finally{$("grantQtvBtn").disabled=false;}
@@ -763,7 +788,7 @@ const uid=$("targetUid").value.trim();
 if(!uid)return $("qtvStatus").textContent="Hãy nhập UID tài khoản.";
 if(!confirm("Thu hồi toàn bộ quyền QTV của UID này?"))return;
 $("revokeQtvBtn").disabled=true;
-try{const {error}=await db.rpc("kw_revoke_moderator",{target_user_id:uid});if(error)throw error;$("qtvStatus").textContent="Đã thu hồi quyền QTV.";}
+try{const {error}=await db.rpc("kw_revoke_moderator",{target_user_id:uid});if(error)throw error;await writeAudit("revoke_moderator",uid,{});$("qtvStatus").textContent="Đã thu hồi quyền QTV.";}
 catch(e){console.error(e);$("qtvStatus").textContent="Lỗi thu hồi: "+e.message;}
 finally{$("revokeQtvBtn").disabled=false;}
 }
@@ -1452,7 +1477,7 @@ function renderRoomPresence(){const el=$("roomPresence");if(el)el.textContent="�
 let unreadChat=0;
 function updateUnread(){const el=$("chatUnread");if(!el)return;el.textContent=unreadChat+" tin mới";el.classList.toggle("hidden",unreadChat<1);}
 function renderGameHistory(){const el=$("gameHistory");if(!el)return;let rows=[];try{rows=JSON.parse(localStorage.getItem("kw-game-history-"+(room||""))||"[]");}catch(e){}el.innerHTML="";if(!rows.length){el.textContent="Chưa có kết quả trận đấu trên thiết bị này.";return;}rows.slice(-8).reverse().forEach(x=>{const row=document.createElement("div");row.className="historyRow";const left=document.createElement("span");left.textContent=x.game+" • "+x.result;const right=document.createElement("span");right.textContent=x.time;row.append(left,right);el.appendChild(row);});}
-function recordGameResult(game,result,key){if(!result||!room)return;const guard="kw-result-"+room+"-"+key;try{if(localStorage.getItem(guard))return;localStorage.setItem(guard,"1");let rows=JSON.parse(localStorage.getItem("kw-game-history-"+room)||"[]");rows.push({game,result,time:new Date().toLocaleString("vi-VN")});localStorage.setItem("kw-game-history-"+room,JSON.stringify(rows.slice(-30)));renderGameHistory();}catch(e){console.warn("Không lưu được lịch sử trận",e);}}
+function recordGameResult(game,result,key){if(!result||!room)return;const guard="kw-result-"+room+"-"+key;try{if(localStorage.getItem(guard))return;localStorage.setItem(guard,"1");let rows=JSON.parse(localStorage.getItem("kw-game-history-"+room)||"[]");rows.push({game,result,time:new Date().toLocaleString("vi-VN")});localStorage.setItem("kw-game-history-"+room,JSON.stringify(rows.slice(-30)));renderGameHistory();if(authUser){const outcome=result==="Hòa"?"draw":(result.includes(name)?"win":(game==="Caro"&&result.includes(caroMark)?"win":"loss"));db.from("kw_game_results").insert({user_id:authUser.id,display_name:name||$("profileNameInput").value||"Người xem",game,outcome,room_code:room}).then(({error})=>{if(error)console.warn("Chưa lưu bảng xếp hạng:",error.message);else loadLeaderboard();});}}catch(e){console.warn("Không lưu được lịch sử trận",e);}}
 function renderMembers(){
 const list=$("memberList");
 if(!list)return;
@@ -1474,7 +1499,7 @@ if(!can("members"))return say("Bạn không có quyền mời thành viên.");
 if(!confirm("Mời "+memberName+" rời khỏi phòng?"))return;
 btn.disabled=true;btn.textContent="ĐANG GỬI...";
 const ok=await send("kick",{to:id,from:localId});
-if(ok){say("Đã gửi lệnh mời "+memberName+" rời phòng.");btn.textContent="ĐÃ GỬI";}
+if(ok){say("Đã gửi lệnh mời "+memberName+" rời phòng.");writeAudit("kick_member",null,{member_name:memberName,member_id:id});btn.textContent="ĐÃ GỬI";}
 else{btn.disabled=false;btn.textContent="MỜI RA";}
 };
 row.appendChild(btn);
@@ -1486,12 +1511,14 @@ $("clearChatBtn").onclick=async()=>{
 if(!can("chat"))return say("Không có quyền quản lý chat.");
 $("messages").innerHTML="";
 await send("clear-chat",{});
+writeAudit("clear_chat",null,{room});
 say("Đã dọn chat trong phòng.");
 };
 $("closeRoomBtn").onclick=async()=>{
 if(!can("room"))return say("Không có quyền quản lý phòng.");
 if(!confirm("Đóng phòng này với tất cả thành viên?"))return;
 await send("room-close",{});
+writeAudit("close_room",null,{room});
 $("leaveBtn").click();
 };
 
@@ -1639,7 +1666,7 @@ channel=db.channel("kiet-watch-"+code,{config:{broadcast:{self:false}}});
 
 channel
 .on("broadcast",{event:"chat"},({payload})=>{
-if(payload){if(payload.avatar)avatarByName[payload.name]=payload.avatar;addMessage(payload.name,payload.message,false,payload.avatar,payload.role);unreadChat++;updateUnread();if(payload.role==="admin"||payload.role==="moderator")say("👑 QTV "+payload.name+": "+payload.message);}
+if(payload){if(payload.avatar)avatarByName[payload.name]=payload.avatar;addMessage(payload.name,payload.message,false,payload.avatar,payload.role);unreadChat++;updateUnread();if(payload.role==="admin"||payload.role==="moderator")say("👑 QTV "+payload.name+": "+payload.message);if(document.hidden&&"Notification" in window&&Notification.permission==="granted")new Notification("KIỆT WATCH • "+(payload.name||"Tin nhắn"),{body:payload.message||"Bạn có tin nhắn mới."});}
 })
 .on("broadcast",{event:"profile"},({payload})=>{
 if(!payload||!payload.name)return;
