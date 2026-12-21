@@ -282,6 +282,7 @@ let cameraBusy=false,micBusy=false;
 const peers=new Map();
 const tiles=new Map();
 const pendingIce=new Map();
+const peerRestarting=new Set();
 
 // STUN dự phòng. TURN sẽ được nạp từ Cloudflare Worker.
 let rtcConfig={
@@ -726,11 +727,19 @@ function closePeer(id){
 const pc=peers.get(id);
 if(pc){
 pc.onconnectionstatechange=null;
+pc.oniceconnectionstatechange=null;
+pc.ontrack=null;
 pc.close();
 peers.delete(id);
 }
+peerRestarting.delete(id);
 pendingIce.delete(id);
 removeTile(id);
+}
+
+function playRemoteTile(item){
+if(!item?.video)return;
+item.video.play().catch(err=>console.warn("Chờ thao tác chạm để phát media:",err));
 }
 
 function createPeer(id,label){
@@ -741,41 +750,51 @@ const vt=pc.addTransceiver("video",{direction:"sendrecv"});
 const at=pc.addTransceiver("audio",{direction:"sendrecv"});
 const item=makeTile(id,label);
 const remoteStream=new MediaStream();
+item.video.autoplay=true;
+item.video.playsInline=true;
+item.video.muted=false;
+item.tile.onclick=()=>playRemoteTile(item);
 
 pc.ontrack=e=>{
-if(!remoteStream.getTracks().some(t=>t.id===e.track.id)){
-remoteStream.addTrack(e.track);
+const incoming=e.track;
+if(!remoteStream.getTracks().some(t=>t.id===incoming.id))remoteStream.addTrack(incoming);
+if(e.streams&&e.streams[0]){
+for(const track of e.streams[0].getTracks()){
+if(!remoteStream.getTracks().some(t=>t.id===track.id))remoteStream.addTrack(track);
+}
 }
 item.video.srcObject=remoteStream;
-item.placeholder.classList.toggle("hidden",remoteStream.getVideoTracks().some(t=>t.readyState==="live"));
-item.video.play().catch(err=>console.warn("Trình duyệt chặn tự phát media:",err));
-e.track.onended=()=>{
-if(e.track.kind==="video")item.placeholder.classList.remove("hidden");
+const refresh=()=>{
+const hasLiveVideo=remoteStream.getVideoTracks().some(t=>t.readyState==="live"&&!t.muted);
+item.placeholder.classList.toggle("hidden",hasLiveVideo);
+playRemoteTile(item);
 };
+incoming.onunmute=refresh;
+incoming.onmute=()=>{if(incoming.kind==="video")item.placeholder.classList.remove("hidden");};
+incoming.onended=()=>{if(incoming.kind==="video")item.placeholder.classList.remove("hidden");};
+refresh();
 };
 
 pc.onicecandidate=e=>{
 if(e.candidate){
-send("rtc-ice",{
-to:id,
-from:localId,
-candidate:e.candidate
-});
+send("rtc-ice",{to:id,from:localId,candidate:e.candidate});
 }
 };
 
 pc.onconnectionstatechange=()=>{
 console.log("Peer",id,"connection:",pc.connectionState);
 if(pc.connectionState==="failed"){
-say("Kết nối với một người xem bị lỗi. Hãy kiểm tra mạng hoặc TURN.");
+say("Kết nối hình/tiếng bị gián đoạn. Đang thử kết nối lại...");
+restartPeerConnection(id);
 }
 if(pc.connectionState==="closed")removeTile(id);
 };
 
 pc.oniceconnectionstatechange=()=>{
 console.log("Peer",id,"ICE:",pc.iceConnectionState);
+if(pc.iceConnectionState==="failed")restartPeerConnection(id);
 };
-
+pc.onicecandidateerror=e=>console.warn("ICE candidate error:",e.errorCode,e.errorText,e.url);
 pc._videoSender=vt.sender;
 pc._audioSender=at.sender;
 peers.set(id,pc);
@@ -786,25 +805,44 @@ return pc;
 async function updatePeerTracksFor(pc){
 if(!pc||pc.connectionState==="closed")return;
 const videoTrack=screenSharing&&screenStream
-?screenStream.getVideoTracks().find(t=>t.readyState==="live")
+?screenStream.getVideoTracks().find(t=>t.readyState==="live"&&t.enabled)
 :(cameraOn&&cameraStream
-?cameraStream.getVideoTracks().find(t=>t.readyState==="live")
+?cameraStream.getVideoTracks().find(t=>t.readyState==="live"&&t.enabled)
 :null);
 const audioTrack=micOn&&micStream
-?micStream.getAudioTracks().find(t=>t.readyState==="live")
+?micStream.getAudioTracks().find(t=>t.readyState==="live"&&t.enabled)
 :null;
 try{
-await Promise.all([
-pc._videoSender?.replaceTrack(videoTrack||null),
-pc._audioSender?.replaceTrack(audioTrack||null)
-]);
+const changes=[];
+if(pc._videoSender)changes.push(pc._videoSender.replaceTrack(videoTrack||null));
+if(pc._audioSender)changes.push(pc._audioSender.replaceTrack(audioTrack||null));
+const results=await Promise.allSettled(changes);
+for(const result of results){if(result.status==="rejected")throw result.reason;}
+console.log("Peer tracks updated",pc.connectionState,{video:!!videoTrack,audio:!!audioTrack});
 }catch(e){
 console.error("Không cập nhật được camera/micro cho peer:",e);
 }
 }
 
 async function updatePeerTracks(){
-for(const pc of peers.values())await updatePeerTracksFor(pc);
+const current=[...peers.values()];
+await Promise.all(current.map(pc=>updatePeerTracksFor(pc)));
+}
+
+async function restartPeerConnection(id){
+const pc=peers.get(id);
+if(!pc||pc.connectionState==="closed"||peerRestarting.has(id)||localId>id)return;
+peerRestarting.add(id);
+try{
+await rtcReady;
+if(pc.signalingState!=="stable")return;
+await updatePeerTracksFor(pc);
+const offer=await pc.createOffer({iceRestart:true});
+await pc.setLocalDescription(offer);
+const ok=await send("rtc-offer",{to:id,from:localId,name,description:pc.localDescription});
+if(!ok)console.warn("Không gửi được yêu cầu khôi phục kết nối tới",id);
+}catch(e){console.error("ICE restart error:",e);}
+finally{peerRestarting.delete(id);}
 }
 
 async function startScreenShare(){
@@ -989,10 +1027,11 @@ if(localId>id)return;
 await rtcReady;
 const pc=createPeer(id,label);
 try{
+await updatePeerTracksFor(pc);
 const offer=await pc.createOffer();
 await pc.setLocalDescription(offer);
 await send("rtc-offer",{to:id,from:localId,name,description:pc.localDescription});
-}catch(e){console.error(e);}
+}catch(e){console.error("Không tạo được kết nối WebRTC:",e);say("Chưa tạo được kết nối hình/tiếng. Hãy thử vào lại phòng.");}
 }
 
 // NHẬN OFFER SAU KHI TURN ĐÃ ĐƯỢC NẠP
@@ -1001,15 +1040,19 @@ if(!p||p.to!==localId)return;
 await rtcReady;
 const pc=createPeer(p.from,p.name);
 try{
+if(pc.signalingState!=="stable"&&pc.signalingState!=="have-local-offer"){
+console.warn("Bỏ qua offer khi signaling state là",pc.signalingState);
+return;
+}
 await pc.setRemoteDescription(new RTCSessionDescription(p.description));
 const queued=pendingIce.get(p.from)||[];
 for(const c of queued){await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);}
 pendingIce.delete(p.from);
+await updatePeerTracksFor(pc);
 const answer=await pc.createAnswer();
 await pc.setLocalDescription(answer);
 await send("rtc-answer",{to:p.from,from:localId,description:pc.localDescription});
-await updatePeerTracksFor(pc);
-}catch(e){console.error(e);say("Lỗi kết nối thoại/camera.");}
+}catch(e){console.error("Nhận offer WebRTC lỗi:",e);say("Lỗi kết nối thoại/camera. Hãy thử vào lại phòng.");}
 }
 
 async function receiveAnswer(p){
@@ -1021,7 +1064,7 @@ await pc.setRemoteDescription(new RTCSessionDescription(p.description));
 const queued=pendingIce.get(p.from)||[];
 for(const c of queued){await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);}
 pendingIce.delete(p.from);
-}catch(e){console.error(e);}
+}catch(e){console.error("Nhận answer WebRTC lỗi:",e);}
 }
 
 async function receiveIce(p){
