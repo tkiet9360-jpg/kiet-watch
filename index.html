@@ -2349,8 +2349,10 @@ const videoTrack=screenSharing&&screenStream
 :(cameraOn&&cameraStream
 ?cameraStream.getVideoTracks().find(t=>t.readyState==="live"&&t.enabled)
 :null);
-const audioTrack=micOn&&micStream
-?micStream.getAudioTracks().find(t=>t.readyState==="live"&&t.enabled)
+// Giữ audio sender gắn ổn định; khi tắt micro, track.enabled=false
+// sẽ gửi im lặng mà không tháo track khỏi WebRTC (tránh rớt khung video trên Safari/iOS).
+const audioTrack=micStream
+?micStream.getAudioTracks().find(t=>t.readyState==="live")
 :null;
 try{
 const changes=[];
@@ -2499,6 +2501,20 @@ updateCameraUI();
 /* Kích hoạt AudioContext từ thao tác chạm nút trên iPhone */
 getSpeechAudioContext();
 
+/* Nếu track micro cũ còn sống, bật lại track đó thay vì tháo/gắn sender mới. */
+const reusableMicTrack=micStream?.getAudioTracks?.().find(t=>t.readyState==="live");
+if(reusableMicTrack){
+reusableMicTrack.enabled=true;
+micOn=true;
+setMicAvailability($("selfTile"),true,"Micro đã bật • Đang chờ giọng nói");
+startSpeechMeter("self",micStream,$("selfTile"));
+await updatePeerTracks();
+micBusy=false;
+updateCameraUI();
+say("🎙️ Micro đã bật lại.");
+return;
+}
+
 try{
 let stream;
 try{
@@ -2552,7 +2568,13 @@ async function stopMic(){
 micOn=false;
 stopSpeechMeter("self");
 setMicAvailability($("selfTile"),false,"Micro đang tắt");
-if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
+// Không stop()/xóa audio track khi chỉ tắt micro. Giữ sender ổn định,
+// chỉ disable track để gửi im lặng; camera/video không bị ảnh hưởng.
+if(micStream){
+micStream.getAudioTracks().forEach(track=>{
+if(track.readyState==="live")track.enabled=false;
+});
+}
 await updatePeerTracks();
 updateCameraUI();
 say(cameraOn?"Đã tắt micro. Camera vẫn đang bật.":"Đã tắt micro.");
