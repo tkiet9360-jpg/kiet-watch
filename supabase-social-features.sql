@@ -87,7 +87,7 @@ create policy "kw_profiles_update_own" on public.kw_profiles for update to authe
 drop policy if exists "kw_friendships_read_participants" on public.kw_friendships;
 create policy "kw_friendships_read_participants" on public.kw_friendships for select to authenticated using (auth.uid() = requester_id or auth.uid() = addressee_id);
 drop policy if exists "kw_friendships_request_own" on public.kw_friendships;
-create policy "kw_friendships_request_own" on public.kw_friendships for insert to authenticated with check (auth.uid() = requester_id);
+create policy "kw_friendships_request_own" on public.kw_friendships for insert to authenticated with check (auth.uid() = requester_id and status = 'pending');
 drop policy if exists "kw_friendships_update_addressee" on public.kw_friendships;
 create policy "kw_friendships_update_addressee" on public.kw_friendships for update to authenticated using (auth.uid() = addressee_id and status = 'pending') with check (auth.uid() = addressee_id and status in ('accepted','declined'));
 
