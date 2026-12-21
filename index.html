@@ -645,6 +645,112 @@ label{color:#e3f8ff}
  @keyframes kaiaTitleGlow{to{text-shadow:0 2px 0 #287e9c,0 0 16px #fff0a988,0 4px 12px #124b65}}
 }
 
+
+
+/* KAIA ISLAND WORLD POLISH — visual-only layer, no behavior or DOM changes */
+#roomSection{position:relative}
+#roomSection:before{
+ content:"";display:block;height:9px;margin:0 4px 7px;border-radius:20px;
+ background:linear-gradient(90deg,transparent,#b9f5ff99 18%,#fff1b7 50%,#b9f5ff99 82%,transparent);
+ filter:drop-shadow(0 0 7px #c4f7ff88);opacity:.8
+}
+#roomTop{position:relative}
+.roomTop{
+ padding:8px 10px;border:1px solid #eaf9ff66;border-radius:15px;
+ background:linear-gradient(100deg,#155c7bd9,#237f9bd9 55%,#15516fd9);
+ box-shadow:inset 0 1px #ffffff55,0 5px 12px #06334c55
+}
+#roomCode{display:inline-block;padding:3px 8px;border-radius:9px;background:#073b5c88;color:#ffe6a1!important}
+#featureRoomScene{
+ position:relative;isolation:isolate;overflow:hidden;min-height:128px!important;
+ display:flex;flex-direction:column;justify-content:flex-start;align-items:center;
+ padding:15px 12px 48px!important;
+ border:1px solid #ffe5a0!important;
+ background:
+  radial-gradient(ellipse at 50% 100%,#f5d58a 0 9%,transparent 10%),
+  linear-gradient(180deg,#8ce4f4 0%,#53bddb 48%,#1c92b3 70%,#12617e 100%)!important;
+ box-shadow:inset 0 -12px 20px #0c587044,0 5px 12px #052e4355
+}
+#featureRoomScene:before{
+ content:"☁️　　　　　　　　　☁️";
+ position:absolute;top:12px;left:0;right:0;text-align:center;
+ color:#fff;font-size:20px;letter-spacing:10px;opacity:.8;
+ animation:kaiaCloudDrift 18s ease-in-out infinite alternate;pointer-events:none
+}
+#featureRoomScene:after{
+ content:"🪑 🧍🏻‍♂️ 🐾　🐾 🧍🏻‍♀️ 🪑";
+ position:absolute;bottom:8px;left:0;right:0;text-align:center;
+ padding:7px 3px 5px;font-size:clamp(17px,4vw,24px);
+ letter-spacing:1px;white-space:nowrap;
+ background:linear-gradient(180deg,#2a8a62aa,#145b4ddd);
+ border-top:2px solid #e9c77a;
+ filter:drop-shadow(0 2px 4px #06354c88)
+}
+#featureRoomScene strong,#featureRoomScene span{position:relative;z-index:1;text-shadow:0 2px 4px #124c62}
+#featureRoomScene strong{font-size:17px!important;color:#fff6cf}
+#featureRoomScene .featureSmall{color:#f0fbff}
+@keyframes kaiaCloudDrift{from{transform:translateX(-9px)}to{transform:translateX(9px)}}
+#playerWrap{
+ border:4px solid transparent!important;
+ border-radius:13px!important;
+ background:
+  linear-gradient(#000,#000) padding-box,
+  linear-gradient(135deg,#fff0ad,#b97927 18%,#ffe9a0 34%,#c78b32 52%,#fff0b0 72%,#9b6324) border-box!important;
+ outline:2px solid #fff0bf!important;outline-offset:3px;
+ box-shadow:0 0 0 6px #8b5a1c66,0 0 22px #ffd97855,0 10px 24px #001d2c99!important
+}
+#playerWrap:before,#playerWrap:after{
+ position:absolute;z-index:8;pointer-events:none;line-height:1;
+ filter:drop-shadow(0 2px 5px #000b) drop-shadow(0 0 6px #ffd978);
+}
+#playerWrap:before{
+ content:"🐉";top:-1px;right:5px;font-size:clamp(19px,4vw,29px);
+ transform:scaleX(-1)
+}
+#playerWrap:after{
+ content:"✦　✧　✦";left:8px;bottom:5px;font-size:10px;letter-spacing:3px;color:#ffe9a3;
+ text-shadow:0 0 8px #ffd978
+}
+#playerWrap iframe,#playerWrap video{position:relative;z-index:1}
+#emptyPlayer{z-index:2}
+#cameraPanel{background:linear-gradient(145deg,#1c7189ee,#0b3e5dee)!important}
+.cameraTile{border-radius:15px!important;background:linear-gradient(145deg,#6ac5d9,#174c68)!important}
+.cameraTile:after{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+ box-shadow:inset 0 0 0 2px #fff1b044,inset 0 -22px 25px #001d2c33
+}
+#selfTile{border:3px solid #ffdb80!important}
+.qtvBadge{filter:drop-shadow(0 0 5px #ffd978)}
+#chatPanel{box-shadow:0 8px 0 #07354b55,0 14px 25px #001c2b55,inset 0 1px #ffffff44!important}
+#chatPanel #messages{padding:5px;border-radius:12px;background:#062d4433}
+.chatSend input{border-radius:13px!important}
+.featureCard,.kwUpgradeCard,.socialGrid>section{
+ box-shadow:inset 0 1px #ffffff22,0 4px 10px #001c2b33
+}
+.featureCard h4,.kwUpgradeCard h4{letter-spacing:.25px}
+#caroPanel,#bshipPanel{
+ padding:10px;border:1px solid #f7dfa0aa;border-radius:16px;
+ background:linear-gradient(145deg,#236d82dd,#0b3d59dd);
+ box-shadow:inset 0 1px #ffffff33,0 5px 12px #001e2c44
+}
+#caroStatus,.bshipStatus{color:#fff0b7}
+.roomTop button{box-shadow:0 2px 0 #a96b27,0 3px 7px #001d2c55}
+@media(max-width:720px){
+ #featureRoomScene{min-height:116px!important;padding-bottom:44px!important}
+ #featureRoomScene:after{font-size:18px}
+ #playerWrap{border-width:3px!important;outline-offset:2px}
+ #playerWrap:before{font-size:20px}
+ .roomTop{padding:7px}
+ #roomTop button,.roomTop button{min-height:33px}
+}
+@media(max-width:380px){
+ #featureRoomScene:after{font-size:15px;letter-spacing:0}
+ #playerWrap:before{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){
+ #featureRoomScene:before{animation:none}
+}
+
 </style>
 </head>
 <body>
