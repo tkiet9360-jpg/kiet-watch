@@ -480,6 +480,70 @@ body.kwTouchMode button{min-height:44px;padding:10px 13px}body.kwTouchMode input
  #roomLayout>section:first-child .featureGrid{grid-template-columns:1fr}
 }
 
+
+/* KIET WATCH - KHUNG TV KIM LONG */
+#playerWrap{
+  isolation:isolate;
+  overflow:visible;
+  border:2px solid #d9a83f;
+  border-radius:13px;
+  box-shadow:0 0 0 2px #ffe6a055,0 0 12px #e6a82f88,0 0 25px #d48b1d55,inset 0 0 12px #ffd45c33;
+  background:#000;
+}
+#playerWrap::before{
+  content:"";
+  position:absolute;
+  inset:-7px;
+  z-index:8;
+  border:3px solid transparent;
+  border-radius:17px;
+  background:linear-gradient(135deg,#fff1ae,#b87517 18%,#ffe7a0 34%,#a96713 52%,#fff0a8 70%,#bd7b20 86%,#fff0b0) border-box;
+  -webkit-mask:linear-gradient(#000 0 0) padding-box,linear-gradient(#000 0 0);
+  -webkit-mask-composite:xor;
+  mask-composite:exclude;
+  pointer-events:none;
+  filter:drop-shadow(0 0 5px #ffc94d99);
+  animation:kwTvGoldGlow 3.2s ease-in-out infinite;
+}
+#playerWrap::after{
+  content:"🐉";
+  position:absolute;
+  z-index:10;
+  top:-23px;
+  right:-13px;
+  width:42px;
+  height:42px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:29px;
+  line-height:1;
+  filter:drop-shadow(0 0 4px #ffd45c) drop-shadow(0 0 9px #e7a52d);
+  pointer-events:none;
+  transform:rotate(12deg);
+}
+#videoPlayer,#youtubeFrame,#websiteFrame{
+  position:relative;
+  z-index:1;
+  border-radius:9px;
+}
+#emptyPlayer{
+  z-index:2;
+  border-radius:9px;
+}
+@keyframes kwTvGoldGlow{
+  0%,100%{opacity:.82;filter:drop-shadow(0 0 3px #e9a92f66)}
+  50%{opacity:1;filter:drop-shadow(0 0 9px #ffe08a)}
+}
+@media(max-width:720px){
+  #playerWrap{border-radius:11px}
+  #playerWrap::before{inset:-5px;border-radius:15px}
+  #playerWrap::after{top:-19px;right:-10px;font-size:25px;width:34px;height:34px}
+}
+@media(prefers-reduced-motion:reduce){
+  #playerWrap::before{animation:none}
+}
+
 </style>
 </head>
 <body>
