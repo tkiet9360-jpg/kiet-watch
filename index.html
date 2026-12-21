@@ -1095,6 +1095,15 @@ label{color:#e3f8ff}
   <section class="kwUltraCard"><h4>📱 7. TRẢI NGHIỆM IPHONE</h4><button id="kwUltraInstall">Hướng dẫn cài ứng dụng</button><button id="kwUltraFullscreen">Toàn màn hình</button><button id="kwUltraTouch">Bật tối ưu thao tác chạm</button><div id="kwUltraMobileStatus" class="kwUltraStatus">Giao diện co giãn theo màn hình; thông báo iPhone thường cần cài PWA từ Safari và cấp quyền.</div></section>
   <section class="kwUltraCard"><h4>🏆 8. CỘNG ĐỒNG & THÀNH TÍCH</h4><button id="kwUltraLeaderboard">Làm mới bảng xếp hạng</button><button id="kwUltraTournament">Mở giải đấu phòng</button><div id="kwUltraCommunityStatus" class="kwUltraStatus">Dùng hồ sơ, XP, kết quả Caro/Battleship và sự kiện giải đấu đã có.</div></section>
  </div>
+ <section class="kwUltraCard" id="kwBackupCard">
+  <h4>💾 9. SAO LƯU CÀI ĐẶT THIẾT BỊ</h4>
+  <p class="kwUltraHint">Xuất/khôi phục các tùy chọn cục bộ được cho phép. Không bao gồm mật khẩu, token, tin nhắn, video hoặc dữ liệu tài khoản trên Supabase.</p>
+  <button id="kwBackupExport" type="button">Tải bản sao lưu cài đặt</button>
+  <label for="kwBackupImport">Chọn tệp sao lưu để khôi phục</label>
+  <input id="kwBackupImport" type="file" accept="application/json,.json">
+  <button id="kwBackupClear" type="button">Xóa cài đặt cục bộ đã hỗ trợ</button>
+  <div id="kwBackupStatus" class="kwUltraStatus" aria-live="polite">Chưa tạo bản sao lưu.</div>
+ </section>
  <div id="kwUltraGlobalStatus" class="kwUltraStatus" aria-live="polite"></div>
 </section>
 
@@ -2931,5 +2940,5 @@ emptyPlayer("Chào mừng đến KIỆT WATCH!");
 
 })();
 </script>
-</body>
+<script src="./kw-maintenance.js?v=1"></script>\n</body>
 </html>
