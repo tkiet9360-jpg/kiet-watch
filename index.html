@@ -427,6 +427,7 @@ main{padding:4px}
 
 
 /* KIET WATCH ULTRA */
+body.kwTouchMode button{min-height:44px;padding:10px 13px}body.kwTouchMode input,body.kwTouchMode select,body.kwTouchMode textarea{min-height:44px;font-size:16px}body.kwTouchMode .cameraTile{touch-action:manipulation}
 .kwUltra{margin:10px 0;padding:12px;border:1px solid #f2cf7b99;border-radius:15px;background:linear-gradient(145deg,#102e49f5,#07192ff5);box-shadow:0 8px 24px #0005}
 .kwUltra h3{margin:2px 0 9px;color:#ffe5a6;font-size:15px}
 .kwUltraGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
@@ -1983,7 +1984,7 @@ channel=db.channel("kiet-watch-"+code,{config:{broadcast:{self:false}}});
 
 channel
 .on("broadcast",{event:"chat"},({payload})=>{
-if(payload){if(payload.avatar)avatarByName[payload.name]=payload.avatar;addMessage(payload.name,payload.message,false,payload.avatar,payload.role,payload.id);unreadChat++;updateUnread();if(payload.role==="admin"||payload.role==="moderator")say("👑 QTV "+payload.name+": "+payload.message);if(document.hidden&&"Notification" in window&&Notification.permission==="granted")new Notification("KIỆT WATCH • "+(payload.name||"Tin nhắn"),{body:payload.message||"Bạn có tin nhắn mới."});}
+if(payload){if(payload.avatar)avatarByName[payload.name]=payload.avatar;addMessage(payload.name,payload.message,false,payload.avatar,payload.role,payload.id);const chatNode=document.querySelector('[data-message-id="'+CSS.escape(payload.id||"")+'"]');if(chatNode)chatNode.dataset.ownerId=payload.senderId||"";unreadChat++;updateUnread();if(payload.role==="admin"||payload.role==="moderator")say("👑 QTV "+payload.name+": "+payload.message);if(document.hidden&&"Notification" in window&&Notification.permission==="granted")new Notification("KIỆT WATCH • "+(payload.name||"Tin nhắn"),{body:payload.message||"Bạn có tin nhắn mới."});}
 })
 .on("broadcast",{event:"profile"},({payload})=>{
 if(!payload||!payload.name)return;
@@ -2079,9 +2080,9 @@ if(Math.abs(v.currentTime-target)>0.8)v.currentTime=target;
 if(payload.paused)v.pause();else v.play().catch(()=>{});
 })
 .on("broadcast",{event:"chat-edit"},({payload})=>{
-if(!payload?.messageId||!payload.text)return;const el=document.querySelector('[data-message-id="'+CSS.escape(payload.messageId)+'"]');if(!el)return;const body=el.querySelector(".messageBody>div");if(body)body.textContent=payload.text;let tag=el.querySelector(".kwEditedTag");if(!tag){tag=document.createElement("small");tag.className="kwEditedTag";el.querySelector(".messageBody")?.appendChild(tag);}if(tag)tag.textContent="đã sửa";
+if(!payload?.messageId||!payload.text)return;const el=document.querySelector('[data-message-id="'+CSS.escape(payload.messageId)+'"]');if(!el||(el.dataset.ownerId&&payload.sender!==el.dataset.ownerId))return;const body=el.querySelector(".messageBody>div");if(body)body.textContent=payload.text;let tag=el.querySelector(".kwEditedTag");if(!tag){tag=document.createElement("small");tag.className="kwEditedTag";el.querySelector(".messageBody")?.appendChild(tag);}if(tag)tag.textContent="đã sửa";
 })
-.on("broadcast",{event:"chat-delete"},({payload})=>{if(payload?.messageId){const el=document.querySelector('[data-message-id="'+CSS.escape(payload.messageId)+'"]');if(el)el.remove();}})
+.on("broadcast",{event:"chat-delete"},({payload})=>{if(payload?.messageId){const el=document.querySelector('[data-message-id="'+CSS.escape(payload.messageId)+'"]');if(el&&(el.dataset.ownerId===payload.sender||userRole==="admin"||userRole==="moderator"))el.remove();}})
 .on("broadcast",{event:"chat-read"},({payload})=>{if(!payload?.messageId)return;const el=document.querySelector('[data-message-id="'+CSS.escape(payload.messageId)+'"]');if(!el)return;let r=el.querySelector(".kwReadReceipt");if(!r){r=document.createElement("small");r.className="kwReadReceipt";el.querySelector(".messageBody")?.appendChild(r);}if(r)r.textContent="✓ Đã xem"+(payload.readerName?" bởi "+payload.readerName:"");})
 .on("broadcast",{event:"request-video"},async()=>{
 if(can("video")&&currentVideo)await send("video",{video:currentVideo});
@@ -2176,7 +2177,7 @@ if(!msg||!channel)return;
 kwMissionIncrement("chat",1);
 $("chatInput").value="";
 const id="msg-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);addMessage(name,msg,true,myAvatar,userRole,id);pendingReply="";$("chatReplyHint").classList.add("hidden");
-await send("chat",{id,name,message:msg,avatar:myAvatar,role:userRole});
+await send("chat",{id,name,message:msg,avatar:myAvatar,role:userRole,senderId:authUser?.id||""});
 }
 $("sendBtn").onclick=sendChat;
 $("chatInput").onkeydown=e=>{
@@ -2556,8 +2557,8 @@ uEl("kwUltraTouch").onclick=()=>{document.body.classList.toggle("kwTouchMode");u
 uEl("kwUltraLeaderboard").onclick=()=>{loadLeaderboard();uText("kwUltraCommunityStatus","Đã yêu cầu làm mới bảng xếp hạng cộng đồng.");};
 uEl("kwUltraTournament").onclick=()=>{const p=uEl("kwTournamentPanel")||uEl("kwFeatureHub");p?.scrollIntoView({behavior:"smooth",block:"center"});uText("kwUltraCommunityStatus","Mở khu vực giải đấu/sự kiện hiện có. Đăng ký và đồng bộ vẫn phụ thuộc phòng Realtime.");};
 const oldUltraAddMessage=addMessage;
-addMessage=function(sender,message,mine,avatar,role,messageId){oldUltraAddMessage(sender,message,mine,avatar,role,messageId);const el=uEl("messages").lastElementChild;if(!el||!messageId)return;el.dataset.messageId=messageId;const body=el.querySelector(".messageBody");if(mine){const edit=document.createElement("button");edit.type="button";edit.textContent="✏️ Sửa";edit.onclick=()=>{const next=prompt("Sửa tin nhắn:",message);if(next===null||!next.trim())return;send("chat-edit",{messageId,text:next.trim().slice(0,500),sender:authUser?.id});const target=el.querySelector(".messageBody>div");if(target)target.textContent=next.trim();let tag=body.querySelector(".kwEditedTag");if(!tag){tag=document.createElement("small");tag.className="kwEditedTag";body.appendChild(tag);}tag.textContent="đã sửa";};body.querySelector(".messageActions")?.appendChild(edit);}
-const del=document.createElement("button");del.type="button";del.textContent="🗑 Xóa";del.onclick=()=>{if(!mine&&!can("chat"))return; if(!confirm("Xóa tin nhắn này khỏi màn hình phòng?"))return;send("chat-delete",{messageId,sender:authUser?.id});el.remove();};body.querySelector(".messageActions")?.appendChild(del);
+addMessage=function(sender,message,mine,avatar,role,messageId){oldUltraAddMessage(sender,message,mine,avatar,role,messageId);const el=uEl("messages").lastElementChild;if(!el||!messageId)return;el.dataset.messageId=messageId;el.dataset.ownerId=mine?(authUser?.id||""):(el.dataset.ownerId||"");const body=el.querySelector(".messageBody");if(mine){const edit=document.createElement("button");edit.type="button";edit.textContent="✏️ Sửa";edit.onclick=()=>{const next=prompt("Sửa tin nhắn:",message);if(next===null||!next.trim())return;send("chat-edit",{messageId,text:next.trim().slice(0,500),sender:authUser?.id});const target=el.querySelector(".messageBody>div");if(target)target.textContent=next.trim();let tag=body.querySelector(".kwEditedTag");if(!tag){tag=document.createElement("small");tag.className="kwEditedTag";body.appendChild(tag);}tag.textContent="đã sửa";};body.querySelector(".messageActions")?.appendChild(edit);}
+const del=document.createElement("button");del.type="button";del.textContent="🗑 Xóa";del.onclick=()=>{if(!mine&&userRole!=="admin"&&userRole!=="moderator")return; if(!confirm("Xóa tin nhắn này khỏi màn hình phòng?"))return;send("chat-delete",{messageId,sender:authUser?.id});el.remove();};body.querySelector(".messageActions")?.appendChild(del);
 if(!mine&&channel){send("chat-read",{messageId,reader:authUser?.id||"",readerName:name});uText("kwUltraChatStatus","Đã gửi tín hiệu đã xem cho tin nhắn mới.");}
 };
 function ultraMessage(id){if(!id)return null;try{return document.querySelector('#messages [data-message-id="'+CSS.escape(id)+'"]');}catch(e){return null;}}
