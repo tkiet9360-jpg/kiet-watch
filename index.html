@@ -3314,25 +3314,27 @@ group.append(camera,chat);
 let style=document.getElementById("kwMediaChatStyle");
 if(!style){style=document.createElement("style");style.id="kwMediaChatStyle";}
 style.textContent=`
-#roomLayout{grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
-#kwMediaChatGroup{display:flex;flex-direction:column;gap:0;margin:4px 0 7px}
-#kwMediaChatGroup>#cameraPanel,#kwMediaChatGroup>#chatPanel{width:100%;min-width:0;margin:0;padding:9px}
-#kwMediaChatGroup>#cameraPanel{border-radius:12px 12px 0 0;border-bottom:0}
-#kwMediaChatGroup>#chatPanel{border-radius:0 0 12px 12px;border-top:1px solid rgba(255,220,142,.55)}
-#kwMediaChatGroup #cameraGrid{gap:5px}
-#kwMediaChatGroup .cameraTile{min-height:90px}
-#kwMediaChatGroup #messages{height:180px;min-height:110px}
-#kwMediaChatGroup #livePanel{margin:5px 0;padding:6px}
-#kwMediaChatGroup .cameraControls{gap:4px;margin:5px 0}
-#kwMediaChatGroup .cameraControls button{min-width:0;padding:8px 5px;font-size:10px}
-#kwMediaChatGroup .mediaDeviceRow{gap:5px}
+#roomLayout{grid-template-columns:minmax(0,1fr)!important;gap:3px!important}
+#kwMediaChatGroup{display:flex;flex-direction:column;gap:0;margin:2px 0 5px}
+#kwMediaChatGroup>#cameraPanel,#kwMediaChatGroup>#chatPanel{width:100%;min-width:0;margin:0;padding:6px}
+#kwMediaChatGroup>#cameraPanel{border-radius:10px 10px 0 0;border-bottom:0}
+#kwMediaChatGroup>#chatPanel{border-radius:0 0 10px 10px;border-top:1px solid rgba(255,220,142,.45)}
+#kwMediaChatGroup #cameraGrid{gap:4px}
+#kwMediaChatGroup .cameraTile{min-height:64px}
+#kwMediaChatGroup #messages{height:118px;min-height:90px}
+#kwMediaChatGroup #livePanel{margin:3px 0;padding:4px}
+#kwMediaChatGroup .cameraControls{gap:3px;margin:3px 0}
+#kwMediaChatGroup .cameraControls button{min-width:0;padding:6px 4px;font-size:10px}
+#kwMediaChatGroup .mediaDeviceRow{gap:3px}
+#kwMediaChatGroup h2,#kwMediaChatGroup h3{margin:3px 0 5px}
 @media(max-width:720px){
-#kwMediaChatGroup>#cameraPanel,#kwMediaChatGroup>#chatPanel{padding:8px}
+#kwMediaChatGroup>#cameraPanel,#kwMediaChatGroup>#chatPanel{padding:5px}
 #kwMediaChatGroup #cameraGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
-#kwMediaChatGroup #messages{height:155px;min-height:105px}
+#kwMediaChatGroup #messages{height:105px;min-height:80px}
 }
 @media(max-width:380px){
-#kwMediaChatGroup #messages{height:135px}
+#kwMediaChatGroup .cameraTile{min-height:58px}
+#kwMediaChatGroup #messages{height:92px}
 }
 `;
 document.head.appendChild(style);
