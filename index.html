@@ -291,6 +291,41 @@ main{padding:4px}
  background:rgba(255,255,255,.055);
 }
 
+
+/* LẤP LÁNH ÁNH KIM CHO KHUNG CHAT */
+#chatPanel{
+ animation:chatGlitter 2.8s ease-in-out infinite;
+}
+#chatPanel h3::after{
+ content:" ✦";
+ display:inline-block;
+ margin-left:5px;
+ color:#fff1b5;
+ text-shadow:0 0 5px #fff,0 0 10px #ffd45c,0 0 17px #ffb300;
+ animation:chatSparkle 1.35s ease-in-out infinite;
+}
+#chatPanel::before{
+ animation:chatBorderShine 2.2s linear infinite;
+}
+@keyframes chatGlitter{
+ 0%,100%{
+  border-color:#c89436;
+  box-shadow:0 0 0 1px rgba(255,224,145,.25),0 0 12px rgba(218,166,69,.22),inset 0 0 14px rgba(77,174,221,.08);
+ }
+ 50%{
+  border-color:#fff0a8;
+  box-shadow:0 0 0 2px rgba(255,238,174,.38),0 0 24px rgba(255,195,65,.58),inset 0 0 22px rgba(255,211,111,.13);
+ }
+}
+@keyframes chatSparkle{
+ 0%,100%{opacity:.45;transform:scale(.75) rotate(0deg)}
+ 50%{opacity:1;transform:scale(1.3) rotate(35deg)}
+}
+@keyframes chatBorderShine{
+ 0%,100%{border-color:rgba(255,220,142,.35)}
+ 50%{border-color:rgba(255,248,207,.95);box-shadow:0 0 8px rgba(255,215,115,.5)}
+}
+
 </style>
 </head>
 <body>
