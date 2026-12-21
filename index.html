@@ -1199,6 +1199,17 @@ button{white-space:normal;line-height:1.25}
 
 /* Admin tag sits inline with the owner name, inheriting the exact same compact type size */
 #cameraGrid #selfTile.kwAdminTile>span.qtvName::after{content:" · ADMIN";font:inherit;font-size:inherit;line-height:inherit;letter-spacing:inherit;color:#ffe7a6;text-shadow:inherit;white-space:nowrap}
+/* Full-width camera nameplate aligned with the inner camera-frame border */
+#cameraGrid .cameraTile>span{
+ left:5px!important;right:5px!important;bottom:5px!important;
+ width:auto!important;max-width:none!important;box-sizing:border-box!important;
+ display:block!important;text-align:center!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+}
+#cameraGrid .cameraTile.qtvTile>span.qtvName{
+ left:5px!important;right:5px!important;width:auto!important;max-width:none!important;
+ text-align:center!important;
+}
 </style>
 
 <style>
