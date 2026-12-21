@@ -87,12 +87,25 @@ label{font-size:11px;color:#bdeaff}
 .cameraTile .camPlaceholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#9bc6df;background:#061522}.camAvatarImg{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 .liveBadge{display:none;position:absolute;top:6px;left:6px;z-index:3;background:#e52235;color:#fff;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px #0008}
 .cameraTile.is-live .liveBadge{display:block}
+/* KHUNG RONG HOANG KIM QTV */
+.cameraTile.qtvTile{border:2px solid #ffc94a;box-shadow:0 0 0 1px #ffb52e88,0 0 13px #ffcb4d77;isolation:isolate;animation:qtvGoldPulse 3.2s ease-in-out infinite}
+.cameraTile.qtvTile::after{content:"";position:absolute;inset:-7%;z-index:6;pointer-events:none;background:url("KIET_WATCH_RONG_HOANG_KIM.png") center/100% 100% no-repeat;filter:drop-shadow(0 0 4px #ffc33d) drop-shadow(0 0 8px #ff9d18);animation:dragonGlow 3s ease-in-out infinite}
+.cameraTile.qtvTile video,.cameraTile.qtvTile .camPlaceholder{position:relative;z-index:1}
+@keyframes qtvGoldPulse{0%,100%{box-shadow:0 0 0 1px #ffb52e66,0 0 10px #ffcb4d55}50%{box-shadow:0 0 0 2px #ffe18a,0 0 21px #ffb52ecc}}
+@keyframes dragonGlow{0%,100%{filter:drop-shadow(0 0 3px #ffc33d) drop-shadow(0 0 6px #ff9d18);opacity:.94}50%{filter:drop-shadow(0 0 7px #fff0a0) drop-shadow(0 0 13px #ff9d18);opacity:1}}
+@media(prefers-reduced-motion:reduce){.cameraTile.qtvTile,.cameraTile.qtvTile::after{animation:none}}
+.qtvBadge{display:none;position:absolute;top:6px;left:6px;z-index:5;background:linear-gradient(135deg,#ffe28a,#d58a16);color:#342000;border:1px solid #fff1b8;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:900;box-shadow:0 2px 8px #0008}
+.cameraTile.qtvTile .qtvBadge{display:block}
+.cameraTile.qtvTile .qtvBadge,.cameraTile.qtvTile .liveBadge,.cameraTile.qtvTile .tileExpand,.cameraTile.qtvTile>span{z-index:8}
+.cameraTile.qtvTile .liveBadge{top:31px}
 .tileExpand{position:absolute;right:6px;top:6px;z-index:4;padding:5px 7px;background:#071b2dcc;color:white;border:1px solid #ffffff55;font-size:10px}
 .cameraTile.expanded{position:fixed!important;inset:12px!important;width:auto!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;z-index:99999;border:2px solid #6bdcff;box-shadow:0 0 0 9999px #000d}
 .cameraTile.expanded video{object-fit:contain;background:#000}
 body.hasExpandedTile{overflow:hidden}
 footer{text-align:center;font-size:9px;color:#bdd2e3;padding:10px}
 @media(max-width:720px){
+.cameraTile.qtvTile::after{inset:-5%}
+
 header{padding-top:calc(8px + env(safe-area-inset-top))}
 header h1{font-size:21px}
 header p{font-size:8px}
@@ -196,6 +209,7 @@ main{padding:4px}
 <div class="cameraTile" id="selfTile">
 <div class="camPlaceholder">👤</div>
 <div class="liveBadge">● LIVE</div>
+<div class="qtvBadge">👑 QTV</div>
 <button class="tileExpand" id="selfExpandBtn" type="button">⛶ Phóng to</button>
 <video id="selfVideo" autoplay playsinline muted></video>
 <span id="selfLabel">Bạn</span>
@@ -267,7 +281,7 @@ const TURN_WORKER_URL="https://kiet-watch-turn.tkiet9360.workers.dev/";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
-let channel=null,room="",name="",admin=false,currentVideo=null,currentType="",lastSync=0,myAvatar="",avatarByName={},avatarById={};
+let channel=null,room="",name="",admin=false,currentVideo=null,currentType="",lastSync=0,myAvatar="",avatarByName={},avatarById={},peerRoles={};
 let adminRooms=[];
 let localId="";
 let authUser=null;
@@ -607,7 +621,7 @@ myAvatar=publicData.publicUrl;
 
 try{localStorage.setItem(avatarKey(),myAvatar)}catch(e){}
 updateMyAvatar();
-await send("profile",{id:localId,name,avatar:myAvatar});
+await send("profile",{id:localId,name,avatar:myAvatar,role:userRole});
 say("Đã đổi avatar thành công!");
 
 }catch(e){
@@ -687,6 +701,7 @@ item.caption.textContent=active
 }
 if(id===localId){
 $("selfTile").classList.toggle("is-live",!!active);
+$("selfTile").classList.toggle("qtvTile",userRole==="admin"||userRole==="moderator");
 }
 updateLiveUI();
 }
@@ -699,10 +714,11 @@ button.textContent=expanded?"✕ Thu nhỏ":"⛶ Phóng to";
 
 $("selfExpandBtn").onclick=()=>toggleTileExpand($("selfTile"),$("selfExpandBtn"));
 
-function makeTile(id,label){
+function makeTile(id,label,role){
 if(tiles.has(id))return tiles.get(id);
 const tile=document.createElement("div");
 tile.className="cameraTile";
+if(role==="admin"||role==="moderator")tile.classList.add("qtvTile");
 const placeholder=document.createElement("div");
 placeholder.className="camPlaceholder";
 placeholder.textContent="👤";
@@ -711,6 +727,10 @@ video.autoplay=true;
 video.playsInline=true;
 const liveBadge=document.createElement("div");
 liveBadge.className="liveBadge";
+const qtvBadge=document.createElement("div");
+qtvBadge.className="qtvBadge";
+qtvBadge.textContent="👑 QTV";
+if(role==="admin"||role==="moderator")tile.classList.add("qtvTile");
 liveBadge.textContent="● LIVE";
 const expandBtn=document.createElement("button");
 expandBtn.className="tileExpand";
@@ -718,9 +738,9 @@ expandBtn.type="button";
 expandBtn.textContent="⛶ Phóng to";
 const caption=document.createElement("span");
 caption.textContent=label||"Người xem";
-tile.append(placeholder,video,liveBadge,expandBtn,caption);
+tile.append(placeholder,video,liveBadge,qtvBadge,expandBtn,caption);
 $("cameraGrid").appendChild(tile);
-const item={tile,video,placeholder,caption,liveBadge,expandBtn};
+const item={tile,video,placeholder,caption,liveBadge,qtvBadge,expandBtn,role:role||"member"};
 setTileAvatar(item,avatarById[id]||avatarByName[label]||"");
 expandBtn.onclick=()=>toggleTileExpand(tile,expandBtn);
 tiles.set(id,item);
@@ -758,13 +778,13 @@ if(!item?.video)return;
 item.video.play().catch(err=>console.warn("Chờ thao tác chạm để phát media:",err));
 }
 
-function createPeer(id,label){
+function createPeer(id,label,role){
 if(peers.has(id))return peers.get(id);
 
 const pc=new RTCPeerConnection(rtcConfig);
 const vt=pc.addTransceiver("video",{direction:"sendrecv"});
 const at=pc.addTransceiver("audio",{direction:"sendrecv"});
-const item=makeTile(id,label);
+const item=makeTile(id,label,role||peerRoles[id]||"member");
 const remoteStream=new MediaStream();
 item.video.autoplay=true;
 item.video.playsInline=true;
@@ -855,7 +875,7 @@ if(pc.signalingState!=="stable")return;
 await updatePeerTracksFor(pc);
 const offer=await pc.createOffer({iceRestart:true});
 await pc.setLocalDescription(offer);
-const ok=await send("rtc-offer",{to:id,from:localId,name,description:pc.localDescription});
+const ok=await send("rtc-offer",{to:id,from:localId,name,role:userRole,description:pc.localDescription});
 if(!ok)console.warn("Không gửi được yêu cầu khôi phục kết nối tới",id);
 }catch(e){console.error("ICE restart error:",e);}
 finally{peerRestarting.delete(id);}
@@ -1038,15 +1058,16 @@ $("micBtn").onclick=toggleMic;
 $("screenBtn").onclick=toggleScreenShare;
 
 // TẠO OFFER SAU KHI TURN ĐÃ ĐƯỢC NẠP
-async function startOffer(id,label){
+async function startOffer(id,label,role){
 if(localId>id)return;
 await rtcReady;
-const pc=createPeer(id,label);
+if(role)peerRoles[id]=role;
+const pc=createPeer(id,label,role);
 try{
 await updatePeerTracksFor(pc);
 const offer=await pc.createOffer();
 await pc.setLocalDescription(offer);
-await send("rtc-offer",{to:id,from:localId,name,description:pc.localDescription});
+await send("rtc-offer",{to:id,from:localId,name,role:userRole,description:pc.localDescription});
 }catch(e){console.error("Không tạo được kết nối WebRTC:",e);say("Chưa tạo được kết nối hình/tiếng. Hãy thử vào lại phòng.");}
 }
 
@@ -1054,7 +1075,8 @@ await send("rtc-offer",{to:id,from:localId,name,description:pc.localDescription}
 async function receiveOffer(p){
 if(!p||p.to!==localId)return;
 await rtcReady;
-const pc=createPeer(p.from,p.name);
+if(p.role)peerRoles[p.from]=p.role;
+const pc=createPeer(p.from,p.name,p.role);
 try{
 if(pc.signalingState!=="stable"&&pc.signalingState!=="have-local-offer"){
 console.warn("Bỏ qua offer khi signaling state là",pc.signalingState);
@@ -1160,8 +1182,10 @@ room=code;
 admin=(userRole==="admin"||can("video"));
 avatarByName={};
 avatarById={};
+peerRoles={};
 localId=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now();
 loadMyAvatar();
+$("selfTile").classList.toggle("qtvTile",userRole==="admin"||userRole==="moderator");
 $("roomCode").textContent=code;
 $("lobby").classList.add("hidden");
 $("roomSection").classList.remove("hidden");
@@ -1183,6 +1207,7 @@ if(payload){if(payload.avatar)avatarByName[payload.name]=payload.avatar;addMessa
 if(!payload||!payload.name)return;
 avatarByName[payload.name]=payload.avatar||"";
 if(payload.id)avatarById[payload.id]=payload.avatar||"";
+if(payload.id&&payload.role){peerRoles[payload.id]=payload.role;const roleItem=tiles.get(payload.id);if(roleItem){roleItem.role=payload.role;roleItem.tile.classList.toggle("qtvTile",payload.role==="admin"||payload.role==="moderator");}}
 const item=payload.id?tiles.get(payload.id):null;
 if(item)setTileAvatar(item,payload.avatar||"");
 })
@@ -1237,8 +1262,11 @@ setMemberLive(payload.from,!!payload.active,payload.name||"Người xem");
 })
 .on("broadcast",{event:"cam-hello"},async({payload})=>{
 if(!payload||payload.id===localId)return;
-roomMembers.set(payload.id,payload.name||"Người xem");renderMembers();
-if(localId<payload.id)await startOffer(payload.id,payload.name);
+roomMembers.set(payload.id,payload.name||"Người xem");
+if(payload.role)peerRoles[payload.id]=payload.role;
+if(payload.avatar)avatarById[payload.id]=payload.avatar;
+renderMembers();
+if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role);
 })
 .on("broadcast",{event:"rtc-offer"},({payload})=>receiveOffer(payload))
 .on("broadcast",{event:"rtc-answer"},({payload})=>receiveAnswer(payload))
@@ -1246,11 +1274,11 @@ if(localId<payload.id)await startOffer(payload.id,payload.name);
 .subscribe(async state=>{
 if(state==="SUBSCRIBED"){
 say(userRole==="admin"?"Bạn là Admin hệ thống.":can("video")?"Bạn có quyền quản lý video.":"Đã kết nối phòng.");
-await send("profile",{id:localId,name,avatar:myAvatar});
+await send("profile",{id:localId,name,avatar:myAvatar,role:userRole});
 roomMembers.set(localId,name);renderMembers();
 await send("member-hello",{id:localId,name,screenSharing});
 await send("member-list-request",{from:localId});
-await send("cam-hello",{id:localId,name});
+await send("cam-hello",{id:localId,name,role:userRole,avatar:myAvatar});
 if(!admin)await send("request-video",{});
 }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){say("Kết nối lỗi. Hãy tải lại trang.");}
 });
