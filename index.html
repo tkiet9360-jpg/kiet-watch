@@ -3296,6 +3296,10 @@ emptyPlayer("Chào mừng đến KIỆT WATCH!");
 
 })();
 </script>
+<script>
+/* KIET WATCH: keep room camera controls directly under the video player */
+(()=>{const moveCameraNearPlayer=()=>{const playerStatus=document.getElementById("playerStatus");const cameraPanel=document.getElementById("cameraPanel");if(playerStatus&&cameraPanel&&playerStatus.parentElement===cameraPanel.parentElement)playerStatus.insertAdjacentElement("afterend",cameraPanel);};if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",moveCameraNearPlayer,{once:true});else moveCameraNearPlayer();})();
+</script>
 <script src="./kw-maintenance.js?v=1"></script>
 <script src="./kw-feed.js?v=7"></script>
 </body>
