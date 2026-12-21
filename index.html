@@ -216,6 +216,17 @@ main{padding:4px}
 #emojiPicker{grid-template-columns:repeat(7,minmax(0,1fr))}
 .message{font-size:11px}
 }
+
+/* CARO 2 NGUOI CHOI */
+#caroPanel{margin:8px 0;background:rgba(8,25,43,.88);border:1px solid #70d8ff66;border-radius:13px;padding:10px}
+#caroPanel h3{margin:2px 0 7px;font-size:15px}
+.caroTools{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin:7px 0}
+.caroTools button{min-width:65px}
+#caroStatus{font-size:11px;color:#bdeaff;margin:7px 0}
+#caroBoard{display:grid;grid-template-columns:repeat(15,minmax(0,1fr));width:min(100%,520px);margin:8px auto;background:#d7ad62;border:3px solid #8a5b2c;border-radius:5px;gap:1px;padding:2px;touch-action:manipulation}
+.caroCell{aspect-ratio:1;min-width:0;padding:0;border-radius:1px;background:#f0d18e;color:#17334b;font-size:clamp(9px,2.8vw,17px);font-weight:900;display:flex;align-items:center;justify-content:center}
+.caroCell.x{color:#d52d2d}.caroCell.o{color:#1765bd}
+.caroCell:disabled{opacity:1}
 </style>
 </head>
 <body>
@@ -271,6 +282,18 @@ main{padding:4px}
 <h2>🏝️ PHÒNG <span id="roomCode"></span></h2>
 <button id="leaveBtn">Rời phòng</button>
 </div>
+
+<section id="caroPanel">
+<h3>⭕ CARO 2 NGƯỜI CHƠI</h3>
+<div style="font-size:10px;color:#bdeaff">Hai người cùng vào một phòng KIỆT WATCH để chơi. Chọn quân của bạn trước khi đánh.</div>
+<div class="caroTools">
+<button type="button" id="caroChooseX">Chơi X</button>
+<button type="button" id="caroChooseO" style="background:linear-gradient(120deg,#b9d8ff,#75aaff)">Chơi O</button>
+<button type="button" id="caroReset" style="background:#ffe0a6">Chơi lại</button>
+</div>
+<div id="caroStatus">Lượt X. Hãy chọn X hoặc O.</div>
+<div id="caroBoard" aria-label="Bàn cờ Caro 15 nhân 15"></div>
+</section>
 <div id="roomLayout">
 <section class="panel">
 <div id="playerWrap">
@@ -1319,6 +1342,34 @@ await send("room-close",{});
 $("leaveBtn").click();
 };
 
+
+/* CARO 15x15 - DONG BO QUA PHONG HIEN TAI */
+const CARO_SIZE=15;
+let caroCells=Array(CARO_SIZE*CARO_SIZE).fill("");
+let caroTurn="X",caroMark="",caroFinished=false;
+function caroWinnerAt(index,mark){
+ const row=Math.floor(index/CARO_SIZE),col=index%CARO_SIZE;
+ for(const [dr,dc] of [[0,1],[1,0],[1,1],[1,-1]]){
+  let count=1;
+  for(const sign of [-1,1]){let rr=row+dr*sign,cc=col+dc*sign;while(rr>=0&&rr<CARO_SIZE&&cc>=0&&cc<CARO_SIZE&&caroCells[rr*CARO_SIZE+cc]===mark){count++;rr+=dr*sign;cc+=dc*sign;}}
+  if(count>=5)return true;
+ }
+ return false;
+}
+function renderCaro(){
+ const board=$("caroBoard");if(!board)return;board.innerHTML="";
+ caroCells.forEach((mark,index)=>{const b=document.createElement("button");b.type="button";b.className="caroCell"+(mark?" "+mark.toLowerCase():"");b.textContent=mark;b.disabled=!!mark||caroFinished||!caroMark||caroTurn!==caroMark||!channel;b.setAttribute("aria-label","Ô "+(index+1)+" "+(mark||"trống"));b.onclick=()=>playCaro(index);board.appendChild(b);});
+ const status=$("caroStatus");
+ if(caroFinished)status.textContent=caroFinished==="draw"?"Hòa! Nhấn Chơi lại để bắt đầu ván mới.":"Quân "+caroFinished+" đã thắng!";
+ else status.textContent="Bạn: "+(caroMark||"chưa chọn")+" • Lượt: "+caroTurn+(caroTurn===caroMark?" — Đến lượt bạn":" — Chờ đối thủ");
+}
+function applyCaroMove(index,mark){if(!Number.isInteger(index)||index<0||index>=caroCells.length||!["X","O"].includes(mark)||caroCells[index]||caroFinished||mark!==caroTurn)return false;caroCells[index]=mark;if(caroWinnerAt(index,mark))caroFinished=mark;else if(caroCells.every(Boolean))caroFinished="draw";else caroTurn=mark==="X"?"O":"X";renderCaro();return true;}
+async function playCaro(index){if(!channel)return say("Hãy vào phòng trước để chơi Caro cùng người khác.");if(!caroMark||caroMark!==caroTurn||caroCells[index]||caroFinished)return;const move={index,mark:caroMark};if(applyCaroMove(index,caroMark))await send("caro-move",move);}
+$("caroChooseX").onclick=()=>{caroMark="X";renderCaro();};
+$("caroChooseO").onclick=()=>{caroMark="O";renderCaro();};
+$("caroReset").onclick=async()=>{caroCells=Array(CARO_SIZE*CARO_SIZE).fill("");caroTurn="X";caroFinished=false;renderCaro();if(channel)await send("caro-reset",{});};
+renderCaro();
+
 async function connectRoom(code,isAdmin){
 prepareMemberSounds();
 if(!authUser){lobbySay("Hãy đăng nhập trước.");return;}
@@ -1402,6 +1453,9 @@ renderMembers();
 if(existed&&payload.id!==localId)playMemberSound("leave");
 }
 })
+
+.on("broadcast",{event:"caro-move"},({payload})=>{if(payload)applyCaroMove(payload.index,payload.mark);})
+.on("broadcast",{event:"caro-reset"},()=>{caroCells=Array(CARO_SIZE*CARO_SIZE).fill("");caroTurn="X";caroFinished=false;renderCaro();})
 .on("broadcast",{event:"video"},({payload})=>{
 if(!payload)return;
 if(payload.action==="clear")emptyPlayer("Admin đã dừng video.");
