@@ -1439,7 +1439,7 @@ function bshipFleet(){
 function bshipStatus(msg){$("bshipStatus").textContent=msg;}
 function bshipSnapshot(){return JSON.parse(JSON.stringify(bship));}
 function bshipMerge(incoming){
- if(!incoming||!incoming.players)return;
+ if(!incoming||!incoming.players||!Object.keys(incoming.players).length)return;
  bship.players={...bship.players,...incoming.players};
  if(incoming.shots)bship.shots=incoming.shots;
  if(incoming.hits)bship.hits=incoming.hits;
@@ -1586,7 +1586,7 @@ if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role||pee
 if(payload&&payload.from!==localId)send("member-sync",{id:localId,name,screenSharing});
 })
 .on("broadcast",{event:"bship-state-request"},({payload})=>{
-if(payload&&payload.from!==localId)send("bship-state",{state:bshipSnapshot()});
+if(payload&&payload.from!==localId&&Object.keys(bship.players).length)send("bship-state",{state:bshipSnapshot()});
 })
 .on("broadcast",{event:"member-left"},({payload})=>{
 if(payload&&payload.id){
