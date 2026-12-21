@@ -414,6 +414,7 @@ const peers=new Map();
 const tiles=new Map();
 const pendingIce=new Map();
 const peerRestarting=new Set();
+const peerOfferStarting=new Set();
 
 /* BỘ PHÂN TÍCH ÂM THANH ĐỂ NHẬN DIỆN NGƯỜI ĐANG NÓI */
 /* Mỗi ô thành viên dùng AudioContext riêng để tránh meter của người mới vào
@@ -1234,16 +1235,20 @@ $("micBtn").onclick=toggleMic;
 $("screenBtn").onclick=toggleScreenShare;
 
 async function startOffer(id,label,role){
-if(localId>id)return;
+if(!id||localId>id||peerOfferStarting.has(id))return;
+peerOfferStarting.add(id);
+try{
 await rtcReady;
 if(role)peerRoles[id]=role;
 const pc=createPeer(id,label,role);
-try{
+if(pc.signalingState!=="stable")return;
 await updatePeerTracksFor(pc);
 const offer=await pc.createOffer();
 await pc.setLocalDescription(offer);
-await send("rtc-offer",{to:id,from:localId,name,role:userRole,description:pc.localDescription});
+const sent=await send("rtc-offer",{to:id,from:localId,name,role:userRole,description:pc.localDescription});
+if(!sent)console.warn("Không gửi được rtc-offer tới",id);
 }catch(e){console.error("Không tạo được kết nối WebRTC:",e);say("Chưa tạo được kết nối hình/tiếng. Hãy thử vào lại phòng.");}
+finally{peerOfferStarting.delete(id);}
 }
 async function receiveOffer(p){
 if(!p||p.to!==localId)return;
@@ -1436,13 +1441,14 @@ await $("leaveBtn").click();
 say("Phòng đã được đóng bởi quản trị viên.");
 $("leaveBtn").click();
 })
-.on("broadcast",{event:"member-hello"},({payload})=>{
+.on("broadcast",{event:"member-hello"},async({payload})=>{
 if(!payload||!payload.id||payload.id===localId)return;
 const isNew=!roomMembers.has(payload.id);
 roomMembers.set(payload.id,payload.name||"Người xem");
 if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
 if(isNew)playMemberSound("join");
+if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role||peerRoles[payload.id]);
 })
 .on("broadcast",{event:"member-sync"},async({payload})=>{
 if(!payload||!payload.id||payload.id===localId)return;
