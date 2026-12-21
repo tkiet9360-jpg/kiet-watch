@@ -425,6 +425,28 @@ main{padding:4px}
 #kwNetworkQuality{font-size:11px;color:#bdeaff;line-height:1.6}
 @media(max-width:520px){.kwUpgradeGrid{grid-template-columns:1fr}}
 
+
+/* KIET WATCH ULTRA */
+.kwUltra{margin:10px 0;padding:12px;border:1px solid #f2cf7b99;border-radius:15px;background:linear-gradient(145deg,#102e49f5,#07192ff5);box-shadow:0 8px 24px #0005}
+.kwUltra h3{margin:2px 0 9px;color:#ffe5a6;font-size:15px}
+.kwUltraGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.kwUltraCard{min-width:0;padding:10px;border:1px solid #ffffff28;border-radius:11px;background:#ffffff0b}
+.kwUltraCard h4{margin:0 0 7px;color:#aee8ff;font-size:12px}
+.kwUltraCard p,.kwUltraHint{font-size:10px;line-height:1.45;color:#c8e2f3}
+.kwUltraCard button{margin:3px 3px 3px 0;padding:7px 9px;font-size:10px}
+.kwUltraCard select,.kwUltraCard input{width:100%;min-width:0;margin:4px 0 7px}
+.kwUltraStatus,.kwUltraList{font-size:10px;line-height:1.5;color:#d9efff;overflow-wrap:anywhere}
+.kwUltraList{max-height:165px;overflow:auto}
+.kwUltraRow{padding:5px 3px;border-bottom:1px solid #ffffff1c}
+.kwUltraMeter{height:8px;border-radius:20px;background:#ffffff20;overflow:hidden;margin:7px 0}
+.kwUltraMeter>i{display:block;width:0;height:100%;background:#63e5a1;transition:width .15s}
+#cameraGrid.speakerView .cameraTile.is-speaking{grid-column:1/-1;grid-row:span 2;aspect-ratio:16/9;order:-1}
+#cameraGrid .cameraTile.ultraPinned{grid-column:1/-1;aspect-ratio:16/9;order:-2;border:2px solid #ffe08b;box-shadow:0 0 16px #ffc94c88}
+#cameraGrid .cameraTile.is-speaking:not(.ultraPinned){border:2px solid #65efaa;box-shadow:0 0 12px #37dc8b88}
+.message .kwReadReceipt{display:block;margin-top:3px;color:#aee8ff;font-size:9px}
+.message .kwEditedTag{font-size:9px;color:#ffe3a0;margin-left:4px}
+@media(max-width:560px){.kwUltraGrid{grid-template-columns:1fr}.kwUltra{padding:9px}.kwUltraCard{padding:8px}}
+
 </style>
 </head>
 <body>
@@ -745,6 +767,22 @@ main{padding:4px}
 </div>
 <div id="kwProGlobalStatus" class="kwProStatus" aria-live="polite"></div>
 </section>
+
+<section id="kwUltraPanel" class="kwUltra">
+ <h3>👑 KIỆT WATCH ULTRA • TRUNG TÂM ĐIỀU KHIỂN</h3>
+ <div class="kwUltraGrid">
+  <section class="kwUltraCard"><h4>📡 1. GIÁM SÁT HỆ THỐNG</h4><button id="kwUltraRunMonitor">Kiểm tra toàn hệ thống</button><button id="kwUltraClearLogs">Xóa nhật ký thiết bị</button><div id="kwUltraMonitor" class="kwUltraList">Chưa chạy kiểm tra.</div><div id="kwUltraLogList" class="kwUltraList"></div></section>
+  <section class="kwUltraCard"><h4>🛡️ 2. BẢO MẬT & THIẾT BỊ</h4><button id="kwUltraRefreshDevices">Làm mới thiết bị</button><button id="kwUltraSignOutOthers">Đăng xuất phiên khác (Supabase)</button><div id="kwUltraDevices" class="kwUltraList">Đang tải thiết bị…</div><p class="kwUltraHint">Danh sách thiết bị là hoạt động được KIỆT WATCH ghi nhận, không phải danh sách phiên Auth đầy đủ. Xóa bản ghi thiết bị không tự thu hồi token. Khóa Auth toàn hệ thống cần Edge Function được triển khai an toàn.</p><div id="kwUltraSecurityStatus" class="kwUltraStatus"></div></section>
+  <section class="kwUltraCard"><h4>🎥 3. VIDEO NHÓM NÂNG CAO</h4><button id="kwUltraGrid">Lưới thành viên</button><button id="kwUltraSpeaker">Ưu tiên người nói</button><button id="kwUltraPin">Ghim / bỏ ghim người đang chọn</button><label for="kwUltraBitrate">Chất lượng gửi video</label><select id="kwUltraBitrate"><option value="250000">Tiết kiệm • 250 kbps</option><option value="700000" selected>Cân bằng • 700 kbps</option><option value="1500000">Rõ nét • 1.5 Mbps</option></select><button id="kwUltraApplyBitrate">Áp dụng băng thông</button><div id="kwUltraCallStatus" class="kwUltraStatus">Chưa thay đổi bố cục.</div></section>
+  <section class="kwUltraCard"><h4>💬 4. CHAT ULTRA</h4><p class="kwUltraHint">Tin nhắn mới có thể sửa/xóa ở phía người gửi; trạng thái đã xem được gửi khi thành viên nhận tin. Lịch sử chat hiện vẫn theo phiên phòng Realtime, chưa phải kho lưu trữ dài hạn.</p><div id="kwUltraChatStatus" class="kwUltraStatus">Chưa có hoạt động chat.</div></section>
+  <section class="kwUltraCard"><h4>⏯️ 5. ĐỒNG BỘ VIDEO</h4><button id="kwUltraSyncNow">Đồng bộ ngay</button><button id="kwUltraPlay">Phát</button><button id="kwUltraPause">Tạm dừng</button><div id="kwUltraSyncStatus" class="kwUltraStatus">Đồng bộ phát/tạm dừng/tua dựa trên Broadcast Realtime; video phải hỗ trợ điều khiển trên trình duyệt.</div></section>
+  <section class="kwUltraCard"><h4>👑 6. QTV ULTRA</h4><button id="kwUltraAdminRefresh">Cập nhật bảng QTV</button><button id="kwUltraReports">Mở khu vực báo cáo</button><div id="kwUltraAdminStatus" class="kwUltraStatus">Chỉ tài khoản có vai trò Admin mới xem được công cụ quản trị.</div></section>
+  <section class="kwUltraCard"><h4>📱 7. TRẢI NGHIỆM IPHONE</h4><button id="kwUltraInstall">Hướng dẫn cài ứng dụng</button><button id="kwUltraFullscreen">Toàn màn hình</button><button id="kwUltraTouch">Bật tối ưu thao tác chạm</button><div id="kwUltraMobileStatus" class="kwUltraStatus">Giao diện co giãn theo màn hình; thông báo iPhone thường cần cài PWA từ Safari và cấp quyền.</div></section>
+  <section class="kwUltraCard"><h4>🏆 8. CỘNG ĐỒNG & THÀNH TÍCH</h4><button id="kwUltraLeaderboard">Làm mới bảng xếp hạng</button><button id="kwUltraTournament">Mở giải đấu phòng</button><div id="kwUltraCommunityStatus" class="kwUltraStatus">Dùng hồ sơ, XP, kết quả Caro/Battleship và sự kiện giải đấu đã có.</div></section>
+ </div>
+ <div id="kwUltraGlobalStatus" class="kwUltraStatus" aria-live="polite"></div>
+</section>
+
 <footer>KIỆT WATCH © 2026 • WATCH TOGETHER</footer>
 
 <script>
@@ -2032,6 +2070,18 @@ if(payload.action==="play")v.play().catch(()=>{});
 if(payload.action==="pause")v.pause();
 if(payload.action==="seek"&&Number.isFinite(payload.time))v.currentTime=payload.time;
 })
+
+.on("broadcast",{event:"ultra-video-state"},({payload})=>{
+if(!payload||can("video")||!(currentType==="file"||currentType==="direct"))return;
+const v=$("videoPlayer");const target=Number(payload.time)||0;
+if(Math.abs(v.currentTime-target)>0.8)v.currentTime=target;
+if(payload.paused)v.pause();else v.play().catch(()=>{});
+})
+.on("broadcast",{event:"chat-edit"},({payload})=>{
+if(!payload?.messageId||!payload.text)return;const el=document.querySelector('[data-message-id="'+CSS.escape(payload.messageId)+'"]');if(!el)return;const body=el.querySelector(".messageBody>div");if(body)body.textContent=payload.text;let tag=el.querySelector(".kwEditedTag");if(!tag){tag=document.createElement("small");tag.className="kwEditedTag";el.querySelector(".messageBody")?.appendChild(tag);}if(tag)tag.textContent="đã sửa";
+})
+.on("broadcast",{event:"chat-delete"},({payload})=>{if(payload?.messageId){const el=document.querySelector('[data-message-id="'+CSS.escape(payload.messageId)+'"]');if(el)el.remove();}})
+.on("broadcast",{event:"chat-read"},({payload})=>{if(!payload?.messageId)return;const el=document.querySelector('[data-message-id="'+CSS.escape(payload.messageId)+'"]');if(!el)return;let r=el.querySelector(".kwReadReceipt");if(!r){r=document.createElement("small");r.className="kwReadReceipt";el.querySelector(".messageBody")?.appendChild(r);}if(r)r.textContent="✓ Đã xem"+(payload.readerName?" bởi "+payload.readerName:"");})
 .on("broadcast",{event:"request-video"},async()=>{
 if(can("video")&&currentVideo)await send("video",{video:currentVideo});
 })
@@ -2442,6 +2492,78 @@ finishLogin=async function(user){await kwOldFinishForComplete(user);loadPrefs();
 const oldOnTrackNotify=createPeer;
 const originalAddNotification=startNotificationFeed;
 if("Notification" in window&&Notification.permission==="granted")proMsg("kwNotificationStatus","Thông báo trình duyệt đã được cấp quyền.");
+})();
+
+
+/* KIET WATCH ULTRA RUNTIME */
+(()=>{
+const ulog=[];
+const uEl=id=>document.getElementById(id);
+const uText=(id,msg)=>{const e=uEl(id);if(e)e.textContent=msg;};
+const uRow=(id,msg)=>{const e=uEl(id);if(!e)return;const d=document.createElement("div");d.className="kwUltraRow";d.textContent=msg;e.prepend(d);while(e.children.length>30)e.lastChild.remove();};
+function ultraLog(kind,msg){const row={at:new Date().toLocaleTimeString("vi-VN"),kind,msg:String(msg||"").slice(0,220)};ulog.unshift(row);try{const old=JSON.parse(localStorage.getItem("kw-ultra-logs")||"[]");localStorage.setItem("kw-ultra-logs",JSON.stringify([row,...old].slice(0,40)));}catch(e){}uRow("kwUltraLogList",row.at+" • "+kind+" • "+row.msg);}
+try{(JSON.parse(localStorage.getItem("kw-ultra-logs")||"[]")).slice(0,12).forEach(x=>uRow("kwUltraLogList",x.at+" • "+x.kind+" • "+x.msg));}catch(e){}
+window.addEventListener("error",e=>ultraLog("JS",e.message+" @ "+e.filename+":"+e.lineno));
+window.addEventListener("unhandledrejection",e=>ultraLog("Promise",e.reason?.message||e.reason));
+window.addEventListener("online",()=>ultraLog("Network","Thiết bị đã online"));
+window.addEventListener("offline",()=>ultraLog("Network","Thiết bị mất mạng"));
+uEl("kwUltraClearLogs").onclick=()=>{localStorage.removeItem("kw-ultra-logs");uEl("kwUltraLogList").textContent="Đã xóa nhật ký lưu trên thiết bị.";};
+uEl("kwUltraRunMonitor").onclick=async()=>{
+const e=uEl("kwUltraMonitor");e.innerHTML="";
+const add=(label,ok,detail)=>{const d=document.createElement("div");d.className="kwUltraRow";d.textContent=(ok?"✅ ":"⚠️ ")+label+" • "+detail;e.appendChild(d);};
+add("Internet",navigator.onLine,navigator.onLine?"Online":"Offline");
+add("Trình duyệt",!!window.RTCPeerConnection,navigator.userAgent.includes("iPhone")?"iPhone":"Web");
+let sess=false;try{const r=await db.auth.getSession();sess=!!r.data?.session&&!r.error;add("Supabase Auth",sess,r.error?.message|| (sess?"Đã có phiên":"Chưa đăng nhập"));}catch(x){add("Supabase Auth",false,x.message);}
+add("Realtime",!!channel&&channel.state==="joined",channel?.state||"Chưa vào phòng");
+add("Thành viên",!!roomMembers.size,roomMembers.size+" người đang được ghi nhận trong phòng");
+add("WebRTC",peers.size>0,peers.size+" kết nối ngang hàng");
+let connected=0;for(const pc of peers.values())if(pc.connectionState==="connected")connected++;
+add("Peer kết nối",connected>0,connected+"/"+peers.size+" connected");
+add("Camera",!!cameraOn,cameraOn?"Đang bật":"Đang tắt");
+add("Micro",!!micOn,micOn?"Đang bật":"Đang tắt");
+add("Video",!!currentVideo,currentVideo?.title||"Chưa chọn video");
+add("PWA",!!navigator.serviceWorker?.controller,navigator.serviceWorker?.controller?"Service Worker đang điều khiển":"Chưa được điều khiển");
+ultraLog("Monitor","Đã chạy kiểm tra hệ thống");
+};
+const deviceKey="kw-ultra-device-id";
+let deviceId=localStorage.getItem(deviceKey);
+if(!deviceId){deviceId=(crypto.randomUUID?crypto.randomUUID():("dev-"+Date.now()+"-"+Math.random().toString(36).slice(2)));localStorage.setItem(deviceKey,deviceId);}
+const deviceLabel=()=>{const ua=navigator.userAgent;return /iPhone/i.test(ua)?"iPhone":/iPad/i.test(ua)?"iPad":/Android/i.test(ua)?"Android":/Mac/i.test(ua)?"Mac":/Windows/i.test(ua)?"Windows":"Thiết bị web";};
+async function registerDevice(){if(!authUser)return;try{const payload={user_id:authUser.id,device_id:deviceId,device_label:deviceLabel(),user_agent:navigator.userAgent.slice(0,240),last_seen_at:new Date().toISOString()};const {error}=await db.from("kw_device_sessions").upsert(payload,{onConflict:"user_id,device_id"});if(error)throw error;uText("kwUltraSecurityStatus","Đã cập nhật lần hoạt động của thiết bị này.");}catch(e){uText("kwUltraSecurityStatus","Chưa ghi nhận được thiết bị. Chạy SQL KIỆT WATCH ULTRA trước: "+e.message);ultraLog("Security",e.message);}}
+async function listDevices(){if(!authUser)return uText("kwUltraDevices","Đăng nhập trước.");const el=uEl("kwUltraDevices");el.textContent="Đang tải…";try{let q=db.from("kw_device_sessions").select("device_id,device_label,last_seen_at,created_at").eq("user_id",authUser.id).order("last_seen_at",{ascending:false}).limit(20);const {data,error}=await q;if(error)throw error;el.innerHTML="";(data||[]).forEach(x=>{const d=document.createElement("div");d.className="kwUltraRow";d.textContent=(x.device_id===deviceId?"📱 Thiết bị này • ":"💻 ")+(x.device_label||"Thiết bị")+" • "+new Date(x.last_seen_at).toLocaleString("vi-VN")+(x.device_id===deviceId?" • ĐANG DÙNG":"");el.appendChild(d);});if(!data?.length)el.textContent="Chưa có thiết bị được ghi nhận."; }catch(e){el.textContent="Chưa tải được danh sách. Chạy SQL ULTRA: "+e.message;}}
+uEl("kwUltraRefreshDevices").onclick=listDevices;
+uEl("kwUltraSignOutOthers").onclick=async()=>{if(!authUser||!confirm("Supabase signOut scope others sẽ đăng xuất phiên khác nếu Supabase hỗ trợ; tiếp tục?"))return;try{const {error}=await db.auth.signOut({scope:"others"});if(error)throw error;uText("kwUltraSecurityStatus","Đã gửi yêu cầu Supabase đăng xuất các phiên khác. Kiểm tra lại trên thiết bị còn lại.");}catch(e){uText("kwUltraSecurityStatus","Không thể đăng xuất phiên khác: "+e.message);}};
+const oldUltraFinish=finishLogin;
+finishLogin=async function(user){await oldUltraFinish(user);await registerDevice();await listDevices();};
+setInterval(()=>{if(authUser)registerDevice();},5*60*1000);
+const oldUltraLeave=leaveRoom;
+leaveRoom=async function(){await oldUltraLeave();uText("kwUltraCallStatus","Đã rời phòng.");};
+uEl("kwUltraGrid").onclick=()=>{uEl("cameraGrid").classList.remove("speakerView");document.querySelectorAll(".cameraTile.ultraPinned").forEach(x=>x.classList.remove("ultraPinned"));uText("kwUltraCallStatus","Đang hiển thị dạng lưới.");};
+uEl("kwUltraSpeaker").onclick=()=>{uEl("cameraGrid").classList.add("speakerView");uText("kwUltraCallStatus","Ưu tiên ô đang có chỉ báo người nói.");};
+uEl("kwUltraPin").onclick=()=>{const tile=document.querySelector("#cameraGrid .cameraTile.is-speaking")||uEl("selfTile");if(!tile)return;const was=tile.classList.contains("ultraPinned");document.querySelectorAll(".cameraTile.ultraPinned").forEach(x=>x.classList.remove("ultraPinned"));if(!was)tile.classList.add("ultraPinned");uText("kwUltraCallStatus",was?"Đã bỏ ghim ô camera.":"Đã ghim "+(tile.querySelector("span")?.textContent||"thành viên")+" lên đầu.");};
+uEl("kwUltraApplyBitrate").onclick=async()=>{const rate=Number(uEl("kwUltraBitrate").value);let ok=0,fail=0;for(const pc of peers.values())for(const sender of pc.getSenders()){if(sender.track?.kind!=="video")continue;try{const p=sender.getParameters();if(!p.encodings?.length)p.encodings=[{}];p.encodings[0].maxBitrate=rate;await sender.setParameters(p);ok++;}catch(e){fail++;}}uText("kwUltraCallStatus","Đã áp dụng giới hạn bitrate cho "+ok+" luồng video; không áp dụng được "+fail+". Cần bật camera và có cuộc gọi đang chạy.");};
+const oldSyncControlUltra=syncControl;
+syncControl=function(action){oldSyncControlUltra(action);if(channel&&currentVideo&&can("video"))send("ultra-video-state",{action,time:video.currentTime||0,paused:video.paused,updatedAt:Date.now(),by:authUser?.id||""});};
+uEl("kwUltraSyncNow").onclick=async()=>{if(!channel)return uText("kwUltraSyncStatus","Hãy vào phòng trước.");if(can("video")&&currentVideo){await send("ultra-video-state",{action:"sync",time:video.currentTime||0,paused:video.paused,updatedAt:Date.now(),by:authUser?.id||""});uText("kwUltraSyncStatus","Đã gửi trạng thái phát hiện tại cho phòng.");}else{await send("request-video",{});uText("kwUltraSyncStatus","Đã yêu cầu QTV gửi lại video hiện tại.");}};
+uEl("kwUltraPlay").onclick=()=>{if(!can("video"))return uText("kwUltraSyncStatus","Chỉ QTV có quyền điều khiển video.");video.play().then(()=>syncControl("play")).catch(e=>uText("kwUltraSyncStatus","Trình duyệt chưa cho phát: "+e.message));};
+uEl("kwUltraPause").onclick=()=>{if(!can("video"))return uText("kwUltraSyncStatus","Chỉ QTV có quyền điều khiển video.");video.pause();syncControl("pause");};
+uEl("kwUltraAdminRefresh").onclick=()=>{if(userRole!=="admin")return uText("kwUltraAdminStatus","Chỉ Admin mới được dùng.");kwAdminRefresh();kwAdminRefreshReports();uText("kwUltraAdminStatus","Đã yêu cầu cập nhật số liệu, báo cáo và nhật ký.");};
+uEl("kwUltraReports").onclick=()=>{if(userRole!=="admin")return uText("kwUltraAdminStatus","Chỉ Admin mới được mở.");uEl("kwProAdmin").scrollIntoView({behavior:"smooth",block:"start"});};
+uEl("kwUltraInstall").onclick=()=>{uText("kwUltraMobileStatus","Trên iPhone: mở link bằng Safari → Chia sẻ → Thêm vào Màn hình chính. Sau đó mở biểu tượng KIỆT WATCH và cấp quyền thông báo nếu muốn.");};
+uEl("kwUltraFullscreen").onclick=()=>{const target=uEl("roomSection");if(target?.requestFullscreen)target.requestFullscreen().catch(()=>uText("kwUltraMobileStatus","Toàn màn hình không được hỗ trợ trong trình duyệt này."));else uText("kwUltraMobileStatus","Safari iPhone có thể không hỗ trợ API toàn màn hình cho trang web.");};
+uEl("kwUltraTouch").onclick=()=>{document.body.classList.toggle("kwTouchMode");uText("kwUltraMobileStatus",document.body.classList.contains("kwTouchMode")?"Đã bật vùng thao tác chạm rộng hơn.":"Đã tắt chế độ thao tác chạm.");};
+uEl("kwUltraLeaderboard").onclick=()=>{loadLeaderboard();uText("kwUltraCommunityStatus","Đã yêu cầu làm mới bảng xếp hạng cộng đồng.");};
+uEl("kwUltraTournament").onclick=()=>{const p=uEl("kwTournamentPanel")||uEl("kwFeatureHub");p?.scrollIntoView({behavior:"smooth",block:"center"});uText("kwUltraCommunityStatus","Mở khu vực giải đấu/sự kiện hiện có. Đăng ký và đồng bộ vẫn phụ thuộc phòng Realtime.");};
+const oldUltraAddMessage=addMessage;
+addMessage=function(sender,message,mine,avatar,role,messageId){oldUltraAddMessage(sender,message,mine,avatar,role,messageId);const el=uEl("messages").lastElementChild;if(!el||!messageId)return;el.dataset.messageId=messageId;const body=el.querySelector(".messageBody");if(mine){const edit=document.createElement("button");edit.type="button";edit.textContent="✏️ Sửa";edit.onclick=()=>{const next=prompt("Sửa tin nhắn:",message);if(next===null||!next.trim())return;send("chat-edit",{messageId,text:next.trim().slice(0,500),sender:authUser?.id});const target=el.querySelector(".messageBody>div");if(target)target.textContent=next.trim();let tag=body.querySelector(".kwEditedTag");if(!tag){tag=document.createElement("small");tag.className="kwEditedTag";body.appendChild(tag);}tag.textContent="đã sửa";};body.querySelector(".messageActions")?.appendChild(edit);}
+const del=document.createElement("button");del.type="button";del.textContent="🗑 Xóa";del.onclick=()=>{if(!mine&&!can("chat"))return; if(!confirm("Xóa tin nhắn này khỏi màn hình phòng?"))return;send("chat-delete",{messageId,sender:authUser?.id});el.remove();};body.querySelector(".messageActions")?.appendChild(del);
+if(!mine&&channel){send("chat-read",{messageId,reader:authUser?.id||"",readerName:name});uText("kwUltraChatStatus","Đã gửi tín hiệu đã xem cho tin nhắn mới.");}
+};
+function ultraMessage(id){if(!id)return null;try{return document.querySelector('#messages [data-message-id="'+CSS.escape(id)+'"]');}catch(e){return null;}}
+const oldUltraConnect=connectRoom;
+connectRoom=async function(code,isAdmin){await oldUltraConnect(code,isAdmin);uText("kwUltraCallStatus","Đã vào phòng. Chọn bố cục và chất lượng video.");};
+uEl("kwUltraLeaderboard").title="Làm mới bảng xếp hạng đã có";
+ultraLog("Boot","KIỆT WATCH ULTRA đã khởi chạy.");
 })();
 
 updateCameraUI();
