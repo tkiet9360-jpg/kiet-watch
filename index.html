@@ -4047,5 +4047,37 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   }
 }
 </style>
+
+<style id="kw-admin-rgb-blink-final">
+/* TRUE FLASHING RGB: each saturated color visibly turns bright, then dark */
+#cameraGrid #selfTile.kwAdminTile,
+#cameraGrid #selfTile.qtvTile{
+  border:5px solid #ff1010!important;
+  outline:5px solid #ff1010!important;
+  outline-offset:3px!important;
+  animation:kwAdminTrueBlink 2.1s steps(1,end) infinite!important;
+}
+@keyframes kwAdminTrueBlink{
+  0%,3.56%{border-color:#ff1010!important;outline-color:#ff1010!important;box-shadow:0 0 0 5px #ff1010,0 0 24px 12px #ff1010,0 0 46px 18px #ff1010!important;filter:brightness(1.8) saturate(2)}
+  3.57%,7.13%{border-color:#350000!important;outline-color:#350000!important;box-shadow:none!important;filter:brightness(.72)}
+  7.14%,10.70%{border-color:#ff7900!important;outline-color:#ff7900!important;box-shadow:0 0 0 5px #ff7900,0 0 24px 12px #ff7900,0 0 46px 18px #ff7900!important;filter:brightness(1.8) saturate(2)}
+  10.71%,14.27%{border-color:#351800!important;outline-color:#351800!important;box-shadow:none!important;filter:brightness(.72)}
+  14.28%,17.84%{border-color:#fff000!important;outline-color:#fff000!important;box-shadow:0 0 0 5px #fff000,0 0 24px 12px #fff000,0 0 46px 18px #fff000!important;filter:brightness(1.8) saturate(2)}
+  17.85%,21.41%{border-color:#353000!important;outline-color:#353000!important;box-shadow:none!important;filter:brightness(.72)}
+  21.42%,24.98%{border-color:#00f044!important;outline-color:#00f044!important;box-shadow:0 0 0 5px #00f044,0 0 24px 12px #00f044,0 0 46px 18px #00f044!important;filter:brightness(1.8) saturate(2)}
+  24.99%,28.55%{border-color:#003510!important;outline-color:#003510!important;box-shadow:none!important;filter:brightness(.72)}
+  28.56%,32.12%{border-color:#00ddff!important;outline-color:#00ddff!important;box-shadow:0 0 0 5px #00ddff,0 0 24px 12px #00ddff,0 0 46px 18px #00ddff!important;filter:brightness(1.8) saturate(2)}
+  32.13%,35.69%{border-color:#00313a!important;outline-color:#00313a!important;box-shadow:none!important;filter:brightness(.72)}
+  35.70%,39.26%{border-color:#315bff!important;outline-color:#315bff!important;box-shadow:0 0 0 5px #315bff,0 0 24px 12px #315bff,0 0 46px 18px #315bff!important;filter:brightness(1.8) saturate(2)}
+  39.27%,42.83%{border-color:#101d50!important;outline-color:#101d50!important;box-shadow:none!important;filter:brightness(.72)}
+  42.84%,46.40%{border-color:#e600ff!important;outline-color:#e600ff!important;box-shadow:0 0 0 5px #e600ff,0 0 24px 12px #e600ff,0 0 46px 18px #e600ff!important;filter:brightness(1.8) saturate(2)}
+  46.41%,100%{border-color:#35003a!important;outline-color:#35003a!important;box-shadow:none!important;filter:brightness(.72)}
+}
+@media(prefers-reduced-motion:reduce){
+ #cameraGrid #selfTile.kwAdminTile,#cameraGrid #selfTile.qtvTile{
+  animation:kwAdminTrueBlink 2.1s steps(1,end) infinite!important;
+ }
+}
+</style>
 </body>
 </html>
