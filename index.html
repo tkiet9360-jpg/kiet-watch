@@ -3,7 +3,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="theme-color" content="#09233c">
+<meta name="theme-color" content="#07111f">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -818,6 +818,90 @@ body:not(.kwLoggedIn) .kwPro,
 body:not(.kwLoggedIn) .kwUltra,
 body:not(.kwLoggedIn) #kwProAdmin{display:none!important}
 </style>
+
+<style>
+/* KIET WATCH MODERN UI 2026 — visual-only refresh; preserves existing DOM and handlers */
+:root{color-scheme:dark;--kw-bg:#07111f;--kw-panel:rgba(13,27,46,.82);--kw-line:rgba(164,205,235,.17);--kw-cyan:#6ee7f5;--kw-blue:#70a9ff;--kw-gold:#f5d58a}
+html{background:var(--kw-bg)!important}
+body{
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(36,111,150,.28),transparent 38%),
+  radial-gradient(ellipse at 92% 12%,rgba(94,75,160,.20),transparent 34%),
+  linear-gradient(155deg,#07111f 0%,#0a1b2c 48%,#101a30 100%)!important;
+ color:#edf7ff!important;letter-spacing:.08px
+}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.22;background-image:linear-gradient(rgba(255,255,255,.025) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.025) 1px,transparent 1px);background-size:34px 34px}
+header{
+ position:relative;padding:24px 14px 20px!important;margin:0 auto 14px!important;
+ border-bottom:1px solid rgba(154,210,239,.14);
+ background:linear-gradient(180deg,rgba(8,21,37,.86),rgba(8,21,37,.18));
+}
+header:after{content:"";display:block;width:min(190px,42vw);height:2px;margin:13px auto 0;border-radius:5px;background:linear-gradient(90deg,transparent,var(--kw-cyan),#b4a5ff,transparent);box-shadow:0 0 15px #70dff088}
+header h1{font-size:clamp(25px,5vw,34px)!important;letter-spacing:2.4px!important;font-weight:900;background:linear-gradient(100deg,#fff 15%,#9beeff 52%,#d9c7ff 90%);-webkit-background-clip:text;background-clip:text;color:transparent!important;text-shadow:none!important}
+header p{font-size:10px!important;letter-spacing:3px!important;color:#9dbbd4!important;font-weight:700}
+main{width:min(1240px,100%);padding:12px!important}
+.panel{
+ background:linear-gradient(145deg,rgba(18,37,60,.88),rgba(9,23,41,.90))!important;
+ border:1px solid var(--kw-line)!important;border-radius:20px!important;
+ padding:clamp(12px,2vw,18px)!important;margin-bottom:13px!important;
+ box-shadow:0 14px 36px rgba(0,0,0,.22),inset 0 1px rgba(255,255,255,.055)!important;
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)
+}
+#authPanel,#lobby{max-width:520px!important;margin:20px auto!important}
+#authPanel h2,#lobby h2{font-size:clamp(17px,3vw,21px)!important;letter-spacing:.3px;color:#f0f8ff}
+h2,h3{letter-spacing:.15px}
+label{color:#a9c7df!important;font-weight:650}
+input,select,textarea{
+ background:rgba(3,13,26,.66)!important;border:1px solid rgba(151,196,226,.22)!important;
+ border-radius:12px!important;color:#f4fbff!important;padding:12px 13px!important;
+ box-shadow:inset 0 1px 5px rgba(0,0,0,.2);transition:border-color .18s,box-shadow .18s
+}
+input:focus,select:focus,textarea:focus{border-color:#66d9ed!important;box-shadow:0 0 0 3px rgba(75,205,230,.13)!important;outline:none!important}
+input::placeholder,textarea::placeholder{color:#7895ad!important}
+button{
+ border-radius:12px!important;padding:10px 15px!important;
+ background:linear-gradient(115deg,#8cecf0,#73baff)!important;color:#071a2a!important;
+ border:1px solid rgba(210,250,255,.34)!important;font-weight:850!important;
+ letter-spacing:.2px;box-shadow:0 5px 14px rgba(29,139,183,.18),inset 0 1px rgba(255,255,255,.48)!important;
+ transition:transform .16s ease,filter .16s ease,box-shadow .16s ease
+}
+button:active{transform:translateY(1px) scale(.985)}
+button:disabled{filter:saturate(.45);box-shadow:none!important}
+#logoutBtn{background:rgba(255,255,255,.10)!important;color:#e9f5ff!important;border:1px solid var(--kw-line)!important}
+#roomLayout{gap:14px!important}
+#roomLayout>section,.socialGrid>section,.featureCard,.kwUpgradeCard{
+ border-radius:17px!important;border-color:rgba(155,202,230,.17)!important
+}
+#playerWrap{border-radius:17px!important;box-shadow:0 0 0 1px rgba(133,220,240,.34),0 14px 32px rgba(0,0,0,.42)!important}
+#cameraPanel,#chatPanel{border-radius:19px!important}
+#messages{border-radius:13px}
+.message{border-radius:14px!important;padding:9px 11px!important}
+.memberRow,.socialGrid>section,.featureCard,.kwUpgradeCard{
+ background:linear-gradient(145deg,rgba(31,60,86,.68),rgba(13,31,52,.82))!important;
+ border:1px solid rgba(155,202,230,.16)!important
+}
+.featureHub,#kwUpgradePanel{
+ border-radius:21px!important;border:1px solid rgba(132,211,235,.25)!important;
+ background:linear-gradient(145deg,rgba(16,42,67,.96),rgba(10,24,43,.96))!important
+}
+.featureHub h3,.featureCard h4,.kwUpgradeCard h4{color:#b9edff!important}
+#roomTop .roomTop{border-radius:17px!important;background:linear-gradient(110deg,rgba(17,65,91,.94),rgba(28,49,83,.94))!important;border:1px solid rgba(142,217,238,.25)!important;box-shadow:inset 0 1px rgba(255,255,255,.08),0 8px 20px #0003!important}
+#roomCode{background:rgba(4,17,31,.6)!important;color:#aef2ff!important;border:1px solid rgba(132,219,240,.2)}
+#featureRoomScene{border-radius:18px!important;border-color:rgba(245,213,138,.48)!important}
+#caroPanel,#bshipPanel{border-radius:18px!important}
+hr{border-color:rgba(164,205,235,.15)!important}
+@media(min-width:900px){main{padding:18px!important}#roomLayout{gap:16px!important}.panel{margin-bottom:16px!important}}
+@media(max-width:720px){
+ header{padding:18px 10px 15px!important;margin-bottom:8px!important}
+ main{padding:9px!important}
+ .panel{padding:12px!important;border-radius:17px!important;margin-bottom:10px!important}
+ #authPanel,#lobby{margin:10px auto!important}
+ #roomLayout{gap:10px!important}
+ button{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+</style>
+
 </head>
 <body>
 <header>
