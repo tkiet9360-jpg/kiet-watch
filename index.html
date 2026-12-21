@@ -214,9 +214,9 @@ main{padding:4px}
 <label>Link YouTube</label>
 <input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=...">
 <button id="youtubeBtn" style="width:100%">Phát YouTube</button>
-<label style="display:block;margin-top:9px">Link video trực tiếp MP4</label>
-<input id="directUrl" placeholder="https://example.com/video.mp4">
-<button id="directBtn" style="width:100%">Phát video trực tiếp</button>
+<label style="display:block;margin-top:9px">Link video / trang phim (MP4, M3U8 hoặc link không đuôi)</label>
+<input id="directUrl" placeholder="Dán link phim hoặc link phát video">
+<button id="directBtn" style="width:100%">Thử phát link phim</button>
 <label style="display:block;margin-top:9px">Website có hỗ trợ nhúng</label>
 <input id="websiteUrl" placeholder="https://example.com">
 <button id="websiteBtn" style="width:100%">Mở website</button>
@@ -503,16 +503,31 @@ if(!data||!data.type||!data.url)return;
 hidePlayers();
 $("emptyPlayer").classList.add("hidden");
 currentVideo=data;
-currentType=data.type;
+currentType=data.type==="auto"?"direct":data.type;
 
-if(data.type==="file"||data.type==="direct"){
+if(data.type==="file"||data.type==="direct"||data.type==="auto"){
 const v=$("videoPlayer");
+v.onerror=()=>{
+if(currentVideo!==data)return;
+if(data.type==="auto"){
+// URL không có đuôi vẫn được thử như nguồn video trước; nếu máy chủ trả về trang HTML,
+// chuyển sang iframe. Trang có DRM hoặc chặn nhúng vẫn có thể không phát được.
+currentType="website";
+v.pause();v.removeAttribute("src");v.load();
+v.classList.add("hidden");
+$("websiteFrame").src=data.url;
+$("websiteFrame").classList.remove("hidden");
+$("playerStatus").textContent="Đã thử phát video trực tiếp; đang mở link dưới dạng trang web. Nếu trang chặn nhúng, hãy dùng nguồn video được phép nhúng.";
+}else{
+$("playerStatus").textContent="Không phát được nguồn video. Link có thể không phải link phát trực tiếp, bị chặn, cần đăng nhập hoặc không hỗ trợ định dạng.";
+}
+};
 v.src=data.url;
 v.classList.remove("hidden");
 v.load();
-$("playerStatus").textContent=data.title||"Video đang phát";
+$("playerStatus").textContent=data.title||"Đang thử tải nguồn video...";
 v.play().catch(()=>{
-$("playerStatus").textContent="Nhấn Play để bắt đầu video.";
+$("playerStatus").textContent="Nguồn đã tải. Nhấn Play để bắt đầu; nếu không phát được, kiểm tra quyền truy cập hoặc định dạng link.";
 });
 }else if(data.type==="youtube"){
 const id=youtubeId(data.url);
@@ -523,7 +538,7 @@ $("playerStatus").textContent="Đang phát YouTube";
 }else if(data.type==="website"){
 $("websiteFrame").src=data.url;
 $("websiteFrame").classList.remove("hidden");
-$("playerStatus").textContent="Website đang mở. Một số trang chặn nhúng.";
+$("playerStatus").textContent="Đang mở trang phim. Nếu trang chặn nhúng, KIỆT WATCH không thể ép phát.";
 }
 }
 
@@ -1258,8 +1273,10 @@ say("Đã gửi YouTube cho phòng.");
 };
 $("directBtn").onclick=async()=>{
 const url=$("directUrl").value.trim();
-if(!/^https?:\/\//i.test(url))return say("Link video không hợp lệ.");
-await setRoomVideo({type:"direct",url,title:"Video trực tiếp"});
+if(!/^https?:\/\//i.test(url))return say("Hãy dán link bắt đầu bằng http:// hoặc https://.");
+const knownVideo=/\.(mp4|m4v|mov|webm|ogg|m3u8)(?:[?#].*)?$/i.test(url);
+await setRoomVideo({type:knownVideo?"direct":"auto",url,title:knownVideo?"Nguồn video trực tiếp":"Đang thử link phim"});
+say(knownVideo?"Đã gửi nguồn video cho phòng.":"Đã gửi link. KIỆT WATCH sẽ thử phát video; nếu không phải nguồn video, sẽ thử mở trang phim.");
 };
 $("websiteBtn").onclick=async()=>{
 const url=$("websiteUrl").value.trim();
