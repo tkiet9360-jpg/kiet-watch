@@ -3631,6 +3631,19 @@ style.textContent=`
 #kwMediaChatGroup #messages audio{width:min(100%,260px);min-height:30px;margin-top:4px}
 #kwMediaChatGroup #messages img{max-width:min(100%,220px);height:auto;border-radius:7px}
 #kwMediaChatGroup #messages video{max-width:100%;height:auto;border-radius:7px}
+/* Force truly compact chat bubbles; override older premium !important sizing */
+#kwMediaChatGroup #messages .message{box-sizing:border-box!important;width:fit-content!important;max-width:82%!important;min-width:0!important;padding:3px 6px!important;margin:1px 0!important;gap:4px!important;border-radius:7px!important;font-size:11px!important;line-height:1.2!important;border-width:1px!important;box-shadow:none!important}
+#kwMediaChatGroup #messages .message.mine{max-width:82%!important}
+#kwMediaChatGroup #messages .message .avatar{width:20px!important;height:20px!important;min-width:20px!important;max-width:20px!important}
+#kwMediaChatGroup #messages .messageBody{min-width:0!important;max-width:100%!important;font-size:11px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+#kwMediaChatGroup #messages .messageBody>div{margin:0!important;padding:0!important;font-size:11px!important;line-height:1.2!important}
+#kwMediaChatGroup #messages .message small{font-size:8px!important;line-height:1.1!important;margin:0 0 1px!important}
+#kwMediaChatGroup #messages .messageActions{gap:2px!important;margin-top:2px!important}
+#kwMediaChatGroup #messages .messageActions button{min-height:19px!important;padding:1px 4px!important;font-size:8px!important;line-height:1!important}
+#kwMediaChatGroup #messages .messageReactions{font-size:9px!important;line-height:1.1!important;margin-top:1px!important}
+#kwMediaChatGroup #messages .message audio{width:min(100%,190px)!important;min-height:24px!important;height:28px!important;margin-top:2px!important}
+#kwMediaChatGroup #messages .message img{max-width:min(100%,150px)!important;max-height:130px!important;margin-top:2px!important}
+#kwMediaChatGroup #messages .message video{max-width:min(100%,180px)!important;max-height:130px!important}
 /* Slim lower chat toolbar: keep actions compact and the message area prominent */
 #kwMediaChatGroup #chatPanel #chatModTools{margin:3px 0!important}
 #kwMediaChatGroup #chatPanel #chatModTools button{width:auto!important;max-width:100%;min-height:26px;padding:4px 8px;font-size:10px;line-height:1.15}
