@@ -245,6 +245,52 @@ main{padding:4px}
 .bshipCell:disabled{opacity:1}
 .bshipLegend{font-size:9px;color:#c6eaff;text-align:center;margin-top:6px}
 @media(max-width:520px){.bshipBoards{gap:6px}.bshipBoard{gap:1px;padding:2px}.bshipCell{font-size:9px}}
+
+/* KHUNG TRANG TRÍ RIÊNG CHO KÊNH CHAT */
+#chatPanel{
+ position:relative;
+ border:2px solid #d7ad58;
+ border-radius:16px;
+ background:linear-gradient(145deg,rgba(9,35,58,.94),rgba(8,22,40,.94));
+ box-shadow:0 0 0 1px rgba(255,224,145,.28),0 0 18px rgba(218,166,69,.22),inset 0 0 18px rgba(77,174,221,.10);
+ padding:10px;
+}
+#chatPanel::before{
+ content:"";
+ position:absolute;
+ inset:4px;
+ border:1px solid rgba(255,220,142,.55);
+ border-radius:11px;
+ pointer-events:none;
+}
+#chatPanel h3{
+ position:relative;
+ color:#ffe3a0;
+ text-shadow:0 0 8px rgba(255,190,75,.35);
+ padding:3px 5px 7px;
+ border-bottom:1px solid rgba(230,187,99,.48);
+}
+#chatPanel .myProfile,
+#chatPanel #messages,
+#chatPanel #chatModTools,
+#chatPanel .chatSend,
+#chatPanel #emojiPicker,
+#chatPanel #notice{
+ position:relative;
+}
+#chatPanel #messages{
+ border:1px solid rgba(136,203,235,.30);
+ border-radius:10px;
+ background:rgba(1,13,28,.32);
+ padding:7px;
+}
+#chatPanel .chatSend{
+ padding:5px;
+ border:1px solid rgba(230,187,99,.42);
+ border-radius:11px;
+ background:rgba(255,255,255,.055);
+}
+
 </style>
 </head>
 <body>
