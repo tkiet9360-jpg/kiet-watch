@@ -1197,6 +1197,8 @@ button{white-space:normal;line-height:1.25}
  #cameraGrid .cameraTile.qtvTile.is-speaking{animation:none!important;outline:2px solid #dff8ff!important}
 }
 
+/* Admin tag sits inline with the owner name, inheriting the exact same compact type size */
+#cameraGrid #selfTile.kwAdminTile>span.qtvName::after{content:" · ADMIN";font:inherit;font-size:inherit;line-height:inherit;letter-spacing:inherit;color:#ffe7a6;text-shadow:inherit;white-space:nowrap}
 </style>
 
 <style>
@@ -1854,7 +1856,7 @@ function avatarKey(){return "kw_avatar_"+name.trim().toLowerCase()}
 function can(permission){return userRole==="admin"||!!userPermissions[permission]}
 function updatePermissionUI(){
 $("accountLabel").textContent=authUser?.email||"Chưa đăng nhập";
-$("roleLabel").textContent=userRole==="admin"?"ADMIN":userRole==="moderator"?"QUẢN TRỊ VIÊN":"THÀNH VIÊN";$("selfLabel").classList.toggle("qtvName",userRole==="admin"||userRole==="moderator");
+$("roleLabel").textContent=userRole==="admin"?"ADMIN":userRole==="moderator"?"QUẢN TRỊ VIÊN":"THÀNH VIÊN";$("selfLabel").classList.toggle("qtvName",userRole==="admin"||userRole==="moderator");$("selfTile").classList.toggle("kwAdminTile",userRole==="admin");
 $("qtvManager").classList.toggle("hidden",userRole!=="admin");
 $("adminPanel").classList.toggle("hidden",!can("video"));
 $("chatModTools").classList.toggle("hidden",!can("chat"));
