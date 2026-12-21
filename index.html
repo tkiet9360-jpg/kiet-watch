@@ -751,6 +751,15 @@ label{color:#e3f8ff}
  #featureRoomScene:before{animation:none}
 }
 
+
+/* VOICE CHAT + VOICE MESSAGE UI */
+#voiceRecordBtn{background:linear-gradient(135deg,#9b6b19,#f3d27b);color:#17263b;border:1px solid #ffe6a0;border-radius:12px;padding:9px 10px;font-weight:800;white-space:nowrap;touch-action:none;user-select:none;-webkit-user-select:none}
+#voiceRecordBtn.recording{background:linear-gradient(135deg,#b51f35,#ff7180);color:white;box-shadow:0 0 0 4px #ff657044,0 0 18px #ff6570;animation:kwVoicePulse .8s infinite alternate}
+@keyframes kwVoicePulse{to{filter:brightness(1.25);transform:scale(1.03)}}
+.kwVoiceAudio{display:block;width:min(260px,100%);height:38px;margin-top:6px}
+.kwVoiceLabel{font-size:11px;color:#ffe6a0;font-weight:700;margin:5px 0}
+#micBtn{border:1px solid #ffe09a}
+@media(max-width:520px){#voiceRecordBtn{font-size:10px;padding:8px 7px}.chatSend{gap:4px}.kwVoiceAudio{max-width:220px}}
 </style>
 </head>
 <body>
@@ -1040,6 +1049,7 @@ label{color:#e3f8ff}
 <div id="chatModTools" class="hidden" style="margin:6px 0"><button id="clearChatBtn" style="background:#ffd0d0;color:#401010;width:100%">🧹 XÓA TIN NHẮN TRONG PHÒNG</button></div>
 <div class="chatSend">
 <button id="emojiBtn" type="button">😊</button>
+<button id="voiceRecordBtn" type="button" aria-label="Giữ để ghi âm tin nhắn thoại">🎙️ Giữ để nói</button>
 <input id="chatInput" maxlength="500" placeholder="Nhập tin nhắn...">
 <button id="sendBtn">Gửi</button>
 </div>
@@ -1514,7 +1524,14 @@ body.className="messageBody";
 const senderEl=document.createElement("small");
 senderEl.textContent=sender;if(role==="admin"||role==="moderator")senderEl.classList.add("qtvSender");
 const messageEl=document.createElement("div");
-messageEl.textContent=message;
+if(typeof message==="string"&&message.startsWith("KWVOICE|")){
+ const parts=message.split("|");
+ const duration=Math.max(0,Number(parts[1])||0);
+ const audioUrl=parts.slice(2).join("|");
+ const audio=document.createElement("audio");audio.controls=true;audio.preload="metadata";audio.src=audioUrl;audio.className="kwVoiceAudio";audio.setAttribute("aria-label","Tin nhắn thoại");
+ const voiceLabel=document.createElement("div");voiceLabel.className="kwVoiceLabel";voiceLabel.textContent="🎧 Tin nhắn thoại"+(duration?" • "+duration+" giây":"");
+ messageEl.appendChild(voiceLabel);messageEl.appendChild(audio);
+}else{messageEl.textContent=message;}
 body.appendChild(senderEl);
 body.appendChild(messageEl);
 const actions=document.createElement("div");actions.className="messageActions";
@@ -2483,6 +2500,40 @@ const id="msg-"+Date.now()+"-"+Math.random().toString(36).slice(2,8);addMessage(
 await send("chat",{id,name,message:msg,avatar:myAvatar,role:userRole,senderId:authUser?.id||""});
 }
 $("sendBtn").onclick=sendChat;
+
+/* TIN NHẮN THOẠI: nhấn giữ để ghi âm, thả tay để tải lên và gửi vào chat. */
+let kwVoiceRecorder=null,kwVoiceStream=null,kwVoiceChunks=[],kwVoiceStartedAt=0,kwVoicePointer=null;
+const kwVoiceButton=$("voiceRecordBtn");
+async function kwStartVoiceRecording(e){
+ if(!kwVoiceButton||kwVoiceRecorder||!channel||!authUser)return say("Hãy đăng nhập và vào phòng trước khi ghi âm.");
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return say("Trình duyệt chưa hỗ trợ ghi âm. Hãy mở KIỆT WATCH bằng Safari/HTTPS.");
+ e?.preventDefault?.();kwVoicePointer=e?.pointerId??null;kwVoiceButton.classList.add("recording");kwVoiceButton.textContent="🔴 Đang ghi âm • thả để gửi";
+ try{
+  kwVoiceStream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+  const types=["audio/mp4;codecs=mp4a.40.2","audio/mp4","audio/webm;codecs=opus","audio/webm"];
+  const mimeType=types.find(t=>MediaRecorder.isTypeSupported?.(t))||"";
+  kwVoiceRecorder=new MediaRecorder(kwVoiceStream,mimeType?{mimeType}:undefined);kwVoiceChunks=[];kwVoiceStartedAt=Date.now();
+  kwVoiceRecorder.ondataavailable=ev=>{if(ev.data&&ev.data.size)kwVoiceChunks.push(ev.data);};
+  kwVoiceRecorder.onerror=ev=>{console.error("Voice recorder:",ev.error);say("Ghi âm bị lỗi.");};
+  kwVoiceRecorder.onstop=async()=>{
+   const rec=kwVoiceRecorder;const chunks=kwVoiceChunks.slice();const elapsed=Math.max(1,Math.round((Date.now()-kwVoiceStartedAt)/1000));const mime=rec?.mimeType||chunks[0]?.type||"audio/mp4";
+   if(kwVoiceStream)kwVoiceStream.getTracks().forEach(t=>t.stop());kwVoiceStream=null;kwVoiceRecorder=null;kwVoiceChunks=[];kwVoiceButton.classList.remove("recording");kwVoiceButton.textContent="🎙️ Giữ để nói";
+   try{
+    const blob=new Blob(chunks,{type:mime});if(!blob.size)return say("Không thu được âm thanh. Thử ghi lại nhé.");if(blob.size>5*1024*1024)return say("Tin nhắn thoại tối đa 5 MB. Hãy ghi ngắn hơn.");
+    const ext=mime.includes("mp4")?"m4a":"webm";const path="chat/voice/"+authUser.id+"/"+Date.now()+"-"+Math.random().toString(36).slice(2,8)+"."+ext;
+    const {data,error}=await db.storage.from(BUCKET).upload(path,blob,{cacheControl:"3600",contentType:mime,upsert:false});if(error)throw error;
+    const url=db.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl;const msgId="voice-"+Date.now();const message="KWVOICE|"+elapsed+"|"+url;
+    const ok=await send("chat",{id:msgId,name,message,avatar:myAvatar,role:userRole,senderId:authUser?.id||""});if(ok)addMessage(name,message,true,myAvatar,userRole,msgId);say(ok?"Đã gửi tin nhắn thoại.":"Không gửi được tin nhắn thoại vào phòng.");
+   }catch(err){console.error("Voice upload:",err);say("Không gửi được file thoại: "+(err.message||"Kiểm tra quyền Storage của bucket."));}
+  };
+  kwVoiceRecorder.start();
+ }catch(err){console.error(err);if(kwVoiceStream)kwVoiceStream.getTracks().forEach(t=>t.stop());kwVoiceStream=null;kwVoiceRecorder=null;kwVoiceButton.classList.remove("recording");kwVoiceButton.textContent="🎙️ Giữ để nói";say("Không mở được micro để ghi âm: "+(err.message||err.name));}
+}
+function kwStopVoiceRecording(e){if(!kwVoiceRecorder||kwVoiceRecorder.state==="inactive")return;if(kwVoicePointer!==null&&e?.pointerId!==undefined&&e.pointerId!==kwVoicePointer)return;kwVoicePointer=null;try{kwVoiceRecorder.stop();}catch(err){console.warn(err);}}
+kwVoiceButton?.addEventListener("pointerdown",kwStartVoiceRecording);
+kwVoiceButton?.addEventListener("pointerup",kwStopVoiceRecording);
+kwVoiceButton?.addEventListener("pointercancel",kwStopVoiceRecording);
+kwVoiceButton?.addEventListener("lostpointercapture",kwStopVoiceRecording);
 $("chatInput").onkeydown=e=>{
 if(e.key==="Enter"){e.preventDefault();sendChat();}
 };
