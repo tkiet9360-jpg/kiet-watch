@@ -1,6 +1,76 @@
-const CACHE_NAME="kiet-watch-shell-v3";
+const CACHE_NAME="kiet-watch-shell-v4";
 const APP_SHELL=["./","./index.html","./manifest.json","./icons/icon-192.svg","./icons/icon-512.svg"];
-self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(APP_SHELL)).then(()=>self.skipWaiting()));});
-self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("kiet-watch-shell-")&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
-self.addEventListener("message",event=>{if(event.data?.type==="SKIP_WAITING")self.skipWaiting();});
-self.addEventListener("fetch",event=>{const request=event.request;if(request.method!=="GET")return;const url=new URL(request.url);if(url.origin!==self.location.origin)return;if(request.mode==="navigate"){event.respondWith(fetch(request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put("./index.html",copy));}return response;}).catch(async()=>{const cached=await caches.match("./index.html");return cached||new Response("KIỆT WATCH đang ngoại tuyến. Hãy kết nối mạng rồi tải lại.",{status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}});}));return;}event.respondWith(caches.match(request).then(cached=>{const network=fetch(request).then(response=>{if(response.ok){const copy=response.clone();caches.open(CACHE_NAME).then(cache=>cache.put(request,copy));}return response;}).catch(()=>cached);return cached||network;}));});
+
+self.addEventListener("install",event=>{
+  event.waitUntil(
+    caches.open(CACHE_NAME)
+      .then(cache=>cache.addAll(APP_SHELL))
+      .then(()=>self.skipWaiting())
+  );
+});
+
+self.addEventListener("activate",event=>{
+  event.waitUntil(
+    caches.keys()
+      .then(keys=>Promise.all(
+        keys.filter(key=>key.startsWith("kiet-watch-shell-")&&key!==CACHE_NAME)
+          .map(key=>caches.delete(key))
+      ))
+      .then(()=>self.clients.claim())
+  );
+});
+
+self.addEventListener("message",event=>{
+  if(event.data?.type==="SKIP_WAITING")self.skipWaiting();
+});
+
+self.addEventListener("fetch",event=>{
+  const request=event.request;
+  if(request.method!=="GET")return;
+  const url=new URL(request.url);
+  if(url.origin!==self.location.origin)return;
+
+  const isNavigation=request.mode==="navigate";
+  const isCode=request.destination==="script"||request.destination==="style"||
+    /\.(?:js|css)$/i.test(url.pathname);
+
+  // Luôn ưu tiên bản mới từ máy chủ cho trang, JavaScript và CSS.
+  // Chỉ dùng bản cache khi thiết bị mất mạng.
+  if(isNavigation||isCode){
+    event.respondWith((async()=>{
+      try{
+        const response=await fetch(request,{cache:"no-cache"});
+        if(response.ok){
+          const cache=await caches.open(CACHE_NAME);
+          await cache.put(request,response.clone());
+        }
+        return response;
+      }catch(error){
+        const cached=await caches.match(request);
+        if(cached)return cached;
+        if(isNavigation){
+          const shell=await caches.match("./index.html");
+          if(shell)return shell;
+        }
+        return new Response(
+          isNavigation?"KIỆT WATCH đang ngoại tuyến. Hãy kết nối mạng rồi tải lại.":"Tài nguyên tạm thời không khả dụng khi ngoại tuyến.",
+          {status:503,headers:{"Content-Type":"text/plain; charset=utf-8"}}
+        );
+      }
+    })());
+    return;
+  }
+
+  // Tài nguyên tĩnh khác: hiển thị cache ngay, đồng thời cập nhật cache nền.
+  event.respondWith((async()=>{
+    const cached=await caches.match(request);
+    const network=fetch(request).then(async response=>{
+      if(response.ok){
+        const cache=await caches.open(CACHE_NAME);
+        await cache.put(request,response.clone());
+      }
+      return response;
+    }).catch(()=>null);
+    return cached||await network||new Response("",{status:504});
+  })());
+});
