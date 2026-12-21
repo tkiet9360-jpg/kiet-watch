@@ -4079,5 +4079,23 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  }
 }
 </style>
+
+<style id="kw-camera-expand-button-compact">
+/* Compact camera expand/shrink control; keep touch target usable */
+#cameraGrid .cameraTile .tileExpand,
+#cameraGrid .cameraTile.expanded .tileExpand{
+  min-width:0!important;
+  width:auto!important;
+  min-height:24px!important;
+  height:24px!important;
+  padding:2px 6px!important;
+  font-size:9px!important;
+  line-height:1!important;
+  border-radius:6px!important;
+  top:5px!important;
+  right:5px!important;
+  letter-spacing:0!important;
+}
+</style>
 </body>
 </html>
