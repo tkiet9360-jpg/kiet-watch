@@ -48,7 +48,7 @@ label{font-size:11px;color:#bdeaff}
 #emptyPlayer h3{font-size:15px;margin:6px}
 #emptyPlayer p{font-size:11px;margin:3px}
 #playerStatus{font-size:10px;color:#bdeaff;margin:6px 0}
-#messages{height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:2px}
+#messages{height:220px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;display:flex;flex-direction:column;gap:5px}
 #roomPresence{font-size:10px;color:#bdeaff;margin-left:auto;margin-right:5px}
 .chatUnread{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:20px;background:#b87918;color:#fff;font-size:10px;animation:unreadPulse 1s infinite alternate}
 @keyframes unreadPulse{to{box-shadow:0 0 12px #ffd45c;filter:brightness(1.25)}}
@@ -134,6 +134,8 @@ label{font-size:11px;color:#bdeaff}
   pointer-events:none;
   transition:background .15s,border-color .15s,color .15s,box-shadow .15s;
 }
+.micIndicator.mic-disabled{color:#9aa9b5;background:#172b3beF;border-color:#ffffff45;opacity:.78}
+.micIndicator.mic-enabled{color:#d9fff0;background:#123b32;border-color:#45d69a;opacity:1}
 .micIndicator.speaking{
   color:#fff;
   background:#087f42;
@@ -230,7 +232,7 @@ main{padding:4px}
 #roomLayout{grid-template-columns:1fr;gap:5px}
 .panel{padding:8px;margin-bottom:5px;border-radius:11px}
 #playerWrap{border-radius:9px}
-#messages{height:175px}
+#messages{height:175px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 #chatPanel{padding:8px}
 #emojiPicker{grid-template-columns:repeat(8,minmax(0,1fr))}
 #emojiPicker button{font-size:19px;padding:5px 1px}
@@ -1517,12 +1519,24 @@ return null;
 }
 }
 
-function setMicIndicator(target,active){
+function getMicIndicator(target){
 const tile=target?.tile||target;
-const indicator=tile?.querySelector?.(".micIndicator");
+return target?.micIndicator||tile?.parentElement?.querySelector?.(":scope > .micIndicator")||tile?.querySelector?.(".micIndicator")||null;
+}
+function setMicAvailability(target,enabled,label){
+const indicator=getMicIndicator(target);
+if(!indicator)return;
+indicator.classList.toggle("mic-enabled",!!enabled);
+indicator.classList.toggle("mic-disabled",!enabled);
+if(!enabled)indicator.classList.remove("speaking");
+indicator.title=label||(enabled?"Micro đã bật":"Micro đang tắt");
+indicator.setAttribute("aria-label",indicator.title);
+}
+function setMicIndicator(target,active){
+const indicator=getMicIndicator(target);
 if(!indicator)return;
 indicator.classList.toggle("speaking",!!active);
-indicator.title=active?"Đang nói":"Micro đang im lặng";
+indicator.title=active?"Micro đang thu giọng nói":(indicator.classList.contains("mic-enabled")?"Micro đã bật • Chưa phát hiện giọng nói":"Micro đang tắt");
 }
 
 function stopSpeechMeter(key){
@@ -1891,6 +1905,9 @@ $("chatStickerBtn").onclick=()=>{
  $("chatInput").value=($("chatInput").value+" "+sticker).trim();$("chatInput").focus();
 };
 function addMessage(sender,message,mine,avatar,role,messageId){
+const messageList=$("messages");
+const wasNearBottom=messageList.scrollHeight-messageList.scrollTop-messageList.clientHeight<48;
+const shouldAutoScroll=!!mine||wasNearBottom;
 const el=document.createElement("div");
 el.className="message"+(mine?" mine":"")+(role==="admin"||role==="moderator"?" qtvMessage":"")+(mine?"":" newMessage");
 el.dataset.messageId=messageId||("msg-"+Date.now()+"-"+Math.random().toString(36).slice(2,8));
@@ -1919,8 +1936,8 @@ const reply=document.createElement("button");reply.type="button";reply.textConte
 body.appendChild(actions);
 el.appendChild(img);
 el.appendChild(body);
-$("messages").appendChild(el);
-$("messages").scrollTop=$("messages").scrollHeight;
+messageList.appendChild(el);
+if(shouldAutoScroll)messageList.scrollTop=messageList.scrollHeight;
 if(mine){unreadChat=0;updateUnread();}
 }
 
@@ -1971,6 +1988,9 @@ const cameraBtn=$("cameraBtn");
 const micBtn=$("micBtn");
 cameraBtn.textContent=cameraBusy?"⏳ ĐANG MỞ CAMERA...":(cameraOn?"📷 TẮT CAMERA":"📷 BẬT CAMERA");
 micBtn.textContent=micBusy?"⏳ ĐANG MỞ MICRO...":(micOn?"🎙️ TẮT MICRO":"🎙️ BẬT MICRO");
+micBtn.setAttribute("aria-pressed",micOn?"true":"false");
+micBtn.setAttribute("aria-label",micBusy?"Đang mở micro":(micOn?"Tắt micro":"Bật micro"));
+setMicAvailability($("selfTile"),micOn,micBusy?"Đang mở micro":(micOn?"Micro đã bật":"Micro đang tắt"));
 $("screenBtn").textContent=screenSharing?"🛑 DỪNG CHIẾU MÀN HÌNH":"📱 CHIA SẺ MÀN HÌNH";
 $("cameraStatus").textContent=
 "Camera: "+(cameraOn?"Đang bật":"Đang tắt")+
@@ -2142,10 +2162,13 @@ item.video.srcObject=remoteStream;
 
 /* PHÂN TÍCH ÂM THANH CỦA THÀNH VIÊN TỪ XA */
 if(incoming.kind==="audio"){
+setMicAvailability(item,true,"Micro thành viên đã kết nối");
 startSpeechMeter("remote:"+id,remoteStream,item);
+incoming.onmute=()=>setMicAvailability(item,true,"Âm thanh thành viên đang gián đoạn");
+incoming.onunmute=()=>setMicAvailability(item,true,"Micro thành viên đã kết nối");
 incoming.onended=()=>{
 stopSpeechMeter("remote:"+id);
-setMicIndicator(item,false);
+setMicAvailability(item,false,"Micro thành viên đã ngắt");
 };
 }
 
@@ -2361,7 +2384,12 @@ track.enabled=true;
 if(micStream)micStream.getTracks().forEach(t=>t.stop());
 micStream=stream;
 micOn=true;
-stream.getAudioTracks().forEach(track=>{track.onended=()=>{if(micStream!==stream)return;micStream=null;micOn=false;stopSpeechMeter("self");setMicIndicator($("selfTile"),false);updatePeerTracks();updateCameraUI();say("Micro đã ngắt. Hãy kiểm tra quyền hoặc chọn lại thiết bị.");};});
+setMicAvailability($("selfTile"),true,"Micro đã bật • Đang chờ giọng nói");
+stream.getAudioTracks().forEach(track=>{
+track.onmute=()=>{if(micStream===stream)setMicAvailability($("selfTile"),true,"Micro đang tạm ngắt tín hiệu");};
+track.onunmute=()=>{if(micStream===stream)setMicAvailability($("selfTile"),true,"Micro đã bật • Đang chờ giọng nói");};
+track.onended=()=>{if(micStream!==stream)return;micStream=null;micOn=false;stopSpeechMeter("self");setMicAvailability($("selfTile"),false,"Micro đã ngắt");updatePeerTracks();updateCameraUI();say("Micro đã ngắt. Hãy kiểm tra quyền hoặc chọn lại thiết bị.");};
+});
 await refreshMediaDevices();
 
 /* ĐO GIỌNG NÓI CỦA CHÍNH MÌNH */
@@ -2374,7 +2402,7 @@ say("🎙️ Micro đã bật. Khi nói, biểu tượng micro sẽ sáng xanh."
 console.error("Micro error:",e);
 micOn=false;
 stopSpeechMeter("self");
-setMicIndicator($("selfTile"),false);
+setMicAvailability($("selfTile"),false,"Không mở được micro");
 if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
 updateCameraUI();
 if(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"){
@@ -2391,7 +2419,7 @@ updateCameraUI();
 async function stopMic(){
 micOn=false;
 stopSpeechMeter("self");
-setMicIndicator($("selfTile"),false);
+setMicAvailability($("selfTile"),false,"Micro đang tắt");
 if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
 await updatePeerTracks();
 updateCameraUI();
@@ -2496,6 +2524,14 @@ if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn"))emojiPicker.classLi
 function renderRoomPresence(){const el=$("roomPresence");if(el)el.textContent="🟢 Đang kết nối • "+roomMembers.size+" người";}
 let unreadChat=0;
 function updateUnread(){const el=$("chatUnread");if(!el)return;el.textContent=unreadChat+" tin mới";el.classList.toggle("hidden",unreadChat<1);}
+$("messages").addEventListener("scroll",()=>{
+const list=$("messages");
+if(list.scrollHeight-list.scrollTop-list.clientHeight<36){unreadChat=0;updateUnread();}
+},{passive:true});
+$("chatInput").addEventListener("focus",()=>{
+const list=$("messages");
+if(list.scrollHeight-list.scrollTop-list.clientHeight<48){unreadChat=0;updateUnread();}
+});
 function renderGameHistory(){const el=$("gameHistory");if(!el)return;let rows=[];try{rows=JSON.parse(localStorage.getItem("kw-game-history-"+(room||""))||"[]");}catch(e){}el.innerHTML="";if(!rows.length){el.textContent="Chưa có kết quả trận đấu trên thiết bị này.";return;}rows.slice(-8).reverse().forEach(x=>{const row=document.createElement("div");row.className="historyRow";const left=document.createElement("span");left.textContent=x.game+" • "+x.result;const right=document.createElement("span");right.textContent=x.time;row.append(left,right);el.appendChild(row);});}
 function recordGameResult(game,result,key){if(!result||!room)return;const guard="kw-result-"+room+"-"+key;try{if(localStorage.getItem(guard))return;localStorage.setItem(guard,"1");let rows=JSON.parse(localStorage.getItem("kw-game-history-"+room)||"[]");rows.push({game,result,time:new Date().toLocaleString("vi-VN")});localStorage.setItem("kw-game-history-"+room,JSON.stringify(rows.slice(-30)));renderGameHistory();if(authUser&&(game==="Caro"?["X","O"].includes(caroMark):!!bshipSide)){const outcome=result==="Hòa"?"draw":(result.includes(name)?"win":(game==="Caro"&&result.includes(caroMark)?"win":"loss"));db.from("kw_game_results").insert({user_id:authUser.id,display_name:name||$("profileNameInput").value||"Người xem",game,outcome,room_code:room}).then(({error})=>{if(error)console.warn("Chưa lưu bảng xếp hạng:",error.message);else loadLeaderboard();});}}catch(e){console.warn("Không lưu được lịch sử trận",e);}}
 function renderMembers(){
@@ -2686,7 +2722,19 @@ channel=db.channel("kiet-watch-"+code,{config:{broadcast:{self:false}}});
 
 channel
 .on("broadcast",{event:"chat"},({payload})=>{
-if(payload){if(payload.avatar)avatarByName[payload.name]=payload.avatar;addMessage(payload.name,payload.message,false,payload.avatar,payload.role,payload.id);const chatNode=document.querySelector('[data-message-id="'+CSS.escape(payload.id||"")+'"]');if(chatNode)chatNode.dataset.ownerId=payload.senderId||"";unreadChat++;updateUnread();if(payload.role==="admin"||payload.role==="moderator")say("👑 QTV "+payload.name+": "+payload.message);if(document.hidden&&"Notification" in window&&Notification.permission==="granted")new Notification("KIỆT WATCH • "+(payload.name||"Tin nhắn"),{body:payload.message||"Bạn có tin nhắn mới."});}
+if(payload){
+if(payload.avatar)avatarByName[payload.name]=payload.avatar;
+const messageList=$("messages");
+const wasNearBottom=messageList.scrollHeight-messageList.scrollTop-messageList.clientHeight<48;
+const chatRect=$("chatPanel").getBoundingClientRect();
+const chatInView=!document.hidden&&chatRect.bottom>0&&chatRect.top<window.innerHeight;
+addMessage(payload.name,payload.message,false,payload.avatar,payload.role,payload.id);
+const chatNode=document.querySelector('[data-message-id="'+CSS.escape(payload.id||"")+'"]');
+if(chatNode)chatNode.dataset.ownerId=payload.senderId||"";
+if(!chatInView||!wasNearBottom){unreadChat++;updateUnread();}
+if(payload.role==="admin"||payload.role==="moderator")say("👑 QTV "+payload.name+": "+payload.message);
+if(document.hidden&&"Notification" in window&&Notification.permission==="granted")new Notification("KIỆT WATCH • "+(payload.name||"Tin nhắn"),{body:payload.message||"Bạn có tin nhắn mới."});
+}
 })
 .on("broadcast",{event:"profile"},({payload})=>{
 if(!payload||!payload.name)return;
