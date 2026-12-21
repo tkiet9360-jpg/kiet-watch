@@ -74,7 +74,22 @@ create policy "kw_friendships_read_participants" on public.kw_friendships for se
 drop policy if exists "kw_friendships_request_own" on public.kw_friendships;
 create policy "kw_friendships_request_own" on public.kw_friendships for insert to authenticated with check (auth.uid() = requester_id);
 drop policy if exists "kw_friendships_update_addressee" on public.kw_friendships;
-create policy "kw_friendships_update_addressee" on public.kw_friendships for update to authenticated using (auth.uid() = addressee_id) with check (auth.uid() = addressee_id);
+create policy "kw_friendships_update_addressee" on public.kw_friendships for update to authenticated using (auth.uid() = addressee_id and status = 'pending') with check (auth.uid() = addressee_id and status in ('accepted','declined'));
+
+create or replace function public.kw_guard_friendship_update()
+returns trigger language plpgsql as $
+begin
+  if new.requester_id <> old.requester_id or new.addressee_id <> old.addressee_id then
+    raise exception 'Friendship participants cannot be changed';
+  end if;
+  if auth.uid() <> old.addressee_id or old.status <> 'pending' or new.status not in ('accepted','declined') then
+    raise exception 'Only the recipient can accept or decline a pending request';
+  end if;
+  return new;
+end;
+$;
+drop trigger if exists kw_friendships_guard_update on public.kw_friendships;
+create trigger kw_friendships_guard_update before update on public.kw_friendships for each row execute function public.kw_guard_friendship_update();
 
 drop policy if exists "kw_notifications_read_own" on public.kw_notifications;
 create policy "kw_notifications_read_own" on public.kw_notifications for select to authenticated using (auth.uid() = recipient_id);
