@@ -418,7 +418,7 @@ const peerRestarting=new Set();
 /* BỘ PHÂN TÍCH ÂM THANH ĐỂ NHẬN DIỆN NGƯỜI ĐANG NÓI */
 let speechAudioContext=null;
 const speechMeters=new Map();
-const SPEECH_THRESHOLD=0.035;
+const SPEECH_THRESHOLD=0.012;
 
 function getSpeechAudioContext(){
 try{
@@ -466,6 +466,7 @@ return;
 const ctx=getSpeechAudioContext();
 if(!ctx)return;
 try{
+if(ctx.state==="suspended")ctx.resume().catch(e=>console.warn("Audio meter resume:",e));
 const audioStream=new MediaStream(audioTracks);
 const source=ctx.createMediaStreamSource(audioStream);
 const analyser=ctx.createAnalyser();
@@ -948,7 +949,10 @@ const item=makeTile(id,label,role||peerRoles[id]||"member");
 const remoteStream=new MediaStream();
 item.video.autoplay=true;
 item.video.playsInline=true;
+item.video.setAttribute("playsinline","");
 item.video.muted=false;
+item.video.volume=1;
+item.tile.title="Chạm vào ô thành viên để bật/nghe âm thanh trên iPhone";
 item.tile.onclick=()=>playRemoteTile(item);
 
 pc.ontrack=e=>{
@@ -1167,7 +1171,7 @@ try{
 let stream;
 try{
 stream=await navigator.mediaDevices.getUserMedia({
-audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:true},
 video:false
 });
 }catch(firstError){
