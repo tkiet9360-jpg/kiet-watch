@@ -986,6 +986,126 @@ button{white-space:normal;line-height:1.25}
  #adminPanel>#notice{grid-column:1}
 }
 
+
+/* PLAY TOGETHER 3D — GAME AREA RESKIN (CSS only; game logic/IDs untouched) */
+#caroPanel,#bshipPanel{
+ position:relative;isolation:isolate;overflow:hidden;
+ border:1px solid rgba(255,239,177,.72)!important;
+ border-radius:22px!important;
+ padding:16px!important;
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(255,255,255,.34),transparent 35%),
+  radial-gradient(ellipse at 92% 8%,rgba(255,224,132,.22),transparent 28%),
+  linear-gradient(160deg,#72d5dc 0%,#319eaa 34%,#17647b 72%,#10435d 100%)!important;
+ box-shadow:0 7px 0 #0b3e55,0 13px 24px #00172588,inset 0 2px 0 #ffffff66!important;
+}
+#caroPanel:before,#bshipPanel:before{
+ content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 18% 82%,#d8f6a855 0 7%,transparent 7.5%),
+  radial-gradient(ellipse at 85% 88%,#d8f6a844 0 9%,transparent 9.5%),
+  linear-gradient(180deg,transparent 0 72%,rgba(9,73,75,.28) 100%);
+}
+#caroPanel:after{
+ content:"☁️　　　　　　　　　🌴";
+ position:absolute;right:13px;top:13px;z-index:-1;
+ font-size:clamp(17px,4vw,25px);opacity:.72;pointer-events:none;
+}
+#bshipPanel:after{
+ content:"☁️　⛵";
+ position:absolute;right:13px;top:13px;z-index:-1;
+ font-size:clamp(17px,4vw,25px);opacity:.78;pointer-events:none;
+}
+#caroPanel h3,#bshipPanel h3{
+ position:relative;display:flex;align-items:center;gap:8px;
+ width:fit-content;max-width:calc(100% - 76px);
+ margin:0 0 10px!important;padding:8px 12px;
+ color:#fff9d9!important;font-size:clamp(14px,3.5vw,17px)!important;
+ letter-spacing:.45px;text-shadow:0 2px 3px #16465b;
+ border:1px solid #fff2c488;border-radius:13px;
+ background:linear-gradient(180deg,#f4c96d,#c88636);
+ box-shadow:0 4px 0 #875326,0 7px 12px #06364c66,inset 0 1px #fff8d5;
+}
+#caroPanel>div:first-of-type,#bshipPanel .bshipIntro{
+ position:relative;padding:9px 11px;margin:8px 0 10px;
+ color:#f1ffff!important;font-size:11px;line-height:1.5;
+ border:1px solid #d8f8ff55;border-radius:12px;
+ background:linear-gradient(120deg,#0b526c99,#0b385c99);
+ box-shadow:inset 0 1px #ffffff2b;
+}
+#caroPanel .caroTools,#bshipPanel .bshipTools{
+ position:relative;gap:8px;margin:10px 0 12px;
+}
+#caroPanel .caroTools button,#bshipPanel .bshipTools button{
+ min-height:43px;border:1px solid #fff3c6!important;border-radius:13px!important;
+ background:linear-gradient(180deg,#fff0a9 0%,#ffc95e 54%,#e69b3a 100%)!important;
+ color:#57350d!important;font-weight:900;
+ box-shadow:0 4px 0 #96602b,0 7px 12px #06334c66,inset 0 1px #fffbdc!important;
+}
+#caroStatus,.bshipStatus{
+ position:relative;padding:9px 11px!important;border:1px solid #e5fbff66;
+ border-radius:12px;background:#063c58a8;color:#fff5cb!important;
+ box-shadow:inset 0 1px #ffffff22;font-weight:750;
+}
+#caroBoard{
+ width:min(100%,560px)!important;padding:7px!important;gap:2px!important;
+ border:3px solid #98612d!important;border-radius:13px!important;
+ background:linear-gradient(145deg,#f8d991,#c78c45)!important;
+ box-shadow:0 7px 0 #754a29,0 13px 22px #001a2a88,inset 0 2px #fff0c2!important;
+}
+#caroBoard .caroCell{
+ border:1px solid #a77a3c55!important;border-radius:3px!important;
+ background:linear-gradient(145deg,#fff0c4,#e7c47d)!important;
+ box-shadow:inset 0 1px #fff9df;
+}
+#caroBoard .caroCell.x{color:#d33b38!important;text-shadow:0 1px #fff}
+#caroBoard .caroCell.o{color:#1676bd!important;text-shadow:0 1px #fff}
+#bshipPanel .bshipBoards{gap:12px}
+#bshipPanel .bshipBoardWrap{
+ padding:8px;border:1px solid #d9f8ff66;border-radius:15px;
+ background:linear-gradient(145deg,#d4f6e755,#0a466a88);
+ box-shadow:inset 0 1px #ffffff3b,0 5px 12px #002b4366;
+}
+#bshipPanel .bshipBoardTitle{
+ color:#fff4c7;font-size:10px;letter-spacing:.35px;
+ text-shadow:0 2px 3px #06334c;margin:3px 0 8px;
+}
+#bshipPanel .bshipBoard{
+ padding:5px!important;gap:2px!important;
+ border:2px solid #e5d18c!important;border-radius:10px!important;
+ background:linear-gradient(145deg,#176e91,#0a426c)!important;
+}
+#bshipPanel .bshipCell{
+ border:1px solid #ffffff55!important;border-radius:4px!important;
+ background:linear-gradient(145deg,#a9e5ef,#68b8d5)!important;
+ color:#104365!important;box-shadow:inset 0 1px #ffffff88;
+}
+#bshipPanel .bshipCell.ship{background:linear-gradient(145deg,#849eaa,#405f72)!important;color:white!important}
+#bshipPanel .bshipCell.hit{background:linear-gradient(145deg,#ff8d75,#d93645)!important;color:white!important}
+#bshipPanel .bshipCell.miss{background:linear-gradient(145deg,#effaff,#c4e4ed)!important;color:#246080!important}
+#bshipPanel .bshipLegend{
+ padding:7px 9px;margin-top:9px;border-radius:10px;
+ background:#063b5799;color:#e9fbff;
+}
+#gameHistoryPanel{
+ border:1px solid #f5d58b99!important;border-radius:17px!important;
+ background:linear-gradient(145deg,#1a6680ee,#0a304bee)!important;
+ box-shadow:0 6px 0 #082f45,0 10px 20px #001a2a66!important;
+}
+#gameHistoryPanel h3{color:#fff0b9!important}
+@media(max-width:520px){
+ #caroPanel,#bshipPanel{padding:12px!important;border-radius:17px!important}
+ #bshipPanel .bshipBoards{gap:6px}
+ #bshipPanel .bshipBoardWrap{padding:5px}
+ #bshipPanel .bshipBoard{padding:3px!important;gap:1px!important}
+ #caroBoard{padding:4px!important}
+ #caroPanel .caroTools button,#bshipPanel .bshipTools button{min-height:40px;padding:7px 5px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #caroPanel,#bshipPanel{transition:transform .2s ease,box-shadow .2s ease}
+ #caroPanel:focus-within,#bshipPanel:focus-within{box-shadow:0 8px 0 #0b3e55,0 16px 28px #00172599,inset 0 2px 0 #ffffff66!important}
+}
+
 </style>
 
 <style>
