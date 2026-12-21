@@ -1403,7 +1403,7 @@ console.error(e);
 $("authStatus").textContent="Đăng ký lỗi: "+(e.message||"Hãy kiểm tra email hoặc thử lại.");
 }finally{$("registerBtn").disabled=false;}
 }
-$("registerBtn").onclick=doRegister;
+if($("registerBtn"))$("registerBtn").onclick=doRegister;
 
 $("authPassword").onkeydown=e=>{if(e.key==="Enter")doLogin()};
 $("logoutBtn").onclick=async()=>{
