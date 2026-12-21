@@ -1,7 +1,7 @@
 {
   "name": "KIỆT WATCH",
   "short_name": "KIỆT WATCH",
-  "description": "Xem phim và giải trí cùng bạn bè",
+  "description": "Phòng xem video, gọi nhóm và trò chơi cùng bạn bè trên KIỆT WATCH",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -21,5 +21,14 @@
       "type": "image/svg+xml",
       "purpose": "any maskable"
     }
-  ]
+  ],
+  "display_override": [
+    "standalone",
+    "minimal-ui"
+  ],
+  "categories": [
+    "entertainment",
+    "social"
+  ],
+  "prefer_related_applications": false
 }
