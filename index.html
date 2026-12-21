@@ -172,7 +172,7 @@ main{padding:4px}
 <div id="playerWrap">
 <video id="videoPlayer" class="hidden" playsinline controls></video>
 <iframe id="youtubeFrame" class="hidden" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-<iframe id="websiteFrame" class="hidden" allowfullscreen></iframe>
+<iframe id="websiteFrame" class="hidden" allow="autoplay; fullscreen; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe>
 <div id="emptyPlayer"><strong>🎥</strong><h3>KIỆT WATCH</h3><p>Đang chờ Admin chọn video...</p></div>
 </div>
 <div id="playerStatus">Chưa có video.</div>
@@ -217,9 +217,10 @@ main{padding:4px}
 <label style="display:block;margin-top:9px">Link video / trang phim (MP4, M3U8 hoặc link không đuôi)</label>
 <input id="directUrl" placeholder="Dán link phim hoặc link phát video">
 <button id="directBtn" style="width:100%">Thử phát link phim</button>
-<label style="display:block;margin-top:9px">Website có hỗ trợ nhúng</label>
-<input id="websiteUrl" placeholder="https://example.com">
-<button id="websiteBtn" style="width:100%">Mở website</button>
+<label style="display:block;margin-top:9px">Trang phim có nhiều máy chủ (HX / AV)</label>
+<input id="websiteUrl" placeholder="Dán link trang phim có nút HX Server và AV Server">
+<button id="websiteBtn" style="width:100%">MỞ TRANG PHIM – CHỌN HX / AV</button>
+<div style="font-size:10px;color:#bdeaff;margin-top:6px;line-height:1.5">Nếu trang cho phép nhúng, mở trang phim trong khung bên trên rồi tự chọn HX Server hoặc AV Server. Nếu trang báo bị từ chối kết nối / không hiển thị, máy chủ đang chặn nhúng; hãy dùng link phát trực tiếp được phép nhúng.</div>
 <button id="clearBtn" style="width:100%;margin-top:9px;background:#ffd0d0">DỪNG VIDEO</button>
 </section>
 <section id="memberTools" class="panel hidden">
@@ -1281,7 +1282,8 @@ say(knownVideo?"Đã gửi nguồn video cho phòng.":"Đã gửi link. KIỆT W
 $("websiteBtn").onclick=async()=>{
 const url=$("websiteUrl").value.trim();
 if(!/^https?:\/\//i.test(url))return say("Link website không hợp lệ.");
-await setRoomVideo({type:"website",url,title:"Website"});
+await setRoomVideo({type:"website",url,title:"Trang phim – chọn HX / AV"});
+say("Đã gửi trang phim cho phòng. Nếu trang cho phép nhúng, chọn HX Server hoặc AV Server ngay trong khung video.");
 };
 $("clearBtn").onclick=async()=>{
 if(!can("video"))return;
