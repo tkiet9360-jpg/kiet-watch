@@ -20,7 +20,7 @@ Deno.serve(async (req) => {
     const priv = Deno.env.get("VAPID_PRIVATE_KEY")!;
     if (!url || !anon || !service || !pub || !priv) throw new Error("Missing server secrets");
 
-    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\\s+/i, "");
+    const token = (req.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
     if (!token) return reply({ error: "Unauthorized" }, 401);
     const authClient = createClient(url, anon, { global: { headers: { Authorization: "Bearer " + token } } });
     const { data: { user }, error: authError } = await authClient.auth.getUser(token);
