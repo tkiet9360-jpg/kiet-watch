@@ -75,11 +75,22 @@ label{font-size:11px;color:#bdeaff}
 .cameraControls{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
 .cameraControls button{flex:1;min-width:105px}
 #cameraStatus{font-size:10px;color:#bdeaff;margin:5px 0}
+#livePanel{background:#ffffff0d;border:1px solid #ffffff20;border-radius:9px;padding:7px;margin:7px 0}
+#livePanel strong{font-size:11px;color:#ffd2d2}
+#liveMembersList{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.liveMemberPill{font-size:10px;background:#5b1720;border:1px solid #ff5968;color:#fff;padding:4px 7px;border-radius:20px}
+.liveEmpty{font-size:10px;color:#bdeaff}
 #cameraGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .cameraTile{position:relative;background:#061522;border:1px solid #ffffff30;border-radius:10px;overflow:hidden;min-height:110px;aspect-ratio:4/3}
 .cameraTile video{width:100%;height:100%;object-fit:cover;display:block}
-.cameraTile span{position:absolute;left:5px;bottom:5px;background:#000a;padding:4px 7px;border-radius:6px;font-size:10px}
+.cameraTile span{position:absolute;left:5px;bottom:5px;background:#000a;padding:4px 7px;border-radius:6px;font-size:10px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cameraTile .camPlaceholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#9bc6df}
+.liveBadge{display:none;position:absolute;top:6px;left:6px;z-index:3;background:#e52235;color:#fff;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px #0008}
+.cameraTile.is-live .liveBadge{display:block}
+.tileExpand{position:absolute;right:6px;top:6px;z-index:4;padding:5px 7px;background:#071b2dcc;color:white;border:1px solid #ffffff55;font-size:10px}
+.cameraTile.expanded{position:fixed!important;inset:12px!important;width:auto!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;z-index:99999;border:2px solid #6bdcff;box-shadow:0 0 0 9999px #000d}
+.cameraTile.expanded video{object-fit:contain;background:#000}
+body.hasExpandedTile{overflow:hidden}
 footer{text-align:center;font-size:9px;color:#bdd2e3;padding:10px}
 @media(max-width:720px){
 header{padding-top:calc(8px + env(safe-area-inset-top))}
@@ -177,9 +188,15 @@ main{padding:4px}
 <button id="screenBtn" style="background:linear-gradient(120deg,#b9a2ff,#8b79ed)">📱 CHIA SẺ MÀN HÌNH</button>
 </div>
 <div id="cameraStatus">Camera, micro và màn hình đang tắt.</div>
+<div id="livePanel">
+<strong>🔴 ĐANG LIVE: <span id="liveCount">0</span></strong>
+<div id="liveMembersList"><span class="liveEmpty">Chưa có thành viên nào chia sẻ màn hình.</span></div>
+</div>
 <div id="cameraGrid">
 <div class="cameraTile" id="selfTile">
 <div class="camPlaceholder">👤</div>
+<div class="liveBadge">● LIVE</div>
+<button class="tileExpand" id="selfExpandBtn" type="button">⛶ Phóng to</button>
 <video id="selfVideo" autoplay playsinline muted></video>
 <span id="selfLabel">Bạn</span>
 </div>
@@ -257,6 +274,7 @@ let authUser=null;
 let userRole="member";
 let userPermissions={video:false,chat:false,members:false,room:false};
 const roomMembers=new Map();
+const liveMembers=new Map();
 let cameraStream=null,micStream=null;
 let screenStream=null,screenSharing=false;
 let cameraOn=false,micOn=false;
@@ -619,6 +637,52 @@ $("selfTile").querySelector(".camPlaceholder").classList.toggle("hidden",hasVide
 if(hasVideo)video.play().catch(e=>console.warn("Không tự phát video xem trước:",e));
 }
 
+function updateLiveUI(){
+const count=$("liveCount");
+const list=$("liveMembersList");
+if(!count||!list)return;
+count.textContent=String(liveMembers.size);
+list.innerHTML="";
+if(!liveMembers.size){
+const empty=document.createElement("span");
+empty.className="liveEmpty";
+empty.textContent="Chưa có thành viên nào chia sẻ màn hình.";
+list.appendChild(empty);
+return;
+}
+for(const [id,memberName] of liveMembers){
+const pill=document.createElement("span");
+pill.className="liveMemberPill";
+pill.textContent="● LIVE · "+memberName+(id===localId?" (Bạn)":"");
+list.appendChild(pill);
+}
+}
+
+function setMemberLive(id,active,memberName){
+if(!id)return;
+if(active)liveMembers.set(id,memberName||roomMembers.get(id)||"Người xem");
+else liveMembers.delete(id);
+const item=tiles.get(id);
+if(item){
+item.tile.classList.toggle("is-live",!!active);
+item.caption.textContent=active
+?(memberName||roomMembers.get(id)||"Người xem")+" • ĐANG LIVE"
+:(memberName||roomMembers.get(id)||"Người xem");
+}
+if(id===localId){
+$("selfTile").classList.toggle("is-live",!!active);
+}
+updateLiveUI();
+}
+
+function toggleTileExpand(tile,button){
+const expanded=tile.classList.toggle("expanded");
+document.body.classList.toggle("hasExpandedTile",expanded);
+button.textContent=expanded?"✕ Thu nhỏ":"⛶ Phóng to";
+}
+
+$("selfExpandBtn").onclick=()=>toggleTileExpand($("selfTile"),$("selfExpandBtn"));
+
 function makeTile(id,label){
 if(tiles.has(id))return tiles.get(id);
 const tile=document.createElement("div");
@@ -629,12 +693,21 @@ placeholder.textContent="👤";
 const video=document.createElement("video");
 video.autoplay=true;
 video.playsInline=true;
+const liveBadge=document.createElement("div");
+liveBadge.className="liveBadge";
+liveBadge.textContent="● LIVE";
+const expandBtn=document.createElement("button");
+expandBtn.className="tileExpand";
+expandBtn.type="button";
+expandBtn.textContent="⛶ Phóng to";
 const caption=document.createElement("span");
 caption.textContent=label||"Người xem";
-tile.append(placeholder,video,caption);
+tile.append(placeholder,video,liveBadge,expandBtn,caption);
 $("cameraGrid").appendChild(tile);
-const item={tile,video,placeholder,caption};
+const item={tile,video,placeholder,caption,liveBadge,expandBtn};
+expandBtn.onclick=()=>toggleTileExpand(tile,expandBtn);
 tiles.set(id,item);
+if(liveMembers.has(id))setMemberLive(id,true,liveMembers.get(id));
 updateCameraUI();
 return item;
 }
@@ -749,6 +822,7 @@ refreshSelfVideo();
 await updatePeerTracks();
 updateCameraUI();
 await send("screen-state",{from:localId,name,active:true});
+setMemberLive(localId,true,name);
 say("📱 Đang chia sẻ màn hình cho các thành viên đã kết nối.");
 }catch(e){
 console.error("Screen share:",e);
@@ -770,6 +844,7 @@ refreshSelfVideo();
 await updatePeerTracks();
 updateCameraUI();
 await send("screen-state",{from:localId,name,active:false});
+setMemberLive(localId,false,name);
 say("Đã dừng chia sẻ màn hình.");
 }
 
@@ -1055,20 +1130,25 @@ avatarByName[payload.name]=payload.avatar||"";
 if(!payload||!payload.id||payload.id===localId)return;
 const isNew=!roomMembers.has(payload.id);
 roomMembers.set(payload.id,payload.name||"Người xem");
+if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
 if(isNew)playMemberSound("join");
 })
 .on("broadcast",{event:"member-sync"},({payload})=>{
 if(!payload||!payload.id||payload.id===localId)return;
-roomMembers.set(payload.id,payload.name||"Người xem");renderMembers();
+roomMembers.set(payload.id,payload.name||"Người xem");
+if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
+renderMembers();
 })
 .on("broadcast",{event:"member-list-request"},({payload})=>{
-if(payload&&payload.from!==localId)send("member-sync",{id:localId,name});
+if(payload&&payload.from!==localId)send("member-sync",{id:localId,name,screenSharing});
 })
 .on("broadcast",{event:"member-left"},({payload})=>{
 if(payload&&payload.id){
 const existed=roomMembers.has(payload.id);
-roomMembers.delete(payload.id);renderMembers();
+roomMembers.delete(payload.id);
+setMemberLive(payload.id,false);
+renderMembers();
 if(existed&&payload.id!==localId)playMemberSound("leave");
 }
 })
@@ -1090,8 +1170,7 @@ if(can("video")&&currentVideo)await send("video",{video:currentVideo});
 })
 .on("broadcast",{event:"screen-state"},({payload})=>{
 if(!payload||!payload.from)return;
-const item=tiles.get(payload.from);
-if(item)item.caption.textContent=payload.active?(payload.name+" • ĐANG CHIẾU MÀN HÌNH"):(payload.name||"Người xem");
+setMemberLive(payload.from,!!payload.active,payload.name||"Người xem");
 })
 .on("broadcast",{event:"cam-hello"},async({payload})=>{
 if(!payload||payload.id===localId)return;
@@ -1106,13 +1185,14 @@ if(state==="SUBSCRIBED"){
 say(userRole==="admin"?"Bạn là Admin hệ thống.":can("video")?"Bạn có quyền quản lý video.":"Đã kết nối phòng.");
 await send("profile",{name,avatar:myAvatar});
 roomMembers.set(localId,name);renderMembers();
-await send("member-hello",{id:localId,name});
+await send("member-hello",{id:localId,name,screenSharing});
 await send("member-list-request",{from:localId});
 await send("cam-hello",{id:localId,name});
 if(!admin)await send("request-video",{});
 }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){say("Kết nối lỗi. Hãy tải lại trang.");}
 });
 updateCameraUI();
+updateLiveUI();
 }
 
 $("createBtn").onclick=async()=>{
@@ -1141,7 +1221,13 @@ await stopMic();
 for(const id of [...peers.keys()])closePeer(id);
 if(channel)await db.removeChannel(channel);
 channel=null;room="";
-roomMembers.clear();renderMembers();
+roomMembers.clear();
+liveMembers.clear();
+updateLiveUI();
+$("selfTile").classList.remove("is-live");
+document.body.classList.remove("hasExpandedTile");
+$("selfExpandBtn").textContent="⛶ Phóng to";
+renderMembers();
 emojiPicker.classList.add("hidden");
 $("roomSection").classList.add("hidden");
 $("lobby").classList.remove("hidden");
