@@ -92,6 +92,10 @@ label{font-size:11px;color:#bdeaff}
 .cameraTop h3{font-size:13px;margin:2px 0 8px}
 .cameraControls{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
 .cameraControls button{flex:1;min-width:105px}
+.mediaDeviceRow{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:8px 0}
+.mediaDeviceRow select{min-width:0;width:100%;background:#071b2c;color:#eaf8ff;border:1px solid #58c8e8;border-radius:9px;padding:9px;font-size:11px}
+.mediaDeviceHint{font-size:10px;color:#bdeaff;line-height:1.45;margin:5px 0 8px}
+@media(max-width:420px){.mediaDeviceRow{grid-template-columns:1fr}}
 #cameraStatus{font-size:10px;color:#bdeaff;margin:5px 0}
 #livePanel{background:#ffffff0d;border:1px solid #ffffff20;border-radius:9px;padding:7px;margin:7px 0}
 #livePanel strong{font-size:11px;color:#ffd2d2}
@@ -574,6 +578,12 @@ main{padding:4px}
 <button id="micBtn">🎙️ BẬT MICRO</button>
 <button id="screenBtn" style="background:linear-gradient(120deg,#b9a2ff,#8b79ed)">📱 CHIA SẺ MÀN HÌNH</button>
 </div>
+<div class="mediaDeviceRow">
+<select id="cameraDeviceSelect" aria-label="Chọn camera"><option value="">Camera mặc định</option></select>
+<select id="micDeviceSelect" aria-label="Chọn micro"><option value="">Micro mặc định</option></select>
+</div>
+<div class="cameraControls"><button id="flipCameraBtn" type="button">🔄 ĐỔI CAMERA TRƯỚC/SAU</button></div>
+<div class="mediaDeviceHint" id="mediaDeviceHint">Cho phép camera và micro để chọn thiết bị. Khi đang nói, biểu tượng micro sẽ sáng xanh.</div>
 <div id="cameraStatus">Camera, micro và màn hình đang tắt.</div>
 <div id="livePanel">
 <strong>🔴 ĐANG LIVE: <span id="liveCount">0</span></strong>
@@ -695,6 +705,7 @@ let userPermissions={video:false,chat:false,members:false,room:false};
 const roomMembers=new Map();
 const liveMembers=new Map();
 let cameraStream=null,micStream=null;
+let cameraFacingMode="user";
 let screenStream=null,screenSharing=false;
 let cameraOn=false,micOn=false;
 let cameraBusy=false,micBusy=false;
@@ -1140,6 +1151,18 @@ $("avatarInput").value="";
 $("avatarBtn").onclick=()=>$("avatarInput").click();
 $("avatarInput").onchange=e=>changeAvatar(e.target.files[0]);
 
+async function refreshMediaDevices(){
+const cameraSelect=$("cameraDeviceSelect"),micSelect=$("micDeviceSelect");
+if(!cameraSelect||!micSelect)return;
+if(!navigator.mediaDevices?.enumerateDevices){$("mediaDeviceHint").textContent="Trình duyệt này không hỗ trợ liệt kê thiết bị. Hãy dùng camera/micro mặc định.";return;}
+try{
+const devices=await navigator.mediaDevices.enumerateDevices();
+const fill=(select,kind,defaultLabel)=>{const previous=select.value;select.innerHTML="";const first=document.createElement("option");first.value="";first.textContent=defaultLabel;select.appendChild(first);devices.filter(d=>d.kind===kind).forEach((device,index)=>{const option=document.createElement("option");option.value=device.deviceId;option.textContent=device.label||((kind==="videoinput"?"Camera ":"Micro ")+(index+1));select.appendChild(option);});if([...select.options].some(o=>o.value===previous))select.value=previous;};
+fill(cameraSelect,"videoinput","Camera mặc định");fill(micSelect,"audioinput","Micro mặc định");
+$("mediaDeviceHint").textContent=devices.some(d=>d.label)?"Đã nhận diện thiết bị. Chọn camera/micro bên trên; đổi camera trước/sau bằng nút bên dưới.":"Cho phép camera hoặc micro trước để trình duyệt hiển thị tên thiết bị.";
+}catch(e){console.warn("Không liệt kê được thiết bị media:",e);}
+}
+
 function updateCameraUI(){
 const cameraBtn=$("cameraBtn");
 const micBtn=$("micBtn");
@@ -1445,7 +1468,7 @@ async function openCamera(){
 try{
 return await navigator.mediaDevices.getUserMedia({
 audio:false,
-video:{facingMode:{ideal:"user"},width:{ideal:1280},height:{ideal:720}}
+video:{...( $("cameraDeviceSelect")?.value?{deviceId:{exact:$("cameraDeviceSelect").value}}:{facingMode:{ideal:cameraFacingMode}}),width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}
 });
 }catch(firstError){
 console.warn("Camera cấu hình nâng cao lỗi, thử cấu hình cơ bản:",firstError);
@@ -1466,6 +1489,8 @@ track.enabled=true;
 if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
 cameraStream=stream;
 cameraOn=true;
+stream.getVideoTracks().forEach(track=>{track.onended=()=>{if(cameraStream!==stream)return;cameraStream=null;cameraOn=false;refreshSelfVideo();updatePeerTracks();updateCameraUI();say("Camera đã ngắt. Hãy kiểm tra quyền hoặc chọn lại thiết bị.");};});
+await refreshMediaDevices();
 refreshSelfVideo();
 await updatePeerTracks();
 updateCameraUI();
@@ -1517,7 +1542,7 @@ try{
 let stream;
 try{
 stream=await navigator.mediaDevices.getUserMedia({
-audio:{echoCancellation:true,noiseSuppression:false,autoGainControl:true},
+audio:{...($("micDeviceSelect")?.value?{deviceId:{exact:$("micDeviceSelect").value}}:{}),echoCancellation:true,noiseSuppression:true,autoGainControl:true,sampleRate:{ideal:48000},channelCount:{ideal:1}},
 video:false
 });
 }catch(firstError){
@@ -1530,6 +1555,8 @@ track.enabled=true;
 if(micStream)micStream.getTracks().forEach(t=>t.stop());
 micStream=stream;
 micOn=true;
+stream.getAudioTracks().forEach(track=>{track.onended=()=>{if(micStream!==stream)return;micStream=null;micOn=false;stopSpeechMeter("self");setMicIndicator($("selfTile"),false);updatePeerTracks();updateCameraUI();say("Micro đã ngắt. Hãy kiểm tra quyền hoặc chọn lại thiết bị.");};});
+await refreshMediaDevices();
 
 /* ĐO GIỌNG NÓI CỦA CHÍNH MÌNH */
 startSpeechMeter("self",micStream,$("selfTile"));
@@ -1572,6 +1599,11 @@ else await startMic();
 $("cameraBtn").onclick=toggleCamera;
 $("micBtn").onclick=toggleMic;
 $("screenBtn").onclick=toggleScreenShare;
+$("flipCameraBtn").onclick=async()=>{cameraFacingMode=cameraFacingMode==="user"?"environment":"user";$("cameraDeviceSelect").value="";if(cameraOn){await stopCamera();await startCamera();}else say(cameraFacingMode==="user"?"Camera trước sẽ được dùng khi bật camera.":"Camera sau sẽ được dùng khi bật camera.");};
+$("cameraDeviceSelect").onchange=async()=>{if(cameraOn){await stopCamera();await startCamera();}};
+$("micDeviceSelect").onchange=async()=>{if(micOn){await stopMic();await startMic();}};
+if(navigator.mediaDevices?.addEventListener)navigator.mediaDevices.addEventListener("devicechange",refreshMediaDevices);
+refreshMediaDevices();
 
 async function startOffer(id,label,role){
 if(!id||localId>id||peerOfferStarting.has(id))return;
