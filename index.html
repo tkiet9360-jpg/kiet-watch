@@ -1605,7 +1605,7 @@ if(existed&&payload.id!==localId)playMemberSound("leave");
 .on("broadcast",{event:"bship-reset"},()=>{
  bship={players:{},shots:{1:[],2:[]},hits:{1:[],2:[]},turn:1,winner:0};bshipSide=0;renderBship();
 })
-.on("broadcast",{event:"video",({payload})=>{
+.on("broadcast",{event:"video"},({payload})=>{
 if(!payload)return;
 if(payload.action==="clear")emptyPlayer("Admin đã dừng video.");
 else if(payload.video)showVideo(payload.video);
