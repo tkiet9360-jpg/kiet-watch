@@ -84,6 +84,7 @@ create policy "feed v2 notifications update own" on public.kw_feed_notifications
 
 drop policy if exists "feed v2 posts update own or admin" on public.kw_feed_posts;
 create policy "feed v2 posts update own or admin" on public.kw_feed_posts for update to authenticated using(auth.uid()=user_id or exists(select 1 from public.kw_user_roles r where r.user_id=auth.uid() and r.role='admin')) with check(auth.uid()=user_id or exists(select 1 from public.kw_user_roles r where r.user_id=auth.uid() and r.role='admin'));
+drop policy if exists "feed posts read members" on public.kw_feed_posts;
 drop policy if exists "feed v2 posts read visible" on public.kw_feed_posts;
 create policy "feed v2 posts read visible" on public.kw_feed_posts for select to authenticated using(is_hidden=false or auth.uid()=user_id or exists(select 1 from public.kw_user_roles r where r.user_id=auth.uid() and r.role='admin'));
 
