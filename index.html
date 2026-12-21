@@ -1134,6 +1134,69 @@ button{white-space:normal;line-height:1.25}
  #cameraGrid .cameraTile.qtvTile.is-speaking{animation:none!important;outline:2px solid #fff0a3!important}
 }
 
+
+/* KIET WATCH — premium crystal frame, no dragon theme */
+#cameraGrid .cameraTile.qtvTile{
+ position:relative!important;
+ isolation:isolate!important;
+ border:2px solid transparent!important;
+ border-radius:14px!important;
+ background:
+   linear-gradient(#071b2a,#071b2a) padding-box,
+   linear-gradient(135deg,#f8e8b0 0%,#c7a45b 20%,#fff6d6 42%,#8fcbdc 66%,#d6b878 86%,#fff0c4 100%) border-box!important;
+ outline:1px solid rgba(226,213,174,.58)!important;
+ outline-offset:2px!important;
+ box-shadow:0 0 0 1px rgba(7,18,30,.9),0 0 8px rgba(203,178,111,.35),0 0 18px rgba(115,190,213,.18),inset 0 0 16px rgba(147,202,218,.08)!important;
+ overflow:hidden!important;
+}
+#cameraGrid .cameraTile.qtvTile::before{
+ content:""!important;
+ position:absolute!important;
+ inset:4px!important;
+ z-index:7!important;
+ border:1px solid rgba(229,220,190,.62)!important;
+ border-radius:8px!important;
+ pointer-events:none!important;
+ background:
+  radial-gradient(circle at 0 0,#fff5d2 0 2px,transparent 3px),
+  radial-gradient(circle at 100% 0,#d9f5ff 0 2px,transparent 3px),
+  radial-gradient(circle at 0 100%,#d9f5ff 0 2px,transparent 3px),
+  radial-gradient(circle at 100% 100%,#fff5d2 0 2px,transparent 3px)!important;
+ filter:drop-shadow(0 0 3px rgba(221,205,157,.5))!important;
+}
+#cameraGrid .cameraTile.qtvTile::after{
+ content:""!important;
+ position:absolute!important;
+ inset:0!important;
+ z-index:6!important;
+ padding:2px!important;
+ border-radius:inherit!important;
+ pointer-events:none!important;
+ background:linear-gradient(115deg,transparent 8%,rgba(255,250,225,.72) 22%,transparent 34%,transparent 62%,rgba(164,226,245,.5) 76%,transparent 90%)!important;
+ opacity:.55!important;
+ animation:kwCrystalSheen 4.8s ease-in-out infinite!important;
+}
+@keyframes kwCrystalSheen{0%,100%{opacity:.25}50%{opacity:.8}}
+#cameraGrid .cameraTile.qtvTile .qtvBadge{display:none!important}
+#cameraGrid .cameraTile.qtvTile>span.qtvName{
+ color:#fff0bd!important;
+ background:rgba(8,25,37,.9)!important;
+ border:1px solid rgba(220,198,143,.72)!important;
+ box-shadow:0 1px 5px #0009,0 0 7px rgba(170,218,229,.18)!important;
+}
+#cameraGrid .cameraTile.qtvTile.is-speaking{
+ outline:2px solid #dff8ff!important;
+ animation:kwQtvCrystalSpeaking .48s ease-in-out infinite alternate!important;
+}
+@keyframes kwQtvCrystalSpeaking{
+ from{filter:brightness(1);box-shadow:0 0 7px #b99a55,0 0 13px #83c9dc55,inset 0 0 0 1px #fff0c2}
+ to{filter:brightness(1.28);box-shadow:0 0 12px #e7faff,0 0 24px #78d8f4,0 0 0 4px #dff8ff99,inset 0 0 0 2px #fff8df}
+}
+@media(prefers-reduced-motion:reduce){
+ #cameraGrid .cameraTile.qtvTile::after{animation:none!important}
+ #cameraGrid .cameraTile.qtvTile.is-speaking{animation:none!important;outline:2px solid #dff8ff!important}
+}
+
 </style>
 
 <style>
