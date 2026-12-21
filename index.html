@@ -227,6 +227,24 @@ main{padding:4px}
 .caroCell{aspect-ratio:1;min-width:0;padding:0;border-radius:1px;background:#f0d18e;color:#17334b;font-size:clamp(9px,2.8vw,17px);font-weight:900;display:flex;align-items:center;justify-content:center}
 .caroCell.x{color:#d52d2d}.caroCell.o{color:#1765bd}
 .caroCell:disabled{opacity:1}
+
+/* BAN TAU 2 NGUOI */
+#bshipPanel{margin:8px 0;background:rgba(8,25,43,.9);border:1px solid #ffbd6966;border-radius:13px;padding:10px}
+#bshipPanel h3{font-size:15px;margin:2px 0 7px}
+.bshipIntro,.bshipStatus{font-size:11px;color:#c6eaff;margin:6px 0}
+.bshipTools{display:flex;gap:6px;flex-wrap:wrap;margin:7px 0}
+.bshipTools button{flex:1;min-width:105px}
+.bshipBoards{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bshipBoardWrap{min-width:0}
+.bshipBoardTitle{text-align:center;font-size:11px;font-weight:800;margin:5px 0}
+.bshipBoard{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2px;background:#174b70;padding:4px;border-radius:7px;border:1px solid #70cfff66}
+.bshipCell{min-width:0;aspect-ratio:1;padding:0;border-radius:3px;background:#8cc9e8;color:#08243a;font-size:clamp(8px,2.2vw,14px);font-weight:900;display:flex;align-items:center;justify-content:center}
+.bshipCell.ship{background:#526f82}
+.bshipCell.hit{background:#e94b4b;color:white}
+.bshipCell.miss{background:#dceaf2;color:#246080}
+.bshipCell:disabled{opacity:1}
+.bshipLegend{font-size:9px;color:#c6eaff;text-align:center;margin-top:6px}
+@media(max-width:520px){.bshipBoards{gap:6px}.bshipBoard{gap:1px;padding:2px}.bshipCell{font-size:9px}}
 </style>
 </head>
 <body>
@@ -293,6 +311,22 @@ main{padding:4px}
 </div>
 <div id="caroStatus">Lượt X. Hãy chọn X hoặc O.</div>
 <div id="caroBoard" aria-label="Bàn cờ Caro 15 nhân 15"></div>
+</section>
+
+<section id="bshipPanel">
+<h3>🚢 BẮN TÀU – ĐẤU 2 NGƯỜI</h3>
+<div class="bshipIntro">Mỗi người chọn một vị trí. Tàu được xếp ngẫu nhiên. Bắn vào bàn đối thủ, ai đánh chìm toàn bộ hạm đội trước sẽ thắng.</div>
+<div class="bshipTools">
+<button type="button" id="bshipJoin1">Chơi vị trí 1</button>
+<button type="button" id="bshipJoin2" style="background:linear-gradient(120deg,#b9d8ff,#75aaff)">Chơi vị trí 2</button>
+<button type="button" id="bshipReset" style="background:#ffe0a6">Ván mới</button>
+</div>
+<div id="bshipStatus" class="bshipStatus">Vào phòng rồi chọn vị trí để bắt đầu.</div>
+<div class="bshipBoards">
+<div class="bshipBoardWrap"><div class="bshipBoardTitle">🛡️ HẠM ĐỘI CỦA BẠN</div><div id="bshipOwn" class="bshipBoard"></div></div>
+<div class="bshipBoardWrap"><div class="bshipBoardTitle">🎯 BÀN ĐỐI THỦ</div><div id="bshipTarget" class="bshipBoard"></div></div>
+</div>
+<div class="bshipLegend">■ Tàu của bạn　 🔴 Trúng tàu　 • Trượt</div>
 </section>
 <div id="roomLayout">
 <section class="panel">
@@ -1385,6 +1419,95 @@ $("caroChooseO").onclick=()=>{caroMark="O";renderCaro();};
 $("caroReset").onclick=async()=>{caroCells=Array(CARO_SIZE*CARO_SIZE).fill("");caroTurn="X";caroFinished=false;renderCaro();if(channel)await send("caro-reset",{});};
 renderCaro();
 
+/* BẮN TÀU 2 NGƯỜI - ĐỒNG BỘ TRONG PHÒNG */
+const BSHIP_N=10, BSHIP_FLEET=[5,4,3,3,2];
+let bship={players:{},shots:{1:[],2:[]},hits:{1:[],2:[]},turn:1,winner:0};
+let bshipSide=0;
+function bshipFleet(){
+ const cells=[];let occupied=new Set();
+ for(const len of BSHIP_FLEET){
+  let placed=false,tries=0;
+  while(!placed&&tries++<1000){
+   const horizontal=Math.random()<.5,row=Math.floor(Math.random()*BSHIP_N),col=Math.floor(Math.random()*BSHIP_N);
+   const points=Array.from({length:len},(_,k)=>[row+(horizontal?0:k),col+(horizontal?k:0)]);
+   if(points.some(([rr,cc])=>rr>=BSHIP_N||cc>=BSHIP_N||occupied.has(rr*BSHIP_N+cc)))continue;
+   points.forEach(([rr,cc])=>occupied.add(rr*BSHIP_N+cc));placed=true;
+  }
+ }
+ return [...occupied];
+}
+function bshipStatus(msg){$("bshipStatus").textContent=msg;}
+function bshipSnapshot(){return JSON.parse(JSON.stringify(bship));}
+function bshipMerge(incoming){
+ if(!incoming||!incoming.players)return;
+ bship.players={...bship.players,...incoming.players};
+ if(incoming.shots)bship.shots=incoming.shots;
+ if(incoming.hits)bship.hits=incoming.hits;
+ if(Number.isInteger(incoming.turn))bship.turn=incoming.turn;
+ if(Number.isInteger(incoming.winner))bship.winner=incoming.winner;
+ renderBship();
+}
+async function bshipPublish(){if(channel)await send("bship-state",{state:bshipSnapshot()});}
+function bshipClaim(side){
+ if(!channel)return say("Hãy vào phòng trước khi chọn vị trí chơi.");
+ const existing=bship.players[side];
+ if(existing&&existing.id!==localId)return bshipStatus("Vị trí "+side+" đã có người chơi.");
+ if(bshipSide&&bshipSide!==side)return bshipStatus("Mày đã chọn vị trí "+bshipSide+". Nhấn Ván mới nếu muốn đổi.");
+ bshipSide=side;
+ if(!bship.players[side])bship.players[side]={id:localId,name,ships:bshipFleet()};
+ if(!bship.turn)bship.turn=1;
+ bshipPublish();
+ renderBship();
+}
+async function bshipFire(index){
+ if(!channel||!bshipSide||bshipSide!==bship.turn||bship.winner)return;
+ const enemy= bshipSide===1?2:1,opponent=bship.players[enemy];
+ if(!opponent||bship.shots[bshipSide].includes(index))return;
+ const hit=opponent.ships.includes(index);
+ bship.shots[bshipSide].push(index);
+ if(hit)bship.hits[bshipSide].push(index);
+ if(opponent.ships.every(cell=>bship.hits[bshipSide].includes(cell)))bship.winner=bshipSide;
+ else bship.turn=enemy;
+ await bshipPublish();
+ renderBship();
+}
+function bshipRenderBoard(el,side,own){
+ el.innerHTML="";
+ const player=bship.players[side];
+ const shots=own?bship.shots[side===1?2:1]:bship.shots[bshipSide||1];
+ const hits=own?bship.hits[side===1?2:1]:bship.hits[bshipSide||1];
+ for(let i=0;i<BSHIP_N*BSHIP_N;i++){
+  const cell=document.createElement("button");cell.type="button";cell.className="bshipCell";
+  const ship=own&&player?.ships?.includes(i),wasShot=shots.includes(i),wasHit=hits.includes(i);
+  if(ship)cell.classList.add("ship");
+  if(wasShot){cell.classList.add(wasHit?"hit":"miss");cell.textContent=wasHit?"✹":"•";}
+  else if(ship)cell.textContent="■";
+  cell.disabled=own||!bshipSide||bshipSide!==bship.turn||!bship.players[bshipSide===1?2:1]||!!bship.winner||shots.includes(i);
+  if(!own)cell.onclick=()=>bshipFire(i);
+  el.appendChild(cell);
+ }
+}
+function renderBship(){
+ const own=bshipSide||1,enemy=own===1?2:1;
+ bshipRenderBoard($("bshipOwn"),own,true);
+ bshipRenderBoard($("bshipTarget"),enemy,false);
+ const p1=bship.players[1],p2=bship.players[2];
+ if(bship.winner) bshipStatus((bship.winner===bshipSide?"🏆 Mày thắng!":"💥 Mày thua!")+" Nhấn Ván mới để chơi lại.");
+ else if(!p1||!p2)bshipStatus("Vị trí 1: "+(p1?p1.name:"đang trống")+" • Vị trí 2: "+(p2?p2.name:"đang trống")+" — cần đủ 2 người.");
+ else bshipStatus("Mày: vị trí "+(bshipSide||"chưa chọn")+" • Lượt: "+bship.players[bship.turn].name+(bship.turn===bshipSide?" — Đến lượt bắn!":" — Chờ đối thủ bắn.");
+ $("bshipJoin1").disabled=!!p1&&p1.id!==localId;
+ $("bshipJoin2").disabled=!!p2&&p2.id!==localId;
+}
+$("bshipJoin1").onclick=()=>bshipClaim(1);
+$("bshipJoin2").onclick=()=>bshipClaim(2);
+$("bshipReset").onclick=async()=>{
+ if(!channel)return bshipStatus("Hãy vào phòng trước.");
+ bship={players:{},shots:{1:[],2:[]},hits:{1:[],2:[]},turn:1,winner:0};bshipSide=0;
+ await send("bship-reset",{});
+ renderBship();
+};
+renderBship();
+
 async function connectRoom(code,isAdmin){
 prepareMemberSounds();
 if(!authUser){lobbySay("Hãy đăng nhập trước.");return;}
@@ -1462,6 +1585,9 @@ if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role||pee
 .on("broadcast",{event:"member-list-request"},({payload})=>{
 if(payload&&payload.from!==localId)send("member-sync",{id:localId,name,screenSharing});
 })
+.on("broadcast",{event:"bship-state-request"},({payload})=>{
+if(payload&&payload.from!==localId)send("bship-state",{state:bshipSnapshot()});
+})
 .on("broadcast",{event:"member-left"},({payload})=>{
 if(payload&&payload.id){
 const existed=roomMembers.has(payload.id);
@@ -1475,7 +1601,11 @@ if(existed&&payload.id!==localId)playMemberSound("leave");
 
 .on("broadcast",{event:"caro-move"},({payload})=>{if(payload)applyCaroMove(payload.index,payload.mark);})
 .on("broadcast",{event:"caro-reset"},()=>{caroCells=Array(CARO_SIZE*CARO_SIZE).fill("");caroTurn="X";caroFinished=false;renderCaro();})
-.on("broadcast",{event:"video"},({payload})=>{
+.on("broadcast",{event:"bship-state"},({payload})=>{if(payload?.state)bshipMerge(payload.state);})
+.on("broadcast",{event:"bship-reset"},()=>{
+ bship={players:{},shots:{1:[],2:[]},hits:{1:[],2:[]},turn:1,winner:0};bshipSide=0;renderBship();
+})
+.on("broadcast",{event:"video",({payload})=>{
 if(!payload)return;
 if(payload.action==="clear")emptyPlayer("Admin đã dừng video.");
 else if(payload.video)showVideo(payload.video);
@@ -1519,6 +1649,7 @@ await send("member-list-request",{from:localId});
 setTimeout(()=>{if(channel)send("member-list-request",{from:localId});},900);
 setTimeout(()=>{if(channel)send("member-list-request",{from:localId});},2400);
 await send("cam-hello",{id:localId,name,role:userRole,avatar:myAvatar});
+await send("bship-state-request",{from:localId});
 if(!admin)await send("request-video",{});
 }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){
 say("Kết nối lỗi. Hãy tải lại trang.");
