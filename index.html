@@ -1606,7 +1606,7 @@ try{
 let stream;
 try{
 stream=await navigator.mediaDevices.getUserMedia({
-audio:{...($("micDeviceSelect")?.value?{deviceId:{exact:$("micDeviceSelect").value}}:{}),echoCancellation:true,noiseSuppression:$q("kwNoiseSuppress")?.checked!==false,autoGainControl:$q("kwAutoGain")?.checked!==false,echoCancellation:$q("kwEchoCancel")?.checked!==false,sampleRate:{ideal:48000},channelCount:{ideal:1}},
+audio:{...($("micDeviceSelect")?.value?{deviceId:{exact:$("micDeviceSelect").value}}:{}),echoCancellation:true,noiseSuppression:$("kwNoiseSuppress")?.checked!==false,autoGainControl:$("kwAutoGain")?.checked!==false,echoCancellation:$("kwEchoCancel")?.checked!==false,sampleRate:{ideal:48000},channelCount:{ideal:1}},
 video:false
 });
 }catch(firstError){
@@ -2398,8 +2398,6 @@ const applyMirror=()=>{$q("selfTile")?.classList.toggle("mirrorPreview",!!$q("kw
 applyMirror();
 const baseOpenCamera=openCamera;
 openCamera=async function(){try{return await navigator.mediaDevices.getUserMedia({audio:false,video:{...( $q("cameraDeviceSelect")?.value?{deviceId:{exact:$q("cameraDeviceSelect").value}}:{facingMode:{ideal:cameraFacingMode}}),...quality()}});}catch(e){console.warn("Camera profile fallback",e);return await baseOpenCamera();}};
-const baseStartMic=startMic;
-startMic=async function(){const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);const old=navigator.mediaDevices.getUserMedia;navigator.mediaDevices.getUserMedia=function(c){if(c?.audio&&typeof c.audio==="object"){c={...c,audio:{...c.audio,noiseSuppression:$q("kwNoiseSuppress")?.checked!==false,echoCancellation:$q("kwEchoCancel")?.checked!==false,autoGainControl:$q("kwAutoGain")?.checked!==false}};}return original(c);};try{await baseStartMic();}finally{navigator.mediaDevices.getUserMedia=old;}};
 $q("kwApplyCamera").onclick=async()=>{applyMirror();if(cameraOn){await stopCamera();await startCamera();}proMsg("kwCameraProStatus","Đã áp dụng "+($q("kwCameraSaver").checked?"360p tiết kiệm dữ liệu":$q("kwCameraQuality").value+"p")+"; thay đổi camera sẽ được gửi lại cho các thành viên.");};
 $q("kwCameraQuality").onchange=()=>{if($q("kwCameraSaver").checked)$q("kwCameraSaver").checked=false;};
 $q("kwCameraMirror").onchange=applyMirror;
