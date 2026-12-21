@@ -146,8 +146,10 @@ label{font-size:11px;color:#bdeaff}
   to{transform:scale(1.12);filter:brightness(1.35)}
 }
 
-/* Micro chuyển xuống góc dưới bên phải, tránh che vùng mặt/avatar */
-.cameraTile .micIndicator{top:auto!important;right:7px!important;bottom:7px!important;left:auto!important;width:23px;height:23px;font-size:12px}
+/* Khung thành viên: biểu tượng micro nằm bên ngoài, dưới khung camera */
+#cameraGrid .cameraMemberWrap{position:relative;min-width:0;min-height:0;padding-bottom:17px;overflow:visible}
+#cameraGrid .cameraMemberWrap .cameraTile{width:100%}
+#cameraGrid .cameraMemberWrap>.micIndicator{position:absolute;top:auto;right:7px;bottom:1px;left:auto;width:23px;height:23px;font-size:12px;z-index:12}
 /* QTV - KHUNG VANG PHAT SANG, ANH SANG CHAY QUANH VIEN */
 .cameraTile.qtvTile{
   position:relative;
@@ -1293,14 +1295,16 @@ hr{border-color:rgba(164,205,235,.15)!important}
 <div id="liveMembersList"><span class="liveEmpty">Chưa có thành viên nào chia sẻ màn hình.</span></div>
 </div>
 <div id="cameraGrid">
+<div class="cameraMemberWrap">
 <div class="cameraTile" id="selfTile">
 <div class="camPlaceholder">👤</div>
 <div class="liveBadge">● LIVE</div>
 <div class="qtvBadge">👑 QTV</div>
-<div class="micIndicator" id="selfMicIndicator" title="Micro đang im lặng">🎙️</div>
 <button class="tileExpand" id="selfExpandBtn" type="button">⛶ Phóng to</button>
 <video id="selfVideo" autoplay playsinline muted></video>
 <span id="selfLabel">Bạn</span>
+</div>
+<div class="micIndicator" id="selfMicIndicator" title="Micro đang im lặng">🎙️</div>
 </div>
 </div>
 </section>
@@ -2066,9 +2070,12 @@ expandBtn.type="button";
 expandBtn.textContent="⛶ Phóng to";
 const caption=document.createElement("span");
 caption.textContent=label||"Người xem";if(role==="admin"||role==="moderator")caption.classList.add("qtvName");
-tile.append(placeholder,video,liveBadge,qtvBadge,micIndicator,expandBtn,caption);
-$("cameraGrid").appendChild(tile);
-const item={tile,video,placeholder,caption,liveBadge,qtvBadge,micIndicator,expandBtn,role:role||"member"};
+const memberWrap=document.createElement("div");
+memberWrap.className="cameraMemberWrap";
+tile.append(placeholder,video,liveBadge,qtvBadge,expandBtn,caption);
+memberWrap.append(tile,micIndicator);
+$("cameraGrid").appendChild(memberWrap);
+const item={tile,memberWrap,video,placeholder,caption,liveBadge,qtvBadge,micIndicator,expandBtn,role:role||"member"};
 setTileAvatar(item,avatarById[id]||avatarByName[label]||"");
 expandBtn.onclick=()=>toggleTileExpand(tile,expandBtn);
 tiles.set(id,item);
@@ -2082,7 +2089,7 @@ stopSpeechMeter("remote:"+id);
 const item=tiles.get(id);
 if(item){
 item.video.srcObject=null;
-item.tile.remove();
+(item.memberWrap||item.tile).remove();
 tiles.delete(id);
 }
 updateCameraUI();
