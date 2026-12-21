@@ -2,8 +2,8 @@ name: KIET WATCH uptime check
 
 on:
   schedule:
-    # Twice daily; avoid the top of the hour when GitHub Actions is busiest.
-    - cron: "23 3,15 * * *"
+    # Every six hours; avoid the top of the hour when GitHub Actions is busiest.
+    - cron: "23 */6 * * *"
   workflow_dispatch:
 
 permissions:
