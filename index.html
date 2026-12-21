@@ -42,6 +42,17 @@ label{font-size:11px;color:#bdeaff}
 #emptyPlayer p{font-size:11px;margin:3px}
 #playerStatus{font-size:10px;color:#bdeaff;margin:6px 0}
 #messages{height:220px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:2px}
+#roomPresence{font-size:10px;color:#bdeaff;margin-left:auto;margin-right:5px}
+.chatUnread{display:inline-block;margin-left:6px;padding:3px 7px;border-radius:20px;background:#b87918;color:#fff;font-size:10px;animation:unreadPulse 1s infinite alternate}
+@keyframes unreadPulse{to{box-shadow:0 0 12px #ffd45c;filter:brightness(1.25)}}
+.message.newMessage{animation:messageArrive .45s ease-out}
+.message.qtvMessage{border:1px solid #ffd45c;box-shadow:0 0 10px #ffca4d55}
+@keyframes messageArrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
+#gameHistoryPanel{margin:8px 0;padding:9px;border:1px solid #ffd45c88;border-radius:12px;background:#081b2dcc}
+#gameHistoryPanel h3{font-size:13px;color:#ffe3a0;margin:2px 0 7px}
+.historyRow{display:flex;justify-content:space-between;gap:8px;padding:6px;border-bottom:1px solid #ffffff18;font-size:10px}
+.historyWin{color:#9dffbf;font-weight:800}
+.historyEmpty{font-size:10px;color:#bdeaff}
 .message{display:flex;align-items:flex-start;gap:6px;background:#ffffff18;border-radius:9px;padding:6px 8px;max-width:95%;overflow-wrap:anywhere;font-size:12px}
 .message.mine{align-self:flex-end;background:#167cb7}
 .message small{display:block;color:#bdeaff;font-size:9px;margin-bottom:2px}
@@ -379,6 +390,7 @@ main{padding:4px}
 <section id="roomSection" class="hidden">
 <div class="roomTop">
 <h2>🏝️ PHÒNG <span id="roomCode"></span></h2>
+<div id="roomPresence" aria-live="polite">🟢 Đang kết nối • 1 người</div>
 <button id="leaveBtn">Rời phòng</button>
 </div>
 
@@ -409,6 +421,7 @@ main{padding:4px}
 </div>
 <div class="bshipLegend">■ Tàu của bạn　 🔴 Trúng tàu　 • Trượt</div>
 </section>
+<section id="gameHistoryPanel" class="panel"><h3>🏆 THÀNH TÍCH PHÒNG</h3><div id="gameHistory">Chưa có kết quả trận đấu.</div></section>
 <div id="roomLayout">
 <section class="panel">
 <div id="playerWrap">
@@ -479,7 +492,7 @@ main{padding:4px}
 </section>
 
 <section id="chatPanel" class="panel">
-<h3>💬 CHAT NHÓM</h3>
+<h3>💬 CHAT NHÓM <span id="chatUnread" class="chatUnread hidden">0 tin mới</span></h3>
 <div class="myProfile">
 <img id="myAvatar" class="avatar avatarDefault" alt="Avatar" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='25' fill='%2328516b'/%3E%3Ctext x='25' y='34' text-anchor='middle' font-size='27'%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E">
 <div class="profileInfo"><strong id="myName">Người xem</strong><small>Avatar của bạn</small></div>
@@ -868,9 +881,9 @@ return false;
 }
 }
 
-function addMessage(sender,message,mine,avatar){
+function addMessage(sender,message,mine,avatar,role){
 const el=document.createElement("div");
-el.className="message"+(mine?" mine":"");
+el.className="message"+(mine?" mine":"")+(role==="admin"||role==="moderator"?" qtvMessage":"")+(mine?"":" newMessage");
 const img=document.createElement("img");
 img.className="avatar";
 img.alt="Avatar "+sender;
@@ -887,6 +900,7 @@ el.appendChild(img);
 el.appendChild(body);
 $("messages").appendChild(el);
 $("messages").scrollTop=$("messages").scrollHeight;
+if(mine){unreadChat=0;updateUnread();}
 }
 
 async function changeAvatar(file){
@@ -1434,10 +1448,16 @@ document.addEventListener("click",e=>{
 if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn"))emojiPicker.classList.add("hidden");
 });
 
+function renderRoomPresence(){const el=$("roomPresence");if(el)el.textContent="🟢 Đang kết nối • "+roomMembers.size+" người";}
+let unreadChat=0;
+function updateUnread(){const el=$("chatUnread");if(!el)return;el.textContent=unreadChat+" tin mới";el.classList.toggle("hidden",unreadChat<1);}
+function renderGameHistory(){const el=$("gameHistory");if(!el)return;let rows=[];try{rows=JSON.parse(localStorage.getItem("kw-game-history-"+(room||""))||"[]");}catch(e){}el.innerHTML="";if(!rows.length){el.textContent="Chưa có kết quả trận đấu trên thiết bị này.";return;}rows.slice(-8).reverse().forEach(x=>{const row=document.createElement("div");row.className="historyRow";const left=document.createElement("span");left.textContent=x.game+" • "+x.result;const right=document.createElement("span");right.textContent=x.time;row.append(left,right);el.appendChild(row);});}
+function recordGameResult(game,result,key){if(!result||!room)return;const guard="kw-result-"+room+"-"+key;try{if(localStorage.getItem(guard))return;localStorage.setItem(guard,"1");let rows=JSON.parse(localStorage.getItem("kw-game-history-"+room)||"[]");rows.push({game,result,time:new Date().toLocaleString("vi-VN")});localStorage.setItem("kw-game-history-"+room,JSON.stringify(rows.slice(-30)));renderGameHistory();}catch(e){console.warn("Không lưu được lịch sử trận",e);}}
 function renderMembers(){
 const list=$("memberList");
 if(!list)return;
 list.innerHTML="";
+renderRoomPresence();
 if(!roomMembers.size){list.textContent="Chưa có danh sách thành viên.";return;}
 for(const [id,memberName] of roomMembers){
 const row=document.createElement("div");
@@ -1496,7 +1516,7 @@ function renderCaro(){
  if(caroFinished)status.textContent=caroFinished==="draw"?"Hòa! Nhấn Chơi lại để bắt đầu ván mới.":"Quân "+caroFinished+" đã thắng!";
  else status.textContent="Bạn: "+(caroMark||"chưa chọn")+" • Lượt: "+caroTurn+(caroTurn===caroMark?" — Đến lượt bạn":" — Chờ đối thủ");
 }
-function applyCaroMove(index,mark){if(!Number.isInteger(index)||index<0||index>=caroCells.length||!["X","O"].includes(mark)||caroCells[index]||caroFinished||mark!==caroTurn)return false;caroCells[index]=mark;if(caroWinnerAt(index,mark))caroFinished=mark;else if(caroCells.every(Boolean))caroFinished="draw";else caroTurn=mark==="X"?"O":"X";renderCaro();return true;}
+function applyCaroMove(index,mark){if(!Number.isInteger(index)||index<0||index>=caroCells.length||!["X","O"].includes(mark)||caroCells[index]||caroFinished||mark!==caroTurn)return false;caroCells[index]=mark;if(caroWinnerAt(index,mark))caroFinished=mark;else if(caroCells.every(Boolean))caroFinished="draw";else caroTurn=mark==="X"?"O":"X";renderCaro();if(caroFinished)recordGameResult("Caro",caroFinished==="draw"?"Hòa":"Quân "+caroFinished+" thắng","caro-"+caroCells.map(x=>x||"-").join(""));return true;}
 async function playCaro(index){if(!channel)return say("Hãy vào phòng trước để chơi Caro cùng người khác.");if(!caroMark||caroMark!==caroTurn||caroCells[index]||caroFinished)return;const move={index,mark:caroMark};if(applyCaroMove(index,caroMark))await send("caro-move",move);}
 $("caroChooseX").onclick=()=>{caroMark="X";renderCaro();};
 $("caroChooseO").onclick=()=>{caroMark="O";renderCaro();};
@@ -1550,7 +1570,7 @@ async function bshipFire(index){
  const hit=opponent.ships.includes(index);
  bship.shots[bshipSide].push(index);
  if(hit)bship.hits[bshipSide].push(index);
- if(opponent.ships.every(cell=>bship.hits[bshipSide].includes(cell)))bship.winner=bshipSide;
+ if(opponent.ships.every(cell=>bship.hits[bshipSide].includes(cell))){bship.winner=bshipSide;recordGameResult("Bắn tàu",bship.players[bshipSide].name+" thắng","bship-"+Object.values(bship.shots).flat().join("-"));}
  else bship.turn=enemy;
  await bshipPublish();
  renderBship();
@@ -1618,7 +1638,7 @@ channel=db.channel("kiet-watch-"+code,{config:{broadcast:{self:false}}});
 
 channel
 .on("broadcast",{event:"chat"},({payload})=>{
-if(payload){if(payload.avatar)avatarByName[payload.name]=payload.avatar;addMessage(payload.name,payload.message,false,payload.avatar);}
+if(payload){if(payload.avatar)avatarByName[payload.name]=payload.avatar;addMessage(payload.name,payload.message,false,payload.avatar,payload.role);unreadChat++;updateUnread();if(payload.role==="admin"||payload.role==="moderator")say("👑 QTV "+payload.name+": "+payload.message);}
 })
 .on("broadcast",{event:"profile"},({payload})=>{
 if(!payload||!payload.name)return;
@@ -1654,13 +1674,14 @@ const isNew=!roomMembers.has(payload.id);
 roomMembers.set(payload.id,payload.name||"Người xem");
 if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
-if(isNew)playMemberSound("join");
+if(isNew){playMemberSound("join");if(payload.role==="admin"||payload.role==="moderator")say("👑 QTV "+(payload.name||"Quản trị viên")+" đã tham gia phòng.");else say("👋 "+(payload.name||"Thành viên")+" đã vào phòng.");}
 createPeer(payload.id,payload.name,payload.role||peerRoles[payload.id]||"member");
 if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role||peerRoles[payload.id]);
 })
 .on("broadcast",{event:"member-sync"},async({payload})=>{
 if(!payload||!payload.id||payload.id===localId)return;
 roomMembers.set(payload.id,payload.name||"Người xem");
+if(payload.role)peerRoles[payload.id]=payload.role;
 if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
 createPeer(payload.id,payload.name,payload.role||peerRoles[payload.id]||"member");
@@ -1727,7 +1748,9 @@ say(userRole==="admin"?"Bạn là Admin hệ thống.":can("video")?"Bạn có q
 await send("profile",{id:localId,name,avatar:myAvatar,role:userRole});
 roomMembers.set(localId,name);
 renderMembers();
-await send("member-hello",{id:localId,name,screenSharing});
+renderGameHistory();
+unreadChat=0;updateUnread();
+await send("member-hello",{id:localId,name,screenSharing,role:userRole});
 /* Yêu cầu danh sách nhiều lần để tránh bỏ lỡ broadcast lúc hai máy vừa vào phòng */
 await send("member-list-request",{from:localId});
 setTimeout(()=>{if(channel)send("member-list-request",{from:localId});},900);
@@ -1773,6 +1796,8 @@ setMicIndicator($("selfTile"),false);
 if(channel)await db.removeChannel(channel);
 channel=null;room="";
 roomMembers.clear();
+renderRoomPresence();
+unreadChat=0;updateUnread();
 liveMembers.clear();
 updateLiveUI();
 $("selfTile").classList.remove("is-live");
@@ -1789,8 +1814,8 @@ async function sendChat(){
 const msg=$("chatInput").value.trim();
 if(!msg||!channel)return;
 $("chatInput").value="";
-addMessage(name,msg,true,myAvatar);
-await send("chat",{name,message:msg,avatar:myAvatar});
+addMessage(name,msg,true,myAvatar,userRole);
+await send("chat",{name,message:msg,avatar:myAvatar,role:userRole});
 }
 $("sendBtn").onclick=sendChat;
 $("chatInput").onkeydown=e=>{
