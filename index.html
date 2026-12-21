@@ -448,6 +448,14 @@ body.kwTouchMode button{min-height:44px;padding:10px 13px}body.kwTouchMode input
 .message .kwEditedTag{font-size:9px;color:#ffe3a0;margin-left:4px}
 @media(max-width:560px){.kwUltraGrid{grid-template-columns:1fr}.kwUltra{padding:9px}.kwUltraCard{padding:8px}}
 
+
+/* QTV name identity */
+.qtvName{color:#ffe28a!important;font-weight:1000!important;text-shadow:0 0 5px #ffbd3b,0 0 12px #d88918;letter-spacing:.2px}
+.qtvName::before{content:"👑 ";filter:drop-shadow(0 0 3px #ffd45c)}
+.messageBody small.qtvSender{color:#ffe28a;font-weight:1000;text-shadow:0 0 7px #e7a72b}
+.messageBody small.qtvSender::before{content:"👑 QTV · ";color:#ffcf55}
+.cameraTile.qtvTile>span.qtvName{background:linear-gradient(90deg,#251600dd,#76500dcc,#251600dd);border:1px solid #ffdc78;border-radius:8px;padding:3px 8px;box-shadow:0 0 10px #e7a72b88}
+
 </style>
 </head>
 <body>
@@ -949,7 +957,7 @@ function avatarKey(){return "kw_avatar_"+name.trim().toLowerCase()}
 function can(permission){return userRole==="admin"||!!userPermissions[permission]}
 function updatePermissionUI(){
 $("accountLabel").textContent=authUser?.email||"Chưa đăng nhập";
-$("roleLabel").textContent=userRole==="admin"?"ADMIN":userRole==="moderator"?"QUẢN TRỊ VIÊN":"THÀNH VIÊN";
+$("roleLabel").textContent=userRole==="admin"?"ADMIN":userRole==="moderator"?"QUẢN TRỊ VIÊN":"THÀNH VIÊN";$("selfLabel").classList.toggle("qtvName",userRole==="admin"||userRole==="moderator");
 $("qtvManager").classList.toggle("hidden",userRole!=="admin");
 $("adminPanel").classList.toggle("hidden",!can("video"));
 $("chatModTools").classList.toggle("hidden",!can("chat"));
@@ -1209,7 +1217,7 @@ img.src=avatar||"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' vi
 const body=document.createElement("div");
 body.className="messageBody";
 const senderEl=document.createElement("small");
-senderEl.textContent=sender;
+senderEl.textContent=sender;if(role==="admin"||role==="moderator")senderEl.classList.add("qtvSender");
 const messageEl=document.createElement("div");
 messageEl.textContent=message;
 body.appendChild(senderEl);
@@ -1370,7 +1378,7 @@ expandBtn.className="tileExpand";
 expandBtn.type="button";
 expandBtn.textContent="⛶ Phóng to";
 const caption=document.createElement("span");
-caption.textContent=label||"Người xem";
+caption.textContent=label||"Người xem";if(role==="admin"||role==="moderator")caption.classList.add("qtvName");
 tile.append(placeholder,video,liveBadge,qtvBadge,micIndicator,expandBtn,caption);
 $("cameraGrid").appendChild(tile);
 const item={tile,video,placeholder,caption,liveBadge,qtvBadge,micIndicator,expandBtn,role:role||"member"};
