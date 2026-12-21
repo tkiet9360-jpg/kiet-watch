@@ -1,3 +1,18 @@
+-- Enable realtime notifications (safe to run repeatedly).
+do $kwpub$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'kw_notifications'
+     ) then
+    alter publication supabase_realtime add table public.kw_notifications;
+  end if;
+end
+$kwpub$;
+
 -- KIET WATCH: social, notifications, leaderboard and admin audit
 -- Run this once in Supabase Dashboard > SQL Editor > New query.
 create table if not exists public.kw_profiles (
