@@ -351,6 +351,26 @@ main{padding:4px}
  50%{border-color:rgba(255,248,207,.95);box-shadow:0 0 8px rgba(255,215,115,.5)}
 }
 
+ 
+/* KIET WATCH - CAC NANG CAP BO SUNG */
+.featureHub{margin:8px 0;padding:10px;border:1px solid #e4c47788;border-radius:14px;background:linear-gradient(145deg,#102d48ee,#07192fee)}
+.featureHub h3{font-size:14px;color:#ffe4a1;margin:2px 0 8px}
+.featureGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.featureCard{min-width:0;padding:9px;border:1px solid #ffffff28;border-radius:10px;background:#ffffff0b}
+.featureCard h4{font-size:12px;margin:0 0 7px;color:#aee8ff}
+.featureCard p,.featureSmall{font-size:10px;color:#c8e2f3;line-height:1.45}
+.featureCard input,.featureCard select{width:100%;min-width:0;margin:4px 0 7px}
+.featureCard button{margin:3px 3px 3px 0;padding:7px 9px;font-size:10px}
+.featureList{max-height:155px;overflow:auto;font-size:10px}
+.featureItem{padding:6px 3px;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}
+.featureControls{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:7px 0}
+.featureControls select{width:auto;max-width:130px;margin:0}
+#playerCaptionTrack{display:none}
+#featureRoomScene{border-radius:10px;min-height:75px;padding:14px;text-align:center;background:linear-gradient(120deg,#235a70,#1b375b);border:1px solid #e5c47788;transition:background .2s}
+#featureRoomScene strong{display:block;font-size:16px}
+.featureXP{font-size:10px;color:#ffe4a1}
+@media(max-width:520px){.featureGrid{grid-template-columns:1fr}.featureCard{padding:8px}}
+
 </style>
 </head>
 <body>
@@ -456,6 +476,65 @@ main{padding:4px}
 <div id="emptyPlayer"><strong>🎥</strong><h3>KIỆT WATCH</h3><p>Đang chờ Admin chọn video...</p></div>
 </div>
 <div id="playerStatus">Chưa có video.</div>
+
+<section id="kwFeatureHub" class="featureHub">
+<h3>✨ KIỆT WATCH • TRUNG TÂM NÂNG CẤP</h3>
+<div class="featureGrid">
+ <section class="featureCard">
+  <h4>🎞️ THƯ VIỆN PHIM CÁ NHÂN</h4>
+  <input id="kwLibraryTitle" maxlength="80" placeholder="Tên phim / video">
+  <input id="kwLibraryUrl" type="url" placeholder="Link video MP4 hoặc YouTube">
+  <button id="kwLibraryAdd" type="button">＋ Lưu vào thư viện</button>
+  <div id="kwLibraryList" class="featureList">Chưa có phim đã lưu.</div>
+ </section>
+ <section class="featureCard">
+  <h4>🎮 NHIỆM VỤ & PHẦN THƯỞNG</h4>
+  <div id="kwMissionInfo" class="featureSmall">Đang tải nhiệm vụ hôm nay…</div>
+  <div id="kwMissionList" class="featureList"></div>
+ </section>
+ <section class="featureCard">
+  <h4>🏝️ PHÒNG GIẢI TRÍ & GIAO DIỆN</h4>
+  <div id="featureRoomScene"><strong>🌴 KAIA ISLAND</strong><span class="featureSmall">Không gian phòng xem chung</span></div>
+  <div class="featureControls"><label for="kwTheme">Chủ đề</label><select id="kwTheme"><option value="island">Đảo Kaia</option><option value="night">Đêm huyền ảo</option><option value="gold">Hoàng kim</option><option value="ocean">Đại dương</option></select></div>
+  <input id="kwNickname" maxlength="25" placeholder="Tên hiển thị trong phòng">
+  <button id="kwSaveLook" type="button">Lưu tùy chỉnh</button>
+ </section>
+ <section class="featureCard">
+  <h4>👥 CỘNG ĐỒNG & NHÓM XEM</h4>
+  <input id="kwGroupName" maxlength="40" placeholder="Tên nhóm / chủ đề">
+  <button id="kwCreateGroup" type="button">＋ Tạo nhóm trên máy này</button>
+  <div id="kwCommunityList" class="featureList"></div>
+  <p class="featureSmall">Danh sách nhóm cá nhân được lưu trên thiết bị này; chưa phải danh bạ cộng đồng toàn hệ thống.</p>
+ </section>
+ <section class="featureCard">
+  <h4>▶️ TRÌNH PHÁT VIDEO NÂNG CAO</h4>
+  <div class="featureControls"><label for="kwPlaybackSpeed">Tốc độ</label><select id="kwPlaybackSpeed"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select><button id="kwFullscreen" type="button">⛶ Toàn màn hình</button></div>
+  <label for="kwSubtitleFile">Phụ đề .vtt</label><input id="kwSubtitleFile" type="file" accept=".vtt,text/vtt">
+  <button id="kwClearSubtitle" type="button">Tắt phụ đề</button>
+  <div class="featureSmall" id="kwPlayerHint">Tốc độ và phụ đề áp dụng cho video MP4 trực tiếp; YouTube/website dùng điều khiển riêng của nền tảng.</div>
+  <div id="kwWatchHistory" class="featureList"></div>
+ </section>
+ <section class="featureCard">
+  <h4>🏆 GIẢI ĐẤU CARO / BẮN TÀU</h4>
+  <input id="kwTournamentName" maxlength="50" placeholder="Tên giải đấu">
+  <button id="kwTournamentJoin" type="button">Tham gia giải trong phòng</button>
+  <button id="kwTournamentStart" type="button">Tạo / bắt đầu giải</button>
+  <div id="kwTournamentList" class="featureList"></div>
+  <p class="featureSmall">Bảng đăng ký được đồng bộ trong phòng đang mở; kết quả chính thức vẫn cần xác nhận bởi quản trị viên.</p>
+ </section>
+ <section class="featureCard">
+  <h4>🛡️ BẢO MẬT TÀI KHOẢN</h4>
+  <div id="kwSecurityInfo" class="featureSmall">Đang kiểm tra phiên đăng nhập…</div>
+  <button id="kwSignOutOthers" type="button">Đăng xuất phiên khác</button>
+  <input id="kwBlockName" maxlength="40" placeholder="Tên người muốn chặn trên máy này">
+  <button id="kwBlockAdd" type="button">Chặn tên này</button>
+  <div id="kwBlockList" class="featureList"></div>
+  <p class="featureSmall">Chặn ở đây chỉ ẩn tin nhắn trên thiết bị này, không thay thế kiểm duyệt máy chủ.</p>
+ </section>
+</div>
+<div class="featureXP" id="kwFeatureStatus" aria-live="polite">Các tiện ích bổ sung sẵn sàng.</div>
+</section>
+
 
 <section id="cameraPanel" class="panel">
 <div class="cameraTop">
@@ -1789,6 +1868,7 @@ if(existed&&payload.id!==localId)playMemberSound("leave");
 .on("broadcast",{event:"caro-move"},({payload})=>{if(payload)applyCaroMove(payload.index,payload.mark);})
 .on("broadcast",{event:"caro-reset"},()=>{caroCells=Array(CARO_SIZE*CARO_SIZE).fill("");caroTurn="X";caroFinished=false;renderCaro();})
 .on("broadcast",{event:"bship-state"},({payload})=>{if(payload?.state)bshipMerge(payload.state);})
+.on("broadcast",{event:"kw-tournament"},({payload})=>{if(typeof kwHandleTournament==="function")kwHandleTournament(payload);})
 .on("broadcast",{event:"bship-reset"},()=>{
  bship={players:{},shots:{1:[],2:[]},hits:{1:[],2:[]},turn:1,winner:0};bshipSide=0;renderBship();
 })
@@ -2018,6 +2098,60 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){
 }
 const _finishLogin=finishLogin;
 finishLogin=async function(user){await _finishLogin(user);refreshPlayerLevel();};
+
+/* CAC TINH NANG BO SUNG - LUU TRU CA NHAN */
+const kwStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem("kw-"+key)||JSON.stringify(fallback));}catch(e){return fallback;}};
+const kwSave=(key,value)=>{try{localStorage.setItem("kw-"+key,JSON.stringify(value));}catch(e){kwFeatureSay("Bộ nhớ thiết bị đã đầy.");}};
+function kwFeatureSay(message){const el=$("kwFeatureStatus");if(el)el.textContent=message;}
+function kwRenderLibrary(){
+ const list=$("kwLibraryList");if(!list)return;const rows=kwStore("library",[]);list.innerHTML="";
+ if(!rows.length){list.textContent="Chưa có phim đã lưu.";return;}
+ rows.slice().reverse().forEach((item,index)=>{const row=document.createElement("div");row.className="featureItem";const title=document.createElement("strong");title.textContent=item.title||"Video";const meta=document.createElement("div");meta.textContent=item.url;const play=document.createElement("button");play.textContent="Mở";play.onclick=()=>{const id=youtubeId(item.url);if(id)setRoomVideo({type:"youtube",url:item.url,title:item.title});else if(/^https?:\/\//i.test(item.url))setRoomVideo({type:"direct",url:item.url,title:item.title});else kwFeatureSay("Link không hợp lệ.");};const del=document.createElement("button");del.textContent="Xóa";del.onclick=()=>{const data=kwStore("library",[]);data.splice(data.length-1-index,1);kwSave("library",data);kwRenderLibrary();};row.append(title,meta,play,del);list.appendChild(row);});
+}
+$("kwLibraryAdd").onclick=()=>{const title=$("kwLibraryTitle").value.trim(),url=$("kwLibraryUrl").value.trim();if(!title||!/^https?:\/\//i.test(url))return kwFeatureSay("Nhập tên và link http/https hợp lệ.");const rows=kwStore("library",[]);if(rows.some(x=>x.url===url))return kwFeatureSay("Link này đã có trong thư viện.");rows.push({title,url,addedAt:Date.now()});kwSave("library",rows.slice(-100));$("kwLibraryTitle").value="";$("kwLibraryUrl").value="";kwRenderLibrary();kwFeatureSay("Đã lưu vào thư viện trên thiết bị này.");};
+function kwRenderMissions(){
+ const today=new Date().toLocaleDateString("en-CA");let state=kwStore("mission-"+today,{watch:0,chat:0,game:0,claimed:[]});
+ const tasks=[["watch","Xem video 10 phút",600],["chat","Gửi 3 tin nhắn",3],["game","Hoàn thành 1 ván Caro hoặc Bắn tàu",1]];
+ const list=$("kwMissionList");list.innerHTML="";let xp=kwStore("missionXP",0);
+ tasks.forEach(([key,label,target])=>{const current=key==="watch"?Math.min(target,Math.floor(state.watch||0)):Math.min(target,state[key]||0);const done=current>=target;const row=document.createElement("div");row.className="featureItem";row.textContent=(done?"✅ ":"🎯 ")+label+" ("+current+"/"+target+")";if(done&&!state.claimed.includes(key)){const claim=document.createElement("button");claim.textContent="Nhận 20 XP";claim.onclick=()=>{state.claimed.push(key);kwSave("mission-"+today,state);xp+=20;kwSave("missionXP",xp);kwRenderMissions();kwFeatureSay("Đã nhận 20 XP nhiệm vụ! Tổng XP thưởng: "+xp);};row.appendChild(claim);}else if(state.claimed.includes(key)){const doneText=document.createElement("span");doneText.textContent=" • Đã nhận";row.appendChild(doneText);}list.appendChild(row);});
+ $("kwMissionInfo").textContent="⭐ XP nhiệm vụ: "+xp+" • Làm nhiệm vụ để nhận thưởng.";
+}
+function kwMissionIncrement(key,amount=1){const today=new Date().toLocaleDateString("en-CA");const state=kwStore("mission-"+today,{watch:0,chat:0,game:0,claimed:[]});state[key]=(state[key]||0)+amount;kwSave("mission-"+today,state);kwRenderMissions();}
+const kwThemes={island:"linear-gradient(120deg,#235a70,#1b375b)",night:"linear-gradient(120deg,#11152f,#38285c)",gold:"linear-gradient(120deg,#59401a,#b17a27)",ocean:"linear-gradient(120deg,#064b69,#18a6b5)"};
+$("kwTheme").value=kwStore("theme","island");$("featureRoomScene").style.background=kwThemes[$("kwTheme").value]||kwThemes.island;
+$("kwTheme").onchange=()=>{$("featureRoomScene").style.background=kwThemes[$("kwTheme").value]||kwThemes.island;};
+$("kwSaveLook").onclick=()=>{kwSave("theme",$("kwTheme").value);const nick=$("kwNickname").value.trim();if(nick){$("userName").value=nick;name=nick;if($("selfLabel"))$("selfLabel").textContent=nick;}kwFeatureSay("Đã lưu chủ đề và tên hiển thị trên thiết bị này.");};
+function kwRenderGroups(){const list=$("kwCommunityList");list.innerHTML="";const groups=kwStore("groups",[]);if(!groups.length){list.textContent="Chưa tạo nhóm nào.";return;}groups.forEach((g,i)=>{const row=document.createElement("div");row.className="featureItem";row.textContent="👥 "+g.name+" • "+g.room;const copy=document.createElement("button");copy.textContent="Dùng mã phòng";copy.onclick=()=>{$("joinCode").value=g.room;kwFeatureSay("Đã điền mã phòng. Rời phòng hiện tại nếu đang ở trong phòng, rồi bấm Vào phòng.");};const remove=document.createElement("button");remove.textContent="Xóa";remove.onclick=()=>{const a=kwStore("groups",[]);a.splice(i,1);kwSave("groups",a);kwRenderGroups();};row.append(copy,remove);list.appendChild(row);});}
+$("kwCreateGroup").onclick=()=>{const group=$("kwGroupName").value.trim();if(!group||!room)return kwFeatureSay("Nhập tên nhóm và vào phòng trước.");const a=kwStore("groups",[]);a.push({name:group,room,createdAt:Date.now()});kwSave("groups",a.slice(-30));$("kwGroupName").value="";kwRenderGroups();kwFeatureSay("Đã lưu nhóm cá nhân trên thiết bị này.");};
+$("kwPlaybackSpeed").onchange=()=>{const v=$("videoPlayer");v.playbackRate=Number($("kwPlaybackSpeed").value)||1;};
+$("kwFullscreen").onclick=()=>{const target=$("playerWrap");if(target.requestFullscreen)target.requestFullscreen().catch(()=>kwFeatureSay("Thiết bị không cho phép toàn màn hình."));else if(target.webkitRequestFullscreen)target.webkitRequestFullscreen();else kwFeatureSay("Hãy dùng nút toàn màn hình của trình duyệt.");};
+let kwSubtitleUrl="";
+$("kwSubtitleFile").onchange=()=>{const file=$("kwSubtitleFile").files[0];if(!file)return;if(!file.name.toLowerCase().endsWith(".vtt"))return kwFeatureSay("Phụ đề cần là tệp .vtt.");if(kwSubtitleUrl)URL.revokeObjectURL(kwSubtitleUrl);kwSubtitleUrl=URL.createObjectURL(file);const v=$("videoPlayer");v.querySelectorAll("track[data-kw-subtitle]").forEach(t=>t.remove());const track=document.createElement("track");track.kind="subtitles";track.label="Tiếng Việt";track.srclang="vi";track.src=kwSubtitleUrl;track.default=true;track.dataset.kwSubtitle="1";v.appendChild(track);track.track.mode="showing";kwFeatureSay("Đã bật phụ đề cho video trực tiếp.");};
+$("kwClearSubtitle").onclick=()=>{$("videoPlayer").querySelectorAll("track[data-kw-subtitle]").forEach(t=>t.remove());if(kwSubtitleUrl)URL.revokeObjectURL(kwSubtitleUrl);kwSubtitleUrl="";$("kwSubtitleFile").value="";kwFeatureSay("Đã tắt phụ đề.");};
+function kwRenderWatchHistory(){const list=$("kwWatchHistory");if(!list)return;const rows=kwStore("watch-history",[]);list.innerHTML="<strong>Lịch sử xem gần đây</strong>";if(!rows.length){list.appendChild(document.createTextNode(" • Chưa có video."));return;}rows.slice().reverse().slice(0,8).forEach(x=>{const row=document.createElement("div");row.className="featureItem";row.textContent=x.title+" • "+new Date(x.time).toLocaleString("vi-VN");list.appendChild(row);});}
+let kwLastHistory=0;video.addEventListener("timeupdate",()=>{if(!currentVideo||!video.duration||!Number.isFinite(video.duration))return;const now=Date.now();if(now-kwLastHistory<15000)return;kwLastHistory=now;let rows=kwStore("watch-history",[]);rows=rows.filter(x=>x.url!==currentVideo.url);rows.push({title:currentVideo.title||"Video",url:currentVideo.url,time:now,position:video.currentTime});kwSave("watch-history",rows.slice(-40));kwRenderWatchHistory();kwMissionIncrement("watch",15);});
+video.addEventListener("ended",()=>kwMissionIncrement("watch",Math.max(0,Math.ceil((video.duration-video.currentTime)/60))));
+$("kwTournamentJoin").onclick=async()=>{if(!channel)return kwFeatureSay("Hãy vào phòng trước.");await send("kw-tournament", {action:"join",name:$("kwTournamentName").value.trim()||"Giải đấu phòng",player:name||"Người chơi",uid:localId});kwFeatureSay("Đã gửi yêu cầu tham gia giải đấu tới thành viên trong phòng.");};
+let kwTournamentPlayers=[];
+function kwRenderTournament(){const list=$("kwTournamentList");list.innerHTML="";const title=document.createElement("strong");title.textContent="Giải hiện tại • "+(kwTournamentPlayers[0]?.event||"Chưa tạo");list.appendChild(title);kwTournamentPlayers.forEach((p,i)=>{const row=document.createElement("div");row.className="featureItem";row.textContent=(i+1)+". "+p.player;list.appendChild(row);});}
+$("kwTournamentStart").onclick=async()=>{if(!channel)return kwFeatureSay("Hãy vào phòng trước.");if(!can("room")&&userRole!=="admin")return kwFeatureSay("Chỉ QTV hoặc người có quyền quản lý phòng mới có thể tạo giải.");kwTournamentPlayers=[];await send("kw-tournament",{action:"start",event:$("kwTournamentName").value.trim()||"Giải KIỆT WATCH",player:name||"Quản trị viên",uid:localId});kwFeatureSay("Đã gửi thông báo tạo giải trong phòng.");};
+function kwHandleTournament(payload){if(!payload)return;if(payload.action==="start")kwTournamentPlayers=[{player:payload.player,event:payload.event,uid:payload.uid}];else if(payload.action==="join"&&!kwTournamentPlayers.some(x=>x.uid===payload.uid))kwTournamentPlayers.push(payload);kwRenderTournament();}
+$("kwBlockAdd").onclick=()=>{const n=$("kwBlockName").value.trim();if(!n)return;const a=kwStore("blocked-names",[]);if(!a.includes(n))a.push(n);kwSave("blocked-names",a);$("kwBlockName").value="";kwRenderBlocks();kwFeatureSay("Đã ẩn tên này khỏi chat trên thiết bị hiện tại.");};
+function kwRenderBlocks(){const list=$("kwBlockList");list.innerHTML="";kwStore("blocked-names",[]).forEach((n,i)=>{const row=document.createElement("div");row.className="featureItem";row.textContent="🚫 "+n;const b=document.createElement("button");b.textContent="Bỏ chặn";b.onclick=()=>{const a=kwStore("blocked-names",[]);a.splice(i,1);kwSave("blocked-names",a);kwRenderBlocks();};row.appendChild(b);list.appendChild(row);});}
+$("kwSignOutOthers").onclick=async()=>{if(!authUser)return kwFeatureSay("Chưa đăng nhập.");if(!confirm("Đăng xuất các phiên khác của tài khoản? Thiết bị này sẽ vẫn đăng nhập."))return;const {error}=await db.auth.signOut({scope:"others"});kwFeatureSay(error?"Không thể đăng xuất phiên khác: "+error.message:"Đã yêu cầu đăng xuất các phiên khác.");};
+async function kwSecurityRefresh(){if(!authUser){$("kwSecurityInfo").textContent="Chưa đăng nhập.";return;}const {data}=await db.auth.getSession();const session=data?.session;$("kwSecurityInfo").textContent="Tài khoản: "+(authUser.email||"đã đăng nhập")+" • Phiên hiện tại: "+(session?"đang hoạt động":"không tìm thấy")+" • Không hiển thị token truy cập.";};
+const kwOldAddMessage=addMessage;
+addMessage=function(sender,message,mine,avatar,role,messageId){const blocked=kwStore("blocked-names",[]);if(!mine&&blocked.includes(sender))return;kwOldAddMessage(sender,message,mine,avatar,role,messageId);};
+const kwOldSendChat=sendChat;
+if(typeof kwOldSendChat==="function"){} // chat mission is counted at the send button below
+const kwOriginalSendBtn=$("sendBtn").onclick;
+$("sendBtn").onclick=async()=>{kwMissionIncrement("chat",1);if(kwOriginalSendBtn)await kwOriginalSendBtn();};
+const kwOldApplyCaro=applyCaroMove;
+applyCaroMove=function(index,mark){const before=caroFinished;const result=kwOldApplyCaro(index,mark);if(!before&&caroFinished)kwMissionIncrement("game",1);return result;};
+const kwOldBshipFire=bshipFire;
+bshipFire=async function(index){const before=bship.winner;await kwOldBshipFire(index);if(!before&&bship.winner)kwMissionIncrement("game",1);};
+kwRenderLibrary();kwRenderMissions();kwRenderGroups();kwRenderWatchHistory();kwRenderBlocks();kwSecurityRefresh();kwRenderTournament();
+
 updateCameraUI();
 emptyPlayer("Chào mừng đến KIỆT WATCH!");
 
