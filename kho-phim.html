@@ -19,18 +19,26 @@ input,button{width:100%;padding:12px;margin:5px 0;border-radius:9px;border:1px s
 button{background:linear-gradient(120deg,#ffe69b,#e8ad3d);color:#251b08;font-weight:bold;border:0}
 button.secondary{background:#30446d;color:white}
 button.danger{background:#873b47;color:white}
+button:disabled{opacity:.5}
 .row{display:flex;gap:8px}.row>*{flex:1;min-width:0}
 .status{font-size:12px;color:#79caff;margin:8px 0;overflow-wrap:anywhere}
 .movie{background:#101a32;border:1px solid #405276;padding:11px;border-radius:10px;margin:8px 0;display:flex;align-items:center;gap:10px}
-.movieInfo{flex:1;min-width:0}.movieInfo strong{display:block;overflow-wrap:anywhere;font-size:13px}.movieInfo small{color:#aab8d5;font-size:10px}
-.movieActions{width:95px;flex:none}.movieActions button{font-size:10px;padding:9px 4px}
+.movieInfo{flex:1;min-width:0}
+.movieInfo strong{display:block;overflow-wrap:anywhere;font-size:13px}
+.movieInfo small{color:#aab8d5;font-size:10px}
+.movieActions{width:95px;flex:none}
+.movieActions button{font-size:10px;padding:9px 4px}
 video{width:100%;background:#000;border-radius:10px;max-height:60vh}
 .hidden{display:none!important}
 footer{text-align:center;color:#8291b2;font-size:10px;padding:20px}
 </style>
 </head>
 <body>
-<header><h1>KIỆT WATCH</h1><p>SHARED MOVIE LIBRARY</p></header>
+<header>
+<h1>KIỆT WATCH</h1>
+<p>SHARED MOVIE LIBRARY</p>
+</header>
+
 <main>
 <section class="panel" id="loginPanel">
 <h2>🔐 ĐĂNG NHẬP</h2>
@@ -45,7 +53,11 @@ footer{text-align:center;color:#8291b2;font-size:10px;padding:20px}
 
 <section class="panel hidden" id="libraryPanel">
 <div class="row">
-<div style="flex:2"><h2>🎞️ KHO PHIM CHUNG</h2><div id="userInfo" class="status"></div></div>
+<div style="flex:2">
+<h2>🎞️ KHO PHIM CHUNG</h2>
+<div id="userInfo" class="status"></div>
+<div id="roleInfo" class="status"></div>
+</div>
 <button class="secondary" id="logoutBtn">THOÁT</button>
 </div>
 <input id="searchMovie" placeholder="🔎 Tìm tên phim...">
@@ -68,6 +80,7 @@ footer{text-align:center;color:#8291b2;font-size:10px;padding:20px}
 <div id="videoStatus" class="status"></div>
 </section>
 </main>
+
 <footer>KIỆT WATCH © 2026</footer>
 
 <script>
@@ -75,113 +88,278 @@ const SUPABASE_URL="https://mdbnbgxxxglzbfpgttrv.supabase.co";
 const SUPABASE_KEY="sb_publishable_yxUfYEmeMb3sZAvXLvRLXQ_eqK-XDCP";
 const TABLE="kw_movie_library";
 const BUCKET="kiet-watch-videos";
+
 const $=id=>document.getElementById(id);
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-let user=null,channel=null,movies=[];
 
-function msg(id,t,error=false){$(id).textContent=t;$(id).style.color=error?"#ff9999":"#79caff"}
-function sizeText(n){n=Number(n||0);return n>1073741824?(n/1073741824).toFixed(2)+" GB":(n/1048576).toFixed(1)+" MB"}
+let user=null,channel=null,movies=[];
+let userRole="member";
+let canManageVideo=false;
+
+function msg(id,t,error=false){
+ $(id).textContent=t;
+ $(id).style.color=error?"#ff9999":"#79caff";
+}
+
+function sizeText(n){
+ n=Number(n||0);
+ return n>1073741824?(n/1073741824).toFixed(2)+" GB":(n/1048576).toFixed(1)+" MB";
+}
+
+async function loadMyRole(){
+ userRole="member";
+ canManageVideo=false;
+
+ const {data,error}=await db.from("kw_user_roles")
+  .select("role,can_manage_video")
+  .eq("user_id",user.id)
+  .maybeSingle();
+
+ if(error){
+  console.error("Lỗi đọc quyền:",error);
+  $("roleInfo").textContent="Vai trò: Thành viên (không xác minh được quyền)";
+  return;
+ }
+
+ if(data){
+  userRole=data.role||"member";
+  canManageVideo=
+   userRole==="admin"||
+   (userRole==="moderator"&&data.can_manage_video===true);
+ }
+
+ $("roleInfo").textContent=
+  "Vai trò: "+
+  (userRole==="admin"?"ADMIN":
+   userRole==="moderator"?"QUẢN TRỊ VIÊN":"THÀNH VIÊN");
+
+ $("uploadPanel").classList.toggle("hidden",!canManageVideo);
+}
 
 async function login(){
  try{
-  let {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
-  if(error)throw error;openApp(data.user);
- }catch(e){msg("loginStatus",e.message,true)}
+  const {data,error}=await db.auth.signInWithPassword({
+   email:$("email").value.trim(),
+   password:$("password").value
+  });
+  if(error)throw error;
+  await openApp(data.user);
+ }catch(e){
+  msg("loginStatus",e.message,true);
+ }
 }
+
 async function register(){
  try{
-  let {error}=await db.auth.signUp({email:$("email").value.trim(),password:$("password").value});
-  if(error)throw error;msg("loginStatus","Đăng ký thành công. Kiểm tra email nếu cần xác nhận.");
- }catch(e){msg("loginStatus",e.message,true)}
+  const {error}=await db.auth.signUp({
+   email:$("email").value.trim(),
+   password:$("password").value
+  });
+  if(error)throw error;
+  msg("loginStatus","Đăng ký thành công. Kiểm tra email nếu cần xác nhận.");
+ }catch(e){
+  msg("loginStatus",e.message,true);
+ }
 }
-function openApp(u){
- user=u;$("loginPanel").classList.add("hidden");
+
+async function openApp(u){
+ user=u;
+ $("loginPanel").classList.add("hidden");
  $("libraryPanel").classList.remove("hidden");
- $("uploadPanel").classList.remove("hidden");
  $("userInfo").textContent=u.email||u.id;
- loadMovies();subscribeMovies();
+
+ await loadMyRole();
+ await loadMovies();
+ subscribeMovies();
 }
+
 async function loadMovies(){
  if(!user)return;
  msg("libraryStatus","Đang tải kho phim...");
+
  try{
-  let {data,error}=await db.from(TABLE).select("id,title,file_path,public_url,file_size").order("created_at",{ascending:false});
-  if(error)throw error;movies=data||[];renderMovies();
- }catch(e){msg("libraryStatus",e.message,true)}
+  const {data,error}=await db.from(TABLE)
+   .select("id,title,file_path,public_url,file_size")
+   .order("created_at",{ascending:false});
+
+  if(error)throw error;
+  movies=data||[];
+  renderMovies();
+ }catch(e){
+  msg("libraryStatus",e.message,true);
+ }
 }
+
 function renderMovies(){
- let q=$("searchMovie").value.toLowerCase();
- let list=movies.filter(m=>(m.title||"").toLowerCase().includes(q));
- $("movieList").replaceChildren();msg("libraryStatus","Có "+list.length+" phim.");
- if(!list.length){$("movieList").textContent="Kho phim chưa có phim.";return}
+ const q=$("searchMovie").value.toLowerCase();
+ const list=movies.filter(m=>(m.title||"").toLowerCase().includes(q));
+
+ $("movieList").replaceChildren();
+ msg("libraryStatus","Có "+list.length+" phim.");
+
+ if(!list.length){
+  $("movieList").textContent="Kho phim chưa có phim.";
+  return;
+ }
+
  list.forEach(m=>{
-  let card=document.createElement("div");card.className="movie";
-  let info=document.createElement("div");info.className="movieInfo";
-  let name=document.createElement("strong");name.textContent=m.title||"Phim chưa đặt tên";
-  let size=document.createElement("small");size.textContent=sizeText(m.file_size);
+  const card=document.createElement("div");
+  card.className="movie";
+
+  const info=document.createElement("div");
+  info.className="movieInfo";
+
+  const name=document.createElement("strong");
+  name.textContent=m.title||"Phim chưa đặt tên";
+
+  const size=document.createElement("small");
+  size.textContent=sizeText(m.file_size);
+
   info.append(name,size);
-  let actions=document.createElement("div");actions.className="movieActions";
-  let play=document.createElement("button");play.textContent="▶ PHÁT";play.onclick=()=>playMovie(m);
-  let del=document.createElement("button");del.textContent="🗑 XÓA";del.className="danger";del.onclick=()=>deleteMovie(m,del);
-  actions.append(play,del);card.append(info,actions);$("movieList").append(card);
+
+  const actions=document.createElement("div");
+  actions.className="movieActions";
+
+  const play=document.createElement("button");
+  play.textContent="▶ PHÁT";
+  play.onclick=()=>playMovie(m);
+  actions.append(play);
+
+  if(canManageVideo){
+   const del=document.createElement("button");
+   del.textContent="🗑 XÓA";
+   del.className="danger";
+   del.onclick=()=>deleteMovie(m,del);
+   actions.append(del);
+  }
+
+  card.append(info,actions);
+  $("movieList").append(card);
  });
 }
+
 function playMovie(m){
- if(!m.public_url)return msg("videoStatus","Không có đường dẫn phát.",true);
- $("playerPanel").classList.remove("hidden");$("playerTitle").textContent="▶ "+m.title;
- $("videoPlayer").src=m.public_url;$("videoPlayer").load();
+ if(!m.public_url){
+  return msg("videoStatus","Không có đường dẫn phát.",true);
+ }
+
+ $("playerPanel").classList.remove("hidden");
+ $("playerTitle").textContent="▶ "+m.title;
+ $("videoPlayer").src=m.public_url;
+ $("videoPlayer").load();
  $("videoPlayer").play().catch(()=>msg("videoStatus","Bấm Play để phát."));
  $("playerPanel").scrollIntoView({behavior:"smooth"});
 }
+
 async function uploadMovie(){
- let f=$("movieFile").files[0];if(!f)return msg("uploadStatus","Hãy chọn video.",true);
- let path="library/"+user.id+"/"+Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+ if(!canManageVideo){
+  return msg("uploadStatus","Tài khoản không có quyền quản lý video.",true);
+ }
+
+ const f=$("movieFile").files[0];
+ if(!f)return msg("uploadStatus","Hãy chọn video.",true);
+ if(!f.type.startsWith("video/")){
+  return msg("uploadStatus","File được chọn không phải video.",true);
+ }
+
+ const path="library/"+user.id+"/"+Date.now()+"-"+f.name.replace(/[^a-zA-Z0-9._-]/g,"_");
  $("uploadBtn").disabled=true;
+
  try{
   msg("uploadStatus","Đang tải video...");
-  let {data,error}=await db.storage.from(BUCKET).upload(path,f,{contentType:f.type||"video/mp4",upsert:false});
-  if(error)throw error;
-  let url=db.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl;
-  let {error:err}=await db.from(TABLE).insert({
-   title:$("movieTitle").value.trim()||f.name,
-   file_path:data.path,public_url:url,file_size:f.size,
-   mime_type:f.type,created_by:user.id
+
+  const {data,error}=await db.storage.from(BUCKET).upload(path,f,{
+   contentType:f.type||"video/mp4",
+   upsert:false
   });
+  if(error)throw error;
+
+  const url=db.storage.from(BUCKET).getPublicUrl(data.path).data.publicUrl;
+
+  const {error:err}=await db.from(TABLE).insert({
+   title:$("movieTitle").value.trim()||f.name,
+   file_path:data.path,
+   public_url:url,
+   file_size:f.size,
+   mime_type:f.type,
+   created_by:user.id
+  });
+
   if(err)throw err;
-  $("movieFile").value="";$("movieTitle").value="";
-  msg("uploadStatus","Đã lưu phim!");loadMovies();
- }catch(e){msg("uploadStatus","Lỗi: "+e.message,true)}
+
+  $("movieFile").value="";
+  $("movieTitle").value="";
+  msg("uploadStatus","Đã lưu phim!");
+  await loadMovies();
+
+ }catch(e){
+  msg("uploadStatus","Lỗi: "+e.message,true);
+ }
  $("uploadBtn").disabled=false;
 }
+
 async function deleteMovie(m,b){
+ if(!canManageVideo){
+  return msg("libraryStatus","Tài khoản không có quyền xóa phim.",true);
+ }
+
  if(!confirm("Xóa phim "+m.title+"?"))return;
  b.disabled=true;
+
  try{
-  let {error}=await db.from(TABLE).delete().eq("id",m.id);
+  const {error}=await db.from(TABLE).delete().eq("id",m.id);
   if(error)throw error;
-  let r=await db.storage.from(BUCKET).remove([m.file_path]);
+
+  const r=await db.storage.from(BUCKET).remove([m.file_path]);
   if(r.error)msg("libraryStatus","Đã xóa thông tin nhưng file chưa xóa được.");
-  loadMovies();
- }catch(e){msg("libraryStatus",e.message,true);b.disabled=false}
+
+  await loadMovies();
+ }catch(e){
+  msg("libraryStatus",e.message,true);
+  b.disabled=false;
+ }
 }
+
 function subscribeMovies(){
  if(channel)db.removeChannel(channel);
- channel=db.channel("kw-library-standalone").on("postgres_changes",{event:"*",schema:"public",table:TABLE},loadMovies).subscribe();
+
+ channel=db.channel("kw-library-standalone")
+  .on("postgres_changes",{
+   event:"*",
+   schema:"public",
+   table:TABLE
+  },loadMovies)
+  .subscribe();
 }
+
 async function logout(){
  if(channel)await db.removeChannel(channel);
- await db.auth.signOut();user=null;
- $("videoPlayer").pause();$("videoPlayer").removeAttribute("src");
- ["libraryPanel","uploadPanel","playerPanel"].forEach(id=>$(id).classList.add("hidden"));
+ await db.auth.signOut();
+
+ user=null;
+ userRole="member";
+ canManageVideo=false;
+
+ $("videoPlayer").pause();
+ $("videoPlayer").removeAttribute("src");
+
+ ["libraryPanel","uploadPanel","playerPanel"].forEach(id=>{
+  $(id).classList.add("hidden");
+ });
+
  $("loginPanel").classList.remove("hidden");
 }
+
 $("loginBtn").onclick=login;
 $("registerBtn").onclick=register;
 $("uploadBtn").onclick=uploadMovie;
 $("refreshBtn").onclick=loadMovies;
 $("logoutBtn").onclick=logout;
 $("searchMovie").oninput=renderMovies;
-db.auth.getSession().then(({data})=>{if(data.session?.user)openApp(data.session.user)});
+
+db.auth.getSession().then(({data})=>{
+ if(data.session?.user)openApp(data.session.user);
+});
 </script>
 </body>
 </html>
