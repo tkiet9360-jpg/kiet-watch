@@ -2192,6 +2192,7 @@ if(e.candidate)send("rtc-ice",{to:id,from:localId,candidate:e.candidate});
 };
 pc.onconnectionstatechange=()=>{
 console.log("Peer",id,"connection:",pc.connectionState);
+renderRoomPresence();
 if(pc.connectionState==="failed"){
 say("Kết nối hình/tiếng bị gián đoạn. Đang thử kết nối lại...");
 restartPeerConnection(id);
@@ -2200,6 +2201,7 @@ if(pc.connectionState==="closed")removeTile(id);
 };
 pc.oniceconnectionstatechange=()=>{
 console.log("Peer",id,"ICE:",pc.iceConnectionState);
+renderRoomPresence();
 if(pc.iceConnectionState==="failed")restartPeerConnection(id);
 };
 pc.onicecandidateerror=e=>console.warn("ICE candidate error:",e.errorCode,e.errorText,e.url);
@@ -2521,7 +2523,16 @@ document.addEventListener("click",e=>{
 if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn"))emojiPicker.classList.add("hidden");
 });
 
-function renderRoomPresence(){const el=$("roomPresence");if(el)el.textContent="🟢 Đang kết nối • "+roomMembers.size+" người";}
+function renderRoomPresence(){
+const el=$("roomPresence");if(!el)return;
+const total=Math.max(1,roomMembers.size);
+const connected=[...peers.values()].filter(pc=>pc.connectionState==="connected").length;
+const pending=[...peers.values()].filter(pc=>pc.connectionState==="connecting"||pc.connectionState==="new").length;
+if(total<=1)el.textContent="🟢 Phòng riêng • 1 người";
+else if(connected>=total-1)el.textContent="🟢 Kết nối ổn định • "+total+" người";
+else if(pending||connected)el.textContent="🟡 Đang kết nối • "+total+" người • "+connected+"/"+(total-1)+" liên kết";
+else el.textContent="🟠 Có "+total+" người • Đang chờ kết nối thoại/hình";
+}
 let unreadChat=0;
 function updateUnread(){const el=$("chatUnread");if(!el)return;el.textContent=unreadChat+" tin mới";el.classList.toggle("hidden",unreadChat<1);}
 $("messages").addEventListener("scroll",()=>{
@@ -3024,6 +3035,10 @@ send("control",{action,time:video.currentTime||0});
 video.addEventListener("play",()=>syncControl("play"));
 video.addEventListener("pause",()=>syncControl("pause"));
 video.addEventListener("seeked",()=>syncControl("seek"));
+video.addEventListener("waiting",()=>{if(currentVideo)$("playerStatus").textContent="⏳ Video đang tải dữ liệu…";});
+video.addEventListener("playing",()=>{if(currentVideo)$("playerStatus").textContent=(currentVideo.title||"Video")+" • Đang phát";});
+video.addEventListener("stalled",()=>{if(currentVideo)$("playerStatus").textContent="⚠️ Mạng chậm, video đang chờ dữ liệu.";});
+video.addEventListener("error",()=>{if(currentVideo&&video.error)$("playerStatus").textContent="Không phát được video. Hãy kiểm tra đường dẫn hoặc định dạng tệp.";});
 video.addEventListener("timeupdate",()=>{
 if(!can("video")||!channel||video.paused)return;
 const now=Date.now();
