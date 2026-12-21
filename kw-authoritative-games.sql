@@ -11,8 +11,6 @@ create table if not exists public.kw_game_sessions (
 );
 alter table public.kw_game_sessions enable row level security;
 revoke all on public.kw_game_sessions from anon, authenticated;
-grant execute on function public.kw_game_action(text,text,text,jsonb) to authenticated;
-
 create or replace function public.kw_validate_bship_fleet(p_cells jsonb)
 returns boolean
 language plpgsql immutable
@@ -108,7 +106,7 @@ declare
 begin
   if uid is null then raise exception 'Bạn cần đăng nhập.'; end if;
   if p_room is null or p_room !~ '^[A-Z0-9]{4,12}$' then raise exception 'Mã phòng không hợp lệ.'; end if;
-  if p_game not in ('caro','bship') then raise exception 'Game không hợp lệ.'; end if;
+  if p_game is null or p_game not in ('caro','bship') then raise exception 'Game không hợp lệ.'; end if;
   if p_action not in ('state','join','move','fire','reset') then raise exception 'Thao tác không hợp lệ.'; end if;
 
   insert into public.kw_game_sessions(room_code,game,state)
