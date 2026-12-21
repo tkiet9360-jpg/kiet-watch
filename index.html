@@ -787,6 +787,145 @@ input,select,textarea{scroll-margin-bottom:120px}
  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
 
+
+/* KIET WATCH PREMIUM VISUAL REFRESH — additive skin, no feature/DOM changes */
+:root{
+ --kw-bg:#07101f;--kw-panel:rgba(12,24,43,.76);--kw-panel-2:rgba(18,34,58,.82);
+ --kw-line:rgba(174,205,255,.16);--kw-blue:#79d9ff;--kw-gold:#f5cc78;
+ --kw-text:#f4f7ff;--kw-muted:#a8bad2;--kw-shadow:0 18px 48px rgba(0,0,0,.28);
+}
+html{background:var(--kw-bg);scroll-padding-top:16px}
+body{
+ color:var(--kw-text);
+ background:
+  radial-gradient(ellipse at 12% 0%,rgba(31,111,173,.30),transparent 38%),
+  radial-gradient(ellipse at 88% 12%,rgba(148,92,32,.18),transparent 32%),
+  radial-gradient(ellipse at 50% 100%,rgba(35,70,122,.20),transparent 42%),
+  linear-gradient(145deg,#050b16 0%,#0b1930 48%,#101b2b 100%);
+ background-attachment:fixed;
+}
+header{
+ position:relative;isolation:isolate;padding:22px 12px 17px;
+ border-bottom:1px solid rgba(255,255,255,.08);
+ background:linear-gradient(180deg,rgba(4,10,20,.78),rgba(4,10,20,.18));
+}
+header:before{
+ content:"";position:absolute;z-index:-1;inset:0;
+ background:radial-gradient(ellipse at 50% -35%,rgba(102,202,255,.22),transparent 68%);
+ pointer-events:none;
+}
+header h1{
+ font-size:clamp(25px,4vw,36px);font-weight:950;letter-spacing:2.2px;
+ background:linear-gradient(110deg,#fff 12%,#a8e6ff 46%,#ffe0a0 82%);
+ -webkit-background-clip:text;background-clip:text;color:transparent;
+ filter:drop-shadow(0 4px 16px rgba(74,184,255,.22));
+}
+header p{font-size:10px;letter-spacing:3px;color:#c8d9f2;margin-top:7px}
+main{max-width:1240px;padding:14px 12px 28px}
+.panel,#caroPanel,#bshipPanel{
+ background:linear-gradient(145deg,rgba(17,34,58,.88),rgba(8,19,35,.82));
+ border:1px solid var(--kw-line);border-radius:18px;padding:15px;
+ box-shadow:var(--kw-shadow),inset 0 1px 0 rgba(255,255,255,.055);
+ backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);
+}
+#authPanel,#lobby{max-width:560px;margin:24px auto}
+#authPanel h2,#lobby h2{font-size:19px;letter-spacing:.35px;color:#f2f7ff}
+#socialPanel,#kwFeedPanel{margin-top:14px!important}
+#socialPanel>h3,#kwFeedPanel>h3,#kwUpgradePanel>h3,#adminPanel>h3,
+#cameraPanel h3,#chatPanel h3{font-size:15px;letter-spacing:.55px}
+input,select,textarea{
+ border:1px solid rgba(167,202,244,.22)!important;border-radius:12px!important;
+ background:rgba(3,12,25,.62)!important;color:#f5f8ff!important;
+ box-shadow:inset 0 1px 3px rgba(0,0,0,.18);
+}
+input::placeholder,textarea::placeholder{color:#879bb7}
+input:focus,select:focus,textarea:focus{
+ outline:0!important;border-color:#78d8ff!important;
+ box-shadow:0 0 0 3px rgba(93,190,255,.14),0 0 20px rgba(93,190,255,.08);
+}
+button{
+ min-height:38px;border:1px solid rgba(255,255,255,.12);
+ border-radius:11px;padding:9px 14px;
+ background:linear-gradient(125deg,#a6eaff 0%,#65c9f5 55%,#4b9fe2 100%);
+ color:#071a2c;font-size:11px;font-weight:850;letter-spacing:.25px;
+ box-shadow:0 5px 15px rgba(31,140,210,.16),inset 0 1px 0 rgba(255,255,255,.42);
+ transition:transform .18s ease,filter .18s ease,box-shadow .18s ease;
+}
+button:active{transform:translateY(1px) scale(.985);filter:brightness(.96)}
+button:focus-visible{outline:3px solid #ffe1a1!important;outline-offset:3px}
+hr{opacity:.55}
+.socialGrid{gap:10px}
+.socialGrid>section,.featureCard,.kwUpgradeCard{
+ background:linear-gradient(145deg,rgba(29,51,80,.62),rgba(9,23,41,.70));
+ border:1px solid rgba(174,205,255,.14);border-radius:15px;padding:12px;
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.045);
+}
+.socialGrid h3,.featureCard h4,.kwUpgradeCard h4{color:#f4d99e;letter-spacing:.35px}
+.socialProfile,.myProfile{
+ background:linear-gradient(110deg,rgba(54,87,123,.35),rgba(12,26,46,.48));
+ border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:10px;
+}
+.socialProfile img,.avatar{border-color:rgba(245,204,120,.8);box-shadow:0 0 0 3px rgba(245,204,120,.08)}
+.socialList,.featureList{border-radius:10px}
+.socialItem,.featureList>*{border-bottom-color:rgba(255,255,255,.08)}
+#kwFeedPanel{background:linear-gradient(145deg,rgba(25,43,68,.92),rgba(8,19,35,.90))!important;border-color:rgba(245,204,120,.32)!important}
+#roomSection{padding-top:6px}
+.roomTop{
+ position:sticky;top:6px;z-index:20;padding:10px 12px;margin:0 0 12px;
+ border:1px solid rgba(173,210,255,.17);border-radius:15px;
+ background:rgba(7,17,32,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+ box-shadow:0 10px 30px rgba(0,0,0,.24);
+}
+.roomTop h2{font-size:15px;letter-spacing:.7px}
+#roomLayout{grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr);gap:13px}
+#roomLayout>.panel{padding:13px}
+#playerWrap{border:1px solid rgba(130,204,255,.24);border-radius:15px;box-shadow:0 12px 36px rgba(0,0,0,.35)}
+#emptyPlayer{background:radial-gradient(ellipse at center,rgba(36,91,137,.26),transparent 70%)}
+#emptyPlayer strong{font-size:44px;filter:drop-shadow(0 0 18px rgba(94,203,255,.5))}
+#playerStatus{color:#c6d9f4}
+#chatPanel{
+ border:1px solid rgba(245,204,120,.42);
+ background:linear-gradient(150deg,rgba(25,39,62,.95),rgba(8,18,34,.95));
+ box-shadow:0 15px 38px rgba(0,0,0,.26),inset 0 0 24px rgba(245,204,120,.035);
+}
+#chatPanel:before{border-color:rgba(245,204,120,.22)}
+#messages{scrollbar-width:thin;scrollbar-color:#426487 transparent}
+.message{border:1px solid rgba(255,255,255,.07);background:rgba(108,145,184,.16);border-radius:12px;padding:8px 10px}
+.message.mine{background:linear-gradient(135deg,rgba(26,120,177,.92),rgba(27,84,139,.92));border-color:rgba(128,218,255,.22)}
+#cameraPanel,#kwUpgradePanel,#adminPanel,#kwFeatureHub{border-radius:18px}
+#cameraGrid{gap:10px}
+.cameraTile{border-radius:15px;border-color:rgba(172,211,255,.20);box-shadow:0 8px 22px rgba(0,0,0,.25)}
+.cameraTile span{border:1px solid rgba(255,255,255,.12);backdrop-filter:blur(8px)}
+#selfTile.qtvTile,.cameraTile.qtvTile{border-color:#f5cc78!important}
+#caroPanel,#bshipPanel{border-color:rgba(120,202,255,.28)}
+#caroBoard{box-shadow:0 12px 28px rgba(0,0,0,.28)}
+.bshipBoard{box-shadow:0 8px 20px rgba(0,0,0,.22)}
+#gameHistoryPanel{border-radius:15px;background:rgba(10,24,43,.72)}
+.networkOnline,.networkOffline,.socialCount,.levelPill{border:1px solid rgba(255,255,255,.12);font-weight:800}
+footer{padding:22px 10px;color:#8195b2;letter-spacing:.5px}
+@media(max-width:900px){
+ #roomLayout{grid-template-columns:1fr}
+ .roomTop{position:relative;top:auto}
+}
+@media(max-width:720px){
+ header{padding:calc(17px + env(safe-area-inset-top)) 10px 14px}
+ main{padding:9px 8px 22px}
+ .panel,#caroPanel,#bshipPanel{padding:12px;border-radius:15px}
+ #authPanel,#lobby{margin:12px auto}
+ #roomLayout{gap:9px}
+ #roomLayout>.panel{padding:10px}
+ .roomTop{display:flex;gap:7px;align-items:center}
+ .roomTop h2{width:100%}
+ .roomTop button{flex:1}
+ #messages{height:210px}
+ .socialGrid{grid-template-columns:1fr}
+ .featureGrid,.kwUpgradeGrid{grid-template-columns:1fr!important}
+ button{min-height:42px}
+}
+@media(prefers-reduced-motion:reduce){
+ button{transition:none}
+}
+
 </style>
 
 <style>
