@@ -55,3 +55,13 @@ create policy kw_user_controls_read_self_or_admin on public.kw_user_controls for
 drop policy if exists kw_user_controls_admin_manage on public.kw_user_controls;
 create policy kw_user_controls_admin_manage on public.kw_user_controls for all to authenticated using(exists(select 1 from public.kw_user_roles r where r.user_id=auth.uid() and r.role='admin')) with check(exists(select 1 from public.kw_user_roles r where r.user_id=auth.uid() and r.role='admin'));
 grant select,insert,update,delete on public.kw_user_controls to authenticated;
+
+-- Enable realtime private-message inbox updates when publication exists.
+do $kwpub$
+begin
+ if exists(select 1 from pg_publication where pubname='supabase_realtime')
+ and not exists(select 1 from pg_publication_tables where pubname='supabase_realtime' and schemaname='public' and tablename='kw_private_messages') then
+  execute 'alter publication supabase_realtime add table public.kw_private_messages';
+ end if;
+end
+$kwpub$;
