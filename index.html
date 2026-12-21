@@ -3661,6 +3661,7 @@ async function kwEnableRealPush(){
  }catch(e){console.error("Push setup:",e);proMsg("kwNotificationStatus","Chưa đăng ký được Push: "+(e.message||"hãy kiểm tra SQL và quyền thông báo."));}
 }
 $q("kwEnableNotifications").onclick=kwEnableRealPush;
+$q("enableBrowserNotificationsBtn").onclick=kwEnableRealPush;
 $q("kwSendRoomInvite").onclick=async()=>{const id=$q("kwInviteUid").value.trim();if(!authUser||!room)return proMsg("kwNotificationStatus","Hãy đăng nhập và vào phòng trước.");if(!/^[0-9a-f-]{36}$/i.test(id)||id===authUser.id)return proMsg("kwNotificationStatus","Nhập UID hợp lệ của người khác.");await createUserNotification(id,"room_invite","Lời mời vào phòng KIỆT WATCH","Bạn được mời tham gia phòng "+room,{room_code:room});$q("kwInviteUid").value="";proMsg("kwNotificationStatus","Đã gửi yêu cầu lời mời. Nếu người nhận không thấy, kiểm tra bảng kw_notifications và quyền RLS.");};
 const oldSendPrivate=$q("kwDmSend").onclick;
 $q("kwDmSend").onclick=async()=>{if(!$q("kwAllowDM").checked)return proMsg("kwPrivacyStatus","Bạn đã tắt hộp thư riêng trên thiết bị này.");await oldSendPrivate?.();};
