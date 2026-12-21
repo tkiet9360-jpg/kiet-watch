@@ -42,7 +42,7 @@ from information_schema.role_table_grants
 where grantee = 'anon' and table_schema = 'public'
 order by table_name, privilege_type;
 
-select sequence_name, privilege_type
+select object_name as sequence_name, privilege_type
 from information_schema.role_usage_grants
-where grantee = 'anon' and object_schema = 'public'
-order by sequence_name, privilege_type;
+where grantee = 'anon' and object_schema = 'public' and object_type = 'SEQUENCE'
+order by object_name, privilege_type;
