@@ -3993,5 +3993,27 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 </script></script>
 <script src="./kw-maintenance.js?v=1"></script>
 <script src="./kw-feed.js?v=7"></script>
+
+<style id="kw-admin-rgb-fast-flash">
+/* ADMIN RGB: bold, fast, continuously cycling seven saturated colors */
+#cameraGrid #selfTile.kwAdminTile{
+  box-sizing:border-box!important;
+  border:5px solid #ff1010!important;
+  outline:3px solid #ff1010!important;
+  outline-offset:2px!important;
+  animation:kwAdminRGBFast .84s steps(1,end) infinite!important;
+  box-shadow:0 0 0 3px #ff1010,0 0 18px 7px #ff1010,0 0 34px 12px #ff1010!important;
+}
+@keyframes kwAdminRGBFast{
+  0%,13.99%{border-color:#ff1010!important;outline-color:#ff1010!important;box-shadow:0 0 0 4px #ff1010,0 0 20px 8px #ff1010,0 0 38px 14px #ff1010!important}
+  14%,27.99%{border-color:#ff7800!important;outline-color:#ff7800!important;box-shadow:0 0 0 4px #ff7800,0 0 20px 8px #ff7800,0 0 38px 14px #ff7800!important}
+  28%,41.99%{border-color:#fff000!important;outline-color:#fff000!important;box-shadow:0 0 0 4px #fff000,0 0 20px 8px #fff000,0 0 38px 14px #fff000!important}
+  42%,55.99%{border-color:#00f044!important;outline-color:#00f044!important;box-shadow:0 0 0 4px #00f044,0 0 20px 8px #00f044,0 0 38px 14px #00f044!important}
+  56%,69.99%{border-color:#00ddff!important;outline-color:#00ddff!important;box-shadow:0 0 0 4px #00ddff,0 0 20px 8px #00ddff,0 0 38px 14px #00ddff!important}
+  70%,83.99%{border-color:#315bff!important;outline-color:#315bff!important;box-shadow:0 0 0 4px #315bff,0 0 20px 8px #315bff,0 0 38px 14px #315bff!important}
+  84%,100%{border-color:#e600ff!important;outline-color:#e600ff!important;box-shadow:0 0 0 4px #e600ff,0 0 20px 8px #e600ff,0 0 38px 14px #e600ff!important}
+}
+</style>
+
 </body>
 </html>
