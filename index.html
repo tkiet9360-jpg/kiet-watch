@@ -2746,8 +2746,8 @@ function renderCaro(){
 }
 function applyCaroMove(index,mark,startedAt){if(!Number.isInteger(index)||index<0||index>=caroCells.length||!["X","O"].includes(mark)||caroCells[index]||caroFinished||mark!==caroTurn)return false;if(!caroStartedAt)caroStartedAt=Number(startedAt)||Date.now();caroCells[index]=mark;if(caroWinnerAt(index,mark))caroFinished=mark;else if(caroCells.every(Boolean))caroFinished="draw";else caroTurn=mark==="X"?"O":"X";renderCaro();if(caroFinished)recordGameResult("Caro",caroFinished==="draw"?"Hòa":"Quân "+caroFinished+" thắng","caro-"+caroCells.map(x=>x||"-").join(""));return true;}
 async function playCaro(index){if(!channel)return say("Hãy vào phòng trước để chơi Caro cùng người khác.");if(!caroMark||caroMark!==caroTurn||caroCells[index]||caroFinished)return;const move={index,mark:caroMark,startedAt:caroStartedAt||Date.now()};if(applyCaroMove(index,caroMark,move.startedAt))await send("caro-move",move);}
-$("caroChooseX").onclick=()=>{caroMark="X";renderCaro();};
-$("caroChooseO").onclick=()=>{caroMark="O";renderCaro();};
+$("caroChooseX").onclick=()=>{if(caroStartedAt||caroCells.some(Boolean)||caroFinished)return say("Không thể đổi quân khi ván Caro đã bắt đầu.");caroMark="X";renderCaro();};
+$("caroChooseO").onclick=()=>{if(caroStartedAt||caroCells.some(Boolean)||caroFinished)return say("Không thể đổi quân khi ván Caro đã bắt đầu.");caroMark="O";renderCaro();};
 $("caroReset").onclick=async()=>{if(!caroFinished)return say("Chưa kết thúc ván. Không thể chơi lại khi trận đang diễn ra.");caroCells=Array(CARO_SIZE*CARO_SIZE).fill("");caroTurn="X";caroFinished=false;caroStartedAt=0;renderCaro();if(channel)await send("caro-reset",{});};
 renderCaro();
 
@@ -2770,14 +2770,33 @@ function bshipFleet(){
 }
 function bshipStatus(msg){$("bshipStatus").textContent=msg;}
 function bshipSnapshot(){return JSON.parse(JSON.stringify(bship));}
+function bshipValidSnapshot(state){
+ if(!state||typeof state!=="object"||!state.players||typeof state.players!=="object")return false;
+ const sides=Object.keys(state.players);
+ if(!sides.length||sides.some(k=>!["1","2"].includes(k)))return false;
+ for(const key of sides){
+  const p=state.players[key];
+  if(!p||typeof p.id!=="string"||!p.id||typeof p.name!=="string"||!Array.isArray(p.ships)||p.ships.length!==BSHIP_FLEET.reduce((a,n)=>a+n,0))return false;
+  if(p.ships.some(n=>!Number.isInteger(n)||n<0||n>=100)||new Set(p.ships).size!==p.ships.length)return false;
+ }
+ if(!state.shots||!state.hits||![1,2].every(side=>Array.isArray(state.shots[side])&&Array.isArray(state.hits[side])))return false;
+ for(const side of [1,2]){
+  const shots=state.shots[side],hits=state.hits[side];
+  if(shots.length>100||shots.some(n=>!Number.isInteger(n)||n<0||n>=100)||new Set(shots).size!==shots.length)return false;
+  if(hits.some(n=>!shots.includes(n))||new Set(hits).size!==hits.length)return false;
+ }
+ if(![1,2].includes(state.turn)||![0,1,2].includes(state.winner)||!Number.isFinite(state.startedAt)||state.startedAt<0)return false;
+ if(state.winner&&!state.players[state.winner])return false;
+ return true;
+}
 function bshipMerge(incoming){
- if(!incoming||!incoming.players||!Object.keys(incoming.players).length)return;
+ if(!bshipValidSnapshot(incoming))return bshipStatus("Đã bỏ qua dữ liệu ván Bắn tàu không hợp lệ.");
  bship.players={...bship.players,...incoming.players};
- if(incoming.shots)bship.shots=incoming.shots;
- if(incoming.hits)bship.hits=incoming.hits;
- if(Number.isInteger(incoming.turn))bship.turn=incoming.turn;
- if(Number.isFinite(incoming.startedAt)&&incoming.startedAt)bship.startedAt=incoming.startedAt;
- if(Number.isInteger(incoming.winner))bship.winner=incoming.winner;
+ bship.shots={1:[...incoming.shots[1]],2:[...incoming.shots[2]]};
+ bship.hits={1:[...incoming.hits[1]],2:[...incoming.hits[2]]};
+ bship.turn=incoming.turn;
+ bship.startedAt=incoming.startedAt||bship.startedAt;
+ bship.winner=incoming.winner;
  if(bship.winner&&bship.players[bship.winner])recordGameResult("Bắn tàu",bship.players[bship.winner].name+" thắng","bship-result-"+bship.winner+"-"+Object.values(bship.shots||{}).flat().join("-"));
  renderBship();
 }
@@ -2795,7 +2814,7 @@ function bshipClaim(side){
  renderBship();
 }
 async function bshipFire(index){
- if(!channel||!bshipSide||bshipSide!==bship.turn||bship.winner)return;
+ if(!Number.isInteger(index)||index<0||index>=100||!channel||!bshipSide||bshipSide!==bship.turn||bship.winner)return;
  const enemy= bshipSide===1?2:1,opponent=bship.players[enemy];
  if(!opponent||bship.shots[bshipSide].includes(index))return;
  const hit=opponent.ships.includes(index);
