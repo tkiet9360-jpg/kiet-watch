@@ -84,7 +84,7 @@ label{font-size:11px;color:#bdeaff}
 .cameraTile{position:relative;background:#061522;border:1px solid #ffffff30;border-radius:10px;overflow:hidden;min-height:110px;aspect-ratio:4/3}
 .cameraTile video{width:100%;height:100%;object-fit:cover;display:block}
 .cameraTile span{position:absolute;left:5px;bottom:5px;background:#000a;padding:4px 7px;border-radius:6px;font-size:10px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cameraTile .camPlaceholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#9bc6df}
+.cameraTile .camPlaceholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#9bc6df;background:#061522}.camAvatarImg{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 .liveBadge{display:none;position:absolute;top:6px;left:6px;z-index:3;background:#e52235;color:#fff;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px #0008}
 .cameraTile.is-live .liveBadge{display:block}
 .tileExpand{position:absolute;right:6px;top:6px;z-index:4;padding:5px 7px;background:#071b2dcc;color:white;border:1px solid #ffffff55;font-size:10px}
@@ -267,7 +267,7 @@ const TURN_WORKER_URL="https://kiet-watch-turn.tkiet9360.workers.dev/";
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 const $=id=>document.getElementById(id);
 
-let channel=null,room="",name="",admin=false,currentVideo=null,currentType="",lastSync=0,myAvatar="",avatarByName={};
+let channel=null,room="",name="",admin=false,currentVideo=null,currentType="",lastSync=0,myAvatar="",avatarByName={},avatarById={};
 let adminRooms=[];
 let localId="";
 let authUser=null;
@@ -425,7 +425,20 @@ $("grantQtvBtn").onclick=grantModerator;
 $("revokeQtvBtn").onclick=revokeModerator;
 function loadMyAvatar(){myAvatar=localStorage.getItem(avatarKey())||"";updateMyAvatar()}
 
+function setTileAvatar(item,url){
+if(!item||!item.placeholder)return;
+const placeholder=item.placeholder;
+if(url){
+let img=placeholder.querySelector(".camAvatarImg");
+if(!img){placeholder.textContent="";img=document.createElement("img");img.className="camAvatarImg";img.alt="Avatar";placeholder.appendChild(img);}
+if(img.src!==url)img.src=url;
+}else{
+placeholder.textContent="👤";
+}
+}
+
 function updateMyAvatar(){
+setTileAvatar({placeholder:$("selfTile").querySelector(".camPlaceholder")},myAvatar);
 if(myAvatar){$("myAvatar").src=myAvatar;$("myAvatar").classList.remove("avatarDefault")}
 else{$("myAvatar").src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='25' fill='%2328516b'/%3E%3Ctext x='25' y='34' text-anchor='middle' font-size='27'%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E";$("myAvatar").classList.add("avatarDefault")}
 $("myName").textContent=name||"Người xem";
@@ -594,7 +607,7 @@ myAvatar=publicData.publicUrl;
 
 try{localStorage.setItem(avatarKey(),myAvatar)}catch(e){}
 updateMyAvatar();
-await send("profile",{name,avatar:myAvatar});
+await send("profile",{id:localId,name,avatar:myAvatar});
 say("Đã đổi avatar thành công!");
 
 }catch(e){
@@ -634,7 +647,9 @@ video.playsInline=true;
 video.muted=true;
 if(video.srcObject!==stream)video.srcObject=stream;
 const hasVideo=!!stream&&stream.getVideoTracks().some(t=>t.readyState==="live"&&t.enabled);
-$("selfTile").querySelector(".camPlaceholder").classList.toggle("hidden",hasVideo);
+const selfPlaceholder=$("selfTile").querySelector(".camPlaceholder");
+setTileAvatar({placeholder:selfPlaceholder},myAvatar);
+selfPlaceholder.classList.toggle("hidden",hasVideo);
 if(hasVideo)video.play().catch(e=>console.warn("Không tự phát video xem trước:",e));
 }
 
@@ -706,6 +721,7 @@ caption.textContent=label||"Người xem";
 tile.append(placeholder,video,liveBadge,expandBtn,caption);
 $("cameraGrid").appendChild(tile);
 const item={tile,video,placeholder,caption,liveBadge,expandBtn};
+setTileAvatar(item,avatarById[id]||avatarByName[label]||"");
 expandBtn.onclick=()=>toggleTileExpand(tile,expandBtn);
 tiles.set(id,item);
 if(liveMembers.has(id))setMemberLive(id,true,liveMembers.get(id));
@@ -1143,6 +1159,7 @@ if(!authUser){lobbySay("Hãy đăng nhập trước.");return;}
 room=code;
 admin=(userRole==="admin"||can("video"));
 avatarByName={};
+avatarById={};
 localId=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now();
 loadMyAvatar();
 $("roomCode").textContent=code;
@@ -1165,6 +1182,9 @@ if(payload){if(payload.avatar)avatarByName[payload.name]=payload.avatar;addMessa
 .on("broadcast",{event:"profile"},({payload})=>{
 if(!payload||!payload.name)return;
 avatarByName[payload.name]=payload.avatar||"";
+if(payload.id)avatarById[payload.id]=payload.avatar||"";
+const item=payload.id?tiles.get(payload.id):null;
+if(item)setTileAvatar(item,payload.avatar||"");
 })
 .on("broadcast",{event:"clear-chat"},()=>{$("messages").innerHTML="";say("Chat đã được quản trị viên dọn.");})
 .on("broadcast",{event:"kick"},async({payload})=>{if(!payload||payload.to!==localId)return;say("Bạn đã bị mời khỏi phòng.");await $("leaveBtn").click();})
@@ -1226,7 +1246,7 @@ if(localId<payload.id)await startOffer(payload.id,payload.name);
 .subscribe(async state=>{
 if(state==="SUBSCRIBED"){
 say(userRole==="admin"?"Bạn là Admin hệ thống.":can("video")?"Bạn có quyền quản lý video.":"Đã kết nối phòng.");
-await send("profile",{name,avatar:myAvatar});
+await send("profile",{id:localId,name,avatar:myAvatar});
 roomMembers.set(localId,name);renderMembers();
 await send("member-hello",{id:localId,name,screenSharing});
 await send("member-list-request",{from:localId});
