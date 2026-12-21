@@ -403,6 +403,28 @@ main{padding:4px}
 .kwStatusGood{color:#9dffc0}.kwStatusBad{color:#ffb6b6}
 @media(max-width:560px){.kwProGrid{grid-template-columns:1fr}.kwProScene{min-height:145px}}
 
+
+/* KIET WATCH COMPLETE PRO PACK */
+#kwUpgradePanel{margin:8px 0;padding:10px;border:1px solid #f0cf7a88;border-radius:14px;background:linear-gradient(145deg,#102d48f2,#07192ff2)}
+#kwUpgradePanel h3{font-size:14px;color:#ffe5a6;margin:2px 0 8px}
+.kwUpgradeGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kwUpgradeCard{min-width:0;padding:9px;border:1px solid #ffffff28;border-radius:10px;background:#ffffff0b}
+.kwUpgradeCard h4{font-size:12px;color:#aee8ff;margin:0 0 7px}
+.kwUpgradeCard p{font-size:10px;line-height:1.45;color:#c8e2f3}
+.kwUpgradeCard select,.kwUpgradeCard input{width:100%;min-width:0;margin:4px 0 7px}
+.kwUpgradeCard button{margin:3px 3px 3px 0;padding:7px 9px;font-size:10px}
+.kwUpgradeStatus{font-size:10px;color:#ffe4a1;line-height:1.5;overflow-wrap:anywhere;margin-top:6px}
+.kwMeter{height:9px;border-radius:20px;background:#ffffff20;overflow:hidden;margin:7px 0}
+.kwMeter>i{display:block;width:0;height:100%;background:linear-gradient(90deg,#49d9a0,#ffe36a,#ff795e);transition:width .12s}
+.kwPrivacyToggle{display:flex;align-items:center;gap:6px;font-size:10px;color:#d9efff;margin:6px 0}
+.kwPrivacyToggle input{width:auto;margin:0;min-height:0}
+#cameraGrid.speakerView .cameraTile:not(.is-speaking){display:none}
+#cameraGrid.speakerView .cameraTile.is-speaking{grid-column:1/-1;aspect-ratio:16/9;min-height:180px}
+.cameraTile.is-speaking{outline:2px solid #62e9a5;box-shadow:0 0 16px #36e99b88}
+#selfTile.mirrorPreview video{transform:scaleX(-1)}
+#kwNetworkQuality{font-size:11px;color:#bdeaff;line-height:1.6}
+@media(max-width:520px){.kwUpgradeGrid{grid-template-columns:1fr}}
+
 </style>
 </head>
 <body>
@@ -600,6 +622,48 @@ main{padding:4px}
 <span id="selfLabel">Bạn</span>
 </div>
 </div>
+</section>
+
+<section id="kwUpgradePanel" class="panel">
+<h3>🚀 KIỆT WATCH — COMPLETE PRO</h3>
+<div class="kwUpgradeGrid">
+ <div class="kwUpgradeCard"><h4>📷 CAMERA PRO</h4>
+  <label>Chất lượng hình</label><select id="kwCameraQuality"><option value="360">Tiết kiệm dữ liệu • 360p</option><option value="720" selected>Cân bằng • 720p</option><option value="1080">Nét cao • 1080p</option></select>
+  <label class="kwPrivacyToggle"><input type="checkbox" id="kwCameraMirror" checked> Lật gương hình xem trước</label>
+  <label class="kwPrivacyToggle"><input type="checkbox" id="kwCameraSaver"> Ưu tiên tiết kiệm dữ liệu</label>
+  <button id="kwApplyCamera">Áp dụng camera</button><div class="kwUpgradeStatus" id="kwCameraProStatus">Thiết lập sẽ áp dụng khi bật lại camera.</div>
+ </div>
+ <div class="kwUpgradeCard"><h4>🎙️ MICRO PRO</h4>
+  <label class="kwPrivacyToggle"><input type="checkbox" id="kwNoiseSuppress" checked> Lọc tiếng ồn</label>
+  <label class="kwPrivacyToggle"><input type="checkbox" id="kwEchoCancel" checked> Khử tiếng vọng</label>
+  <label class="kwPrivacyToggle"><input type="checkbox" id="kwAutoGain" checked> Tự cân bằng âm lượng</label>
+  <button id="kwMicTest">🎧 Kiểm tra micro</button><div class="kwMeter"><i id="kwMicMeter"></i></div><div class="kwUpgradeStatus" id="kwMicStatus">Bật micro rồi nói để kiểm tra âm thanh.</div>
+ </div>
+ <div class="kwUpgradeCard"><h4>👥 PHÒNG GỌI NHÓM</h4>
+  <button id="kwGridView">▦ Xem dạng lưới</button><button id="kwSpeakerView">🔊 Loa chính</button>
+  <div class="kwUpgradeStatus" id="kwGroupStatus">Chế độ loa chính ưu tiên ô đang nói. Chạm ô thành viên để bật âm thanh trên iPhone.</div>
+ </div>
+ <div class="kwUpgradeCard"><h4>🌐 MẠNG PRO</h4>
+  <button id="kwMeasureNetwork">Đo chất lượng kết nối</button><button id="kwNetworkReconnect">Thử kết nối lại</button>
+  <div id="kwNetworkQuality">Chưa đo kết nối. Ping và mất gói chỉ có thể đo khi đang gọi trong phòng.</div>
+ </div>
+ <div class="kwUpgradeCard"><h4>🔔 THÔNG BÁO THÔNG MINH</h4>
+  <input id="kwInviteUid" placeholder="UID bạn muốn mời vào phòng">
+  <button id="kwSendRoomInvite">Gửi lời mời phòng</button><button id="kwEnableNotifications">Bật thông báo</button>
+  <div class="kwUpgradeStatus" id="kwNotificationStatus">Nhận thông báo lời mời, tin nhắn và hoạt động phòng khi trình duyệt hỗ trợ.</div>
+ </div>
+ <div class="kwUpgradeCard"><h4>🛡️ QUYỀN RIÊNG TƯ</h4>
+  <label class="kwPrivacyToggle"><input type="checkbox" id="kwAllowCalls" checked> Cho phép thông báo cuộc gọi/phòng</label>
+  <label class="kwPrivacyToggle"><input type="checkbox" id="kwAllowDM" checked> Cho phép mở hộp thư tin riêng</label>
+  <label class="kwPrivacyToggle"><input type="checkbox" id="kwAllowPush" checked> Cho phép thông báo trên thiết bị</label>
+  <button id="kwSavePrivacy">Lưu cài đặt riêng tư</button><div class="kwUpgradeStatus" id="kwPrivacyStatus">Cài đặt riêng tư được lưu trên thiết bị này; không thay thế chính sách bảo mật/RLS của máy chủ.</div>
+ </div>
+ <div class="kwUpgradeCard"><h4>📲 PWA & TỐC ĐỘ</h4>
+  <button id="kwInstallPwa">Cài KIỆT WATCH</button><button id="kwCheckUpdate">Kiểm tra bản mới</button><button id="kwApplyUpdate" class="hidden">Tải bản cập nhật</button>
+  <div class="kwUpgradeStatus" id="kwPwaStatus">Có thể thêm ứng dụng vào màn hình chính. iPhone: Safari → Chia sẻ → Thêm vào MH chính.</div>
+ </div>
+</div>
+<div class="kwUpgradeStatus" id="kwUpgradeGlobalStatus" aria-live="polite">Các nâng cấp PRO đã sẵn sàng.</div>
 </section>
 
 <section id="adminPanel" class="panel hidden">
@@ -1542,7 +1606,7 @@ try{
 let stream;
 try{
 stream=await navigator.mediaDevices.getUserMedia({
-audio:{...($("micDeviceSelect")?.value?{deviceId:{exact:$("micDeviceSelect").value}}:{}),echoCancellation:true,noiseSuppression:true,autoGainControl:true,sampleRate:{ideal:48000},channelCount:{ideal:1}},
+audio:{...($("micDeviceSelect")?.value?{deviceId:{exact:$("micDeviceSelect").value}}:{}),echoCancellation:true,noiseSuppression:$q("kwNoiseSuppress")?.checked!==false,autoGainControl:$q("kwAutoGain")?.checked!==false,echoCancellation:$q("kwEchoCancel")?.checked!==false,sampleRate:{ideal:48000},channelCount:{ideal:1}},
 video:false
 });
 }catch(firstError){
@@ -2318,6 +2382,66 @@ $("chatInput").placeholder="Nhập tin nhắn… dùng @tên để nhắc thành
 
 const kwOldConnectRoom=connectRoom;
 connectRoom=async function(code,asAdmin){await kwOldConnectRoom(code,asAdmin);kwRenderPinned();};
+
+
+/* KIET_WATCH_COMPLETE_PRO_RUNTIME — camera, audio, group call, network, privacy, notifications, PWA */
+(()=>{
+const $q=id=>document.getElementById(id);
+const proMsg=(id,msg)=>{const el=$q(id);if(el)el.textContent=msg;};
+const prefKey=()=> "kw-complete-pro-"+(authUser?.id||"guest");
+const readPrefs=()=>{try{return JSON.parse(localStorage.getItem(prefKey())||"{}");}catch(e){return {};}};
+const savePrefs=()=>{const p={allowCalls:$q("kwAllowCalls").checked,allowDM:$q("kwAllowDM").checked,allowPush:$q("kwAllowPush").checked};try{localStorage.setItem(prefKey(),JSON.stringify(p));proMsg("kwPrivacyStatus","Đã lưu riêng tư trên thiết bị này. Muốn chặn thật ở mọi thiết bị cần chính sách RLS phía máy chủ.");}catch(e){proMsg("kwPrivacyStatus","Không lưu được cài đặt: "+e.message);}};
+const loadPrefs=()=>{const p=readPrefs();if($q("kwAllowCalls"))$q("kwAllowCalls").checked=p.allowCalls!==false;if($q("kwAllowDM"))$q("kwAllowDM").checked=p.allowDM!==false;if($q("kwAllowPush"))$q("kwAllowPush").checked=p.allowPush!==false;};
+loadPrefs();
+const quality=()=>{const saver=$q("kwCameraSaver")?.checked;const q=saver?360:Number($q("kwCameraQuality")?.value||720);return {width:{ideal:q===1080?1920:q===720?1280:640},height:{ideal:q===1080?1080:q===720?720:360},frameRate:{ideal:saver?20:30,max:saver?24:30}};};
+const applyMirror=()=>{$q("selfTile")?.classList.toggle("mirrorPreview",!!$q("kwCameraMirror")?.checked);};
+applyMirror();
+const baseOpenCamera=openCamera;
+openCamera=async function(){try{return await navigator.mediaDevices.getUserMedia({audio:false,video:{...( $q("cameraDeviceSelect")?.value?{deviceId:{exact:$q("cameraDeviceSelect").value}}:{facingMode:{ideal:cameraFacingMode}}),...quality()}});}catch(e){console.warn("Camera profile fallback",e);return await baseOpenCamera();}};
+const baseStartMic=startMic;
+startMic=async function(){const original=navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices);const old=navigator.mediaDevices.getUserMedia;navigator.mediaDevices.getUserMedia=function(c){if(c?.audio&&typeof c.audio==="object"){c={...c,audio:{...c.audio,noiseSuppression:$q("kwNoiseSuppress")?.checked!==false,echoCancellation:$q("kwEchoCancel")?.checked!==false,autoGainControl:$q("kwAutoGain")?.checked!==false}};}return original(c);};try{await baseStartMic();}finally{navigator.mediaDevices.getUserMedia=old;}};
+$q("kwApplyCamera").onclick=async()=>{applyMirror();if(cameraOn){await stopCamera();await startCamera();}proMsg("kwCameraProStatus","Đã áp dụng "+($q("kwCameraSaver").checked?"360p tiết kiệm dữ liệu":$q("kwCameraQuality").value+"p")+"; thay đổi camera sẽ được gửi lại cho các thành viên.");};
+$q("kwCameraQuality").onchange=()=>{if($q("kwCameraSaver").checked)$q("kwCameraSaver").checked=false;};
+$q("kwCameraMirror").onchange=applyMirror;
+$q("kwCameraSaver").onchange=()=>{if($q("kwCameraSaver").checked)$q("kwCameraQuality").value="360";};
+$q("kwMicTest").onclick=async()=>{if(!micOn){proMsg("kwMicStatus","Đang bật micro để kiểm tra…");await startMic();}if(micOn){proMsg("kwMicStatus","Micro đang hoạt động. Nói thử; chỉ báo mức âm thanh, không ghi âm.");const meter=$q("kwMicMeter");let count=0;const check=()=>{if(!micOn||count++>90){if(meter)meter.style.width="0%";return;}const state=speechMeters.get("self");if(state){const data=new Uint8Array(state.analyser.fftSize);state.analyser.getByteTimeDomainData(data);let sum=0;for(const v of data){const x=(v-128)/128;sum+=x*x;}const rms=Math.sqrt(sum/data.length);if(meter)meter.style.width=Math.min(100,Math.round(rms*500))+"%";}requestAnimationFrame(check);};requestAnimationFrame(check);}};
+const originalSetMicIndicator=setMicIndicator;
+setMicIndicator=function(target,active){originalSetMicIndicator(target,active);const tile=target?.tile||target;if(tile?.classList){tile.classList.toggle("is-speaking",!!active);if(active){document.querySelectorAll("#cameraGrid .cameraTile.is-speaking").forEach(x=>{if(x!==tile)x.classList.remove("is-speaking");});}}};
+$q("kwGridView").onclick=()=>{$q("cameraGrid").classList.remove("speakerView");proMsg("kwGroupStatus","Đang xem tất cả thành viên dạng lưới.");};
+$q("kwSpeakerView").onclick=()=>{$q("cameraGrid").classList.add("speakerView");if(!$q("cameraGrid .cameraTile.is-speaking"))$q("selfTile").classList.add("is-speaking");proMsg("kwGroupStatus","Đang ưu tiên người nói gần nhất. Nếu chưa có tiếng, hiển thị ô của bạn.");};
+let lastNetworkAt=0;
+async function measureNetwork(){const el=$q("kwNetworkQuality");if(!el)return;el.textContent="Đang đo kết nối…";if(!peers.size){el.textContent="Chưa có cuộc gọi đang kết nối. Hãy vào phòng và bật camera/micro để đo ping, mất gói.";return;}let rtts=[],lost=0,received=0,states=[];for(const [id,pc] of peers){states.push(pc.connectionState);try{const stats=await pc.getStats();stats.forEach(x=>{if(x.type==="candidate-pair"&&x.state==="succeeded"&&x.nominated&&Number.isFinite(x.currentRoundTripTime))rtts.push(x.currentRoundTripTime*1000);if(x.type==="inbound-rtp"&&x.kind==="audio"){lost+=x.packetsLost||0;received+=x.packetsReceived||0;}});}catch(e){}}const ping=rtts.length?Math.round(rtts.reduce((a,b)=>a+b,0)/rtts.length):null;const loss=lost+received?((lost/(lost+received))*100).toFixed(1):null;const quality=ping===null?"Chưa lấy được ping":ping<100?"Tốt":ping<220?"Trung bình":"Yếu";el.textContent="Trạng thái: "+states.join(", ")+" • Ping: "+(ping===null?"—":ping+" ms")+" • Mất gói âm thanh: "+(loss===null?"—":loss+"%")+" • Chất lượng: "+quality+".";lastNetworkAt=Date.now();}
+$q("kwMeasureNetwork").onclick=measureNetwork;
+$q("kwNetworkReconnect").onclick=async()=>{if(!navigator.onLine){proMsg("kwNetworkQuality","Thiết bị đang offline. Hãy bật Wi‑Fi/4G trước.");return;}if(!room||!authUser){proMsg("kwNetworkQuality","Đăng nhập và vào phòng trước.");return;}proMsg("kwNetworkQuality","Đang kết nối lại phòng…");try{await connectRoom(room,userRole==="admin"||can("video"));proMsg("kwNetworkQuality","Đã gửi yêu cầu kết nối lại. Hãy kiểm tra hình/tiếng trên thiết bị còn lại.");}catch(e){proMsg("kwNetworkQuality","Kết nối lại chưa thành công: "+e.message);}};
+const priorOnline=()=>{};
+window.addEventListener("online",()=>{if(room&&authUser&&(!channel||channel.state!=="joined")){setTimeout(()=>{if(navigator.onLine&&room&&authUser)connectRoom(room,userRole==="admin"||can("video")).catch(e=>console.warn("Auto room reconnect",e));},1200);}proMsg("kwNetworkQuality","Mạng đã trở lại. Đang kiểm tra lại phòng…");});
+const oldPeerState=RTCPeerConnection.prototype; // reference marker only; per-peer handlers are attached by createPeer below
+const oldCreatePeer=createPeer;
+createPeer=function(id,label,role){const pc=oldCreatePeer(id,label,role);if(!pc._kwProRetry){pc._kwProRetry=true;let retryTimer=null;pc.addEventListener("connectionstatechange",()=>{if(pc.connectionState==="connected"){if(retryTimer)clearTimeout(retryTimer);retryTimer=null;}else if(pc.connectionState==="disconnected"&&!retryTimer){retryTimer=setTimeout(()=>{retryTimer=null;if(pc.connectionState==="disconnected"||pc.connectionState==="failed")restartPeerConnection(id);},4500);}});}return pc;};
+$q("kwEnableNotifications").onclick=async()=>{if(!("Notification" in window)){proMsg("kwNotificationStatus","Trình duyệt không hỗ trợ thông báo web.");return;}const p=await Notification.requestPermission();proMsg("kwNotificationStatus",p==="granted"?"Đã cho phép thông báo trên trình duyệt.":p==="denied"?"Thông báo đang bị chặn trong cài đặt trình duyệt.":"Chưa cấp quyền thông báo.");};
+$q("kwSendRoomInvite").onclick=async()=>{const id=$q("kwInviteUid").value.trim();if(!authUser||!room)return proMsg("kwNotificationStatus","Hãy đăng nhập và vào phòng trước.");if(!/^[0-9a-f-]{36}$/i.test(id)||id===authUser.id)return proMsg("kwNotificationStatus","Nhập UID hợp lệ của người khác.");await createUserNotification(id,"room_invite","Lời mời vào phòng KIỆT WATCH","Bạn được mời tham gia phòng "+room,{room_code:room});$q("kwInviteUid").value="";proMsg("kwNotificationStatus","Đã gửi yêu cầu lời mời. Nếu người nhận không thấy, kiểm tra bảng kw_notifications và quyền RLS.");};
+const oldSendPrivate=$q("kwDmSend").onclick;
+$q("kwDmSend").onclick=async()=>{if(!$q("kwAllowDM").checked)return proMsg("kwPrivacyStatus","Bạn đã tắt hộp thư riêng trên thiết bị này.");await oldSendPrivate?.();};
+$q("kwSavePrivacy").onclick=savePrefs;
+const oldLoadPrivate=kwLoadPrivateMessages;
+kwLoadPrivateMessages=async function(){if(readPrefs().allowDM===false){proMsg("kwDmList","Hộp thư riêng đang tắt trên thiết bị này.");return;}return oldLoadPrivate();};
+const oldNotificationFeed=startNotificationFeed;
+startNotificationFeed=function(){if(readPrefs().allowPush===false)return;return oldNotificationFeed();};
+const oldLoadNotifications=loadNotifications;
+loadNotifications=async function(){if(readPrefs().allowPush===false){proMsg("kwNotificationStatus","Thông báo đã tắt trên thiết bị này.");return;}return oldLoadNotifications();};
+const oldMakeTile=makeTile;
+makeTile=function(id,label,role){const item=oldMakeTile(id,label,role);if(item?.tile)item.tile.addEventListener("dblclick",()=>{item.tile.classList.toggle("expanded");document.body.classList.toggle("hasExpandedTile",!!document.querySelector(".cameraTile.expanded"));});return item;};
+$q("kwInstallPwa").onclick=async()=>{const btn=$q("installAppBtn");if(btn&&!btn.classList.contains("hidden"))btn.click();else proMsg("kwPwaStatus","iPhone: mở bằng Safari → nút Chia sẻ → Thêm vào Màn hình chính. Trên Android/Chrome, dùng nút Cài ứng dụng nếu xuất hiện.");};
+let kwRegistration=null;
+async function checkPwa(){if(!("serviceWorker" in navigator)){proMsg("kwPwaStatus","Trình duyệt không hỗ trợ Service Worker.");return;}try{kwRegistration=await navigator.serviceWorker.getRegistration("./");if(!kwRegistration){kwRegistration=await navigator.serviceWorker.register("./sw.js");}await kwRegistration.update();if(kwRegistration.waiting){$q("kwApplyUpdate").classList.remove("hidden");proMsg("kwPwaStatus","Có bản cập nhật sẵn sàng.");}else proMsg("kwPwaStatus","Ứng dụng đang dùng phiên bản mới nhất hoặc chưa phát hiện bản mới.");}catch(e){proMsg("kwPwaStatus","Không kiểm tra được bản cập nhật: "+e.message);}}
+$q("kwCheckUpdate").onclick=checkPwa;
+$q("kwApplyUpdate").onclick=()=>{if(kwRegistration?.waiting){kwRegistration.waiting.postMessage({type:"SKIP_WAITING"});navigator.serviceWorker.addEventListener("controllerchange",()=>location.reload(),{once:true});}};
+if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("controllerchange",()=>{proMsg("kwPwaStatus","Đã tải bộ máy ứng dụng mới.");});}
+window.addEventListener("focus",()=>{if(Date.now()-lastNetworkAt>20000&&peers.size)measureNetwork();});
+const oldOnTrackNotify=createPeer;
+const originalAddNotification=startNotificationFeed;
+if("Notification" in window&&Notification.permission==="granted")proMsg("kwNotificationStatus","Thông báo trình duyệt đã được cấp quyền.");
+})();
 
 updateCameraUI();
 emptyPlayer("Chào mừng đến KIỆT WATCH!");
