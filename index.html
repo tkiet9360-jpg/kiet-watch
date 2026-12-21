@@ -8,7 +8,9 @@
 <link rel="apple-touch-icon" href="icons/icon-192.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="KIỆT WATCH – xem video cùng bạn bè, trò chuyện, chơi game và kết nối cộng đồng.">
+<meta name="color-scheme" content="dark">
 <title>KIỆT WATCH</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
@@ -760,6 +762,31 @@ label{color:#e3f8ff}
 .kwVoiceLabel{font-size:11px;color:#ffe6a0;font-weight:700;margin:5px 0}
 #micBtn{border:1px solid #ffe09a}
 @media(max-width:520px){#voiceRecordBtn{font-size:10px;padding:8px 7px}.chatSend{gap:4px}.kwVoiceAudio{max-width:220px}}
+
+/* KIET WATCH MOBILE ACCESSIBILITY UPDATE */
+html{overflow-x:hidden;scroll-behavior:smooth}
+body{overflow-x:hidden;min-height:100vh;min-height:100dvh}
+button,a,input,select,textarea{ -webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+ outline:3px solid #ffe08a!important;outline-offset:2px
+}
+input,select,textarea{scroll-margin-bottom:120px}
+@media(max-width:720px){
+ body{padding-bottom:env(safe-area-inset-bottom)}
+ button:not(.caroCell):not(.bshipCell):not(.tileExpand){
+  min-height:40px
+ }
+ input,select,textarea{min-height:42px;font-size:16px}
+ #messages{-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+ #notificationList,#friendList,#leaderboardList,#auditList,.socialList,.kwProList{
+  -webkit-overflow-scrolling:touch;overscroll-behavior:contain
+ }
+}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
 </style>
 
 <style>
