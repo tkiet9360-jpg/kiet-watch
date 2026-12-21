@@ -50,7 +50,7 @@ begin
         r := n / 10; c := n % 10;
         foreach candidate in array remaining loop
           rr := candidate / 10; cc := candidate % 10;
-          if (abs(rr-r)=1 and cc=c) or (abs(cc-c)=1 and rr=r) then
+          if candidate = any(remaining) and ((abs(rr-r)=1 and cc=c) or (abs(cc-c)=1 and rr=r)) then
             component := array_append(component,candidate);
             next_frontier := array_append(next_frontier,candidate);
             remaining := array_remove(remaining,candidate);
@@ -173,7 +173,7 @@ begin
         if cnt>=5 then st:=jsonb_set(st,'{winner}',to_jsonb(mark)); exit; end if;
       end;
     end loop;
-    if coalesce(st->>'winner','')='' and not exists(select 1 from jsonb_array_elements_text(cells) x where x='') then st:=jsonb_set(st,'{winner}',to_jsonb('draw')); end if;
+    if coalesce(st->>'winner','')='' and not exists(select 1 from jsonb_array_elements_text(cells) as e(value) where e.value='') then st:=jsonb_set(st,'{winner}',to_jsonb('draw')); end if;
     if coalesce(st->>'winner','')='' then st:=jsonb_set(st,'{turn}',to_jsonb(case when mark='X' then 'O' else 'X' end)); end if;
 
   elsif p_action='fire' and p_game='bship' then
@@ -185,10 +185,10 @@ begin
     idx:=(p_payload->>'index')::int;
     if idx<0 or idx>=100 then raise exception 'Ô bắn không hợp lệ.'; end if;
     shots:=coalesce(st->'shots','{"1":[],"2":[]}'); hits:=coalesce(st->'hits','{"1":[],"2":[]}');
-    if exists(select 1 from jsonb_array_elements_text(shots->side) x where x::int=idx) then raise exception 'Bạn đã bắn ô này rồi.'; end if;
+    if exists(select 1 from jsonb_array_elements_text(shots->side) as e(value) where e.value::int=idx) then raise exception 'Bạn đã bắn ô này rồi.'; end if;
     other_side:=case when side='1' then '2' else '1' end;
     enemyships:=players->other_side->'ships';
-    hit:=exists(select 1 from jsonb_array_elements_text(enemyships) x where x::int=idx);
+    hit:=exists(select 1 from jsonb_array_elements_text(enemyships) as e(value) where e.value::int=idx);
     shots:=jsonb_set(shots,array[side],(shots->side)||jsonb_build_array(idx));
     if hit then hits:=jsonb_set(hits,array[side],(hits->side)||jsonb_build_array(idx)); end if;
     st:=jsonb_set(st,'{shots}',shots); st:=jsonb_set(st,'{hits}',hits);
