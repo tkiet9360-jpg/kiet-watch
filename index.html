@@ -116,19 +116,20 @@ label{font-size:11px;color:#bdeaff}
 /* HIỆU ỨNG MICRO - XÁM KHI IM LẶNG, XANH KHI ĐANG NÓI */
 .micIndicator{
   position:absolute;
-  top:6px;
-  right:6px;
+  top:auto;
+  right:7px;
+  bottom:7px;
   z-index:9;
-  width:28px;
-  height:28px;
+  width:23px;
+  height:23px;
   display:flex;
   align-items:center;
   justify-content:center;
   border-radius:50%;
   color:#b7c5d0;
-  background:#172b3be8;
+  background:#172b3beF;
   border:1px solid #ffffff66;
-  font-size:15px;
+  font-size:12px;
   box-shadow:0 2px 7px #0008;
   pointer-events:none;
   transition:background .15s,border-color .15s,color .15s,box-shadow .15s;
@@ -145,6 +146,8 @@ label{font-size:11px;color:#bdeaff}
   to{transform:scale(1.12);filter:brightness(1.35)}
 }
 
+/* Micro chuyển xuống góc dưới bên phải, tránh che vùng mặt/avatar */
+.cameraTile .micIndicator{top:auto!important;right:7px!important;bottom:7px!important;left:auto!important;width:23px;height:23px;font-size:12px}
 /* QTV - KHUNG VANG PHAT SANG, ANH SANG CHAY QUANH VIEN */
 .cameraTile.qtvTile{
   position:relative;
