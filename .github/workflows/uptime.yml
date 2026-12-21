@@ -1,0 +1,44 @@
+name: KIET WATCH uptime check
+
+on:
+  schedule:
+    # Twice daily; avoid the top of the hour when GitHub Actions is busiest.
+    - cron: "23 3,15 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: kiet-watch-uptime
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Check GitHub Pages
+        run: |
+          curl --fail --silent --show-error --location \
+            --retry 3 --retry-delay 8 --max-time 30 \
+            "https://tkiet9360-jpg.github.io/kiet-watch/" \
+            --output /dev/null
+          echo "GitHub Pages responded successfully."
+
+      - name: Check Supabase database API
+        env:
+          SUPABASE_URL: https://mdbnbgxxxglzbfpgttrv.supabase.co
+          SUPABASE_KEY: sb_publishable_yxUfYEmeMb3sZAvXLvRLXQ_eqK-XDCP
+        run: |
+          response="$(curl --fail --silent --show-error --location \
+            --retry 3 --retry-delay 8 --max-time 30 \
+            "$SUPABASE_URL/rest/v1/rpc/kw_public_healthcheck" \
+            --request POST \
+            --header "apikey: $SUPABASE_KEY" \
+            --header "Authorization: Bearer $SUPABASE_KEY" \
+            --header "Content-Type: application/json" \
+            --data '{}')"
+          echo "$response"
+          echo "$response" | grep -Eq '"ok"[[:space:]]*:[[:space:]]*true'
+          echo "Supabase health check passed."
