@@ -456,6 +456,30 @@ body.kwTouchMode button{min-height:44px;padding:10px 13px}body.kwTouchMode input
 .messageBody small.qtvSender::before{content:"👑 QTV · ";color:#ffcf55}
 .cameraTile.qtvTile>span.qtvName{background:linear-gradient(90deg,#251600dd,#76500dcc,#251600dd);border:1px solid #ffdc78;border-radius:8px;padding:3px 8px;box-shadow:0 0 10px #e7a72b88}
 
+
+/* Compact video-watching area; keep player and all features intact */
+#roomLayout>section:first-child{padding:6px;min-width:0}
+#playerWrap{border-radius:8px;box-shadow:0 3px 12px #0005}
+#playerStatus{font-size:9px;margin:4px 1px;line-height:1.3}
+#roomLayout>section:first-child>.featureHub{margin:6px 0;padding:7px;border-radius:10px}
+#roomLayout>section:first-child .featureHub h3{font-size:12px;margin:1px 0 6px}
+#roomLayout>section:first-child .featureGrid{gap:5px}
+#roomLayout>section:first-child .featureCard{padding:7px;border-radius:8px}
+#roomLayout>section:first-child .featureCard h4{font-size:11px;margin-bottom:5px}
+#roomLayout>section:first-child .featureCard button{padding:5px 7px;margin:2px;font-size:9px}
+#roomLayout>section:first-child .featureCard input,
+#roomLayout>section:first-child .featureCard select{margin:3px 0 5px;padding:7px;font-size:11px}
+#roomLayout>section:first-child .featureList{max-height:115px}
+@media(max-width:720px){
+ #roomLayout>section:first-child{padding:6px}
+ #roomLayout>section:first-child>.featureHub{margin:5px 0;padding:6px}
+ #roomLayout>section:first-child .featureGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+ #roomLayout>section:first-child .featureCard{padding:6px}
+}
+@media(max-width:380px){
+ #roomLayout>section:first-child .featureGrid{grid-template-columns:1fr}
+}
+
 </style>
 </head>
 <body>
