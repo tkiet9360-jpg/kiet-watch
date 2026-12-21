@@ -172,8 +172,7 @@ main{padding:4px}
 <span id="cameraCount" style="font-size:10px;color:#bdeaff">1 người</span>
 </div>
 <div class="cameraControls">
-<button id="cameraBtn">📷 BẬT CAMERA</button>
-<button id="micBtn">🎙️ BẬT MICRO</button>
+<button id="cameraBtn">📷🎙️ BẬT CAMERA + MICRO</button>
 <button id="screenBtn" style="background:linear-gradient(120deg,#b9a2ff,#8b79ed)">📱 CHIA SẺ MÀN HÌNH</button>
 </div>
 <div id="cameraStatus">Camera, micro và màn hình đang tắt.</div>
@@ -260,6 +259,7 @@ const roomMembers=new Map();
 let cameraStream=null,micStream=null;
 let screenStream=null,screenSharing=false;
 let cameraOn=false,micOn=false;
+let cameraBusy=false,micBusy=false;
 const peers=new Map();
 const tiles=new Map();
 const pendingIce=new Map();
@@ -591,19 +591,32 @@ $("avatarInput").onchange=e=>changeAvatar(e.target.files[0]);
 
 // CAMERA + MICRO + CHIA SẺ MÀN HÌNH
 function updateCameraUI(){
-$("cameraBtn").textContent=cameraOn?"📷 TẮT CAMERA":"📷 BẬT CAMERA";
-$("micBtn").textContent=micOn?"🎙️ TẮT MICRO":"🎙️ BẬT MICRO";
+const mediaBtn=$("cameraBtn");
+mediaBtn.textContent=(cameraBusy||micBusy)
+?"⏳ ĐANG BẬT CAMERA + MICRO..."
+:((cameraOn&&micOn)?"📷🎙️ TẮT CAMERA + MICRO":"📷🎙️ BẬT CAMERA + MICRO");
+mediaBtn.disabled=cameraBusy||micBusy;
 $("screenBtn").textContent=screenSharing?"🛑 DỪNG CHIẾU MÀN HÌNH":"📱 CHIA SẺ MÀN HÌNH";
-$("cameraStatus").textContent="Camera: "+(cameraOn?"Đang bật":"Đang tắt")+" • Micro: "+(micOn?"Đang bật":"Đang tắt")+" • Màn hình: "+(screenSharing?"Đang chiếu":"Không chiếu");
+$("cameraStatus").textContent=
+"Camera: "+(cameraOn?"Đang bật":"Đang tắt")+
+" • Micro: "+(micOn?"Đang bật":"Đang tắt")+
+" • Màn hình: "+(screenSharing?"Đang chiếu":"Không chiếu");
 $("cameraCount").textContent=(1+tiles.size)+" người";
-$("selfLabel").textContent=screenSharing?(name+" (Đang chiếu màn hình)"):(name||"Bạn")+" (Bạn)";
+$("selfLabel").textContent=screenSharing
+?(name+" (Đang chiếu màn hình)")
+:(name||"Bạn")+" (Bạn)";
 }
 
 function refreshSelfVideo(){
 const video=$("selfVideo");
-video.srcObject=screenSharing?screenStream:cameraStream;
-$("selfTile").querySelector(".camPlaceholder").classList.toggle("hidden",cameraOn||screenSharing);
-if(screenSharing||cameraOn)video.play().catch(()=>{});
+const stream=screenSharing?screenStream:(cameraOn?cameraStream:null);
+video.autoplay=true;
+video.playsInline=true;
+video.muted=true;
+if(video.srcObject!==stream)video.srcObject=stream;
+const hasVideo=!!stream&&stream.getVideoTracks().some(t=>t.readyState==="live"&&t.enabled);
+$("selfTile").querySelector(".camPlaceholder").classList.toggle("hidden",hasVideo);
+if(hasVideo)video.play().catch(e=>console.warn("Không tự phát video xem trước:",e));
 }
 
 function makeTile(id,label){
@@ -661,8 +674,8 @@ if(!remoteStream.getTracks().some(t=>t.id===e.track.id)){
 remoteStream.addTrack(e.track);
 }
 item.video.srcObject=remoteStream;
-item.placeholder.classList.toggle("hidden",remoteStream.getVideoTracks().length>0);
-item.video.play().catch(()=>{});
+item.placeholder.classList.toggle("hidden",remoteStream.getVideoTracks().some(t=>t.readyState==="live"));
+item.video.play().catch(err=>console.warn("Trình duyệt chặn tự phát media:",err));
 e.track.onended=()=>{
 if(e.track.kind==="video")item.placeholder.classList.remove("hidden");
 };
@@ -681,11 +694,9 @@ candidate:e.candidate
 pc.onconnectionstatechange=()=>{
 console.log("Peer",id,"connection:",pc.connectionState);
 if(pc.connectionState==="failed"){
-say("Kết nối với một người xem bị lỗi. Đang thử kết nối lại...");
+say("Kết nối với một người xem bị lỗi. Hãy kiểm tra mạng hoặc TURN.");
 }
-if(pc.connectionState==="closed"){
-removeTile(id);
-}
+if(pc.connectionState==="closed")removeTile(id);
 };
 
 pc.oniceconnectionstatechange=()=>{
@@ -700,27 +711,32 @@ return pc;
 }
 
 async function updatePeerTracksFor(pc){
-try{
+if(!pc||pc.connectionState==="closed")return;
 const videoTrack=screenSharing&&screenStream
-?screenStream.getVideoTracks()[0]
-:(cameraOn&&cameraStream?cameraStream.getVideoTracks()[0]:null);
-const audioTrack=micOn&&micStream?micStream.getAudioTracks()[0]:null;
-await pc._videoSender.replaceTrack(videoTrack||null);
-await pc._audioSender.replaceTrack(audioTrack||null);
+?screenStream.getVideoTracks().find(t=>t.readyState==="live")
+:(cameraOn&&cameraStream
+?cameraStream.getVideoTracks().find(t=>t.readyState==="live")
+:null);
+const audioTrack=micOn&&micStream
+?micStream.getAudioTracks().find(t=>t.readyState==="live")
+:null;
+try{
+await Promise.all([
+pc._videoSender?.replaceTrack(videoTrack||null),
+pc._audioSender?.replaceTrack(audioTrack||null)
+]);
 }catch(e){
-console.error("Track error",e);
+console.error("Không cập nhật được camera/micro cho peer:",e);
 }
 }
 
 async function updatePeerTracks(){
-for(const pc of peers.values()){
-await updatePeerTracksFor(pc);
-}
+for(const pc of peers.values())await updatePeerTracksFor(pc);
 }
 
 async function startScreenShare(){
 if(!navigator.mediaDevices?.getDisplayMedia){
-return say("Trình duyệt chưa hỗ trợ chia sẻ màn hình. Hãy thử mở KIỆT WATCH bằng Safari trên iOS 27.");
+return say("Trình duyệt chưa hỗ trợ chia sẻ màn hình. Hãy thử Safari trên iOS 27.");
 }
 try{
 const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
@@ -728,9 +744,7 @@ const track=stream.getVideoTracks()[0];
 if(!track)throw new Error("Không nhận được hình ảnh màn hình.");
 screenStream=stream;
 screenSharing=true;
-track.onended=()=>{
-if(screenSharing)stopScreenShare(true);
-};
+track.onended=()=>{if(screenSharing)stopScreenShare(true);};
 refreshSelfVideo();
 await updatePeerTracks();
 updateCameraUI();
@@ -763,6 +777,135 @@ async function toggleScreenShare(){
 if(screenSharing)await stopScreenShare();
 else await startScreenShare();
 }
+
+// Lấy camera với cấu hình tương thích iPhone; nếu cấu hình HD lỗi thì thử cấu hình đơn giản.
+async function openCamera(){
+try{
+return await navigator.mediaDevices.getUserMedia({
+audio:false,
+video:{
+facingMode:{ideal:"user"},
+width:{ideal:1280},
+height:{ideal:720}
+}
+});
+}catch(firstError){
+console.warn("Camera cấu hình nâng cao lỗi, thử cấu hình cơ bản:",firstError);
+return await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+}
+}
+
+async function startCamera(){
+if(cameraBusy||cameraOn)return;
+if(!window.isSecureContext)return say("Camera cần mở KIỆT WATCH bằng đường dẫn HTTPS.");
+if(!navigator.mediaDevices?.getUserMedia)return say("Trình duyệt không hỗ trợ camera. Hãy mở bằng Safari.");
+cameraBusy=true;
+updateCameraUI();
+try{
+const stream=await openCamera();
+const track=stream.getVideoTracks()[0];
+if(!track)throw new Error("Không nhận được hình ảnh từ camera.");
+track.enabled=true;
+if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
+cameraStream=stream;
+cameraOn=true;
+refreshSelfVideo();
+await updatePeerTracks();
+updateCameraUI();
+say("📷 Camera đã bật. Nếu iPhone hỏi quyền, hãy chọn Cho phép.");
+}catch(e){
+console.error("Camera error:",e);
+cameraOn=false;
+if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+refreshSelfVideo();
+updateCameraUI();
+if(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"){
+say("Không có quyền camera. Vào Cài đặt iPhone → Safari → Camera → Cho phép, rồi tải lại trang.");
+}else if(e.name==="NotFoundError"||e.name==="DevicesNotFoundError"){
+say("Không tìm thấy camera trên thiết bị.");
+}else{
+say("Không mở được camera: "+(e.message||e.name||"Lỗi không xác định"));
+}
+}finally{
+cameraBusy=false;
+updateCameraUI();
+}
+}
+
+async function stopCamera(){
+cameraOn=false;
+if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+refreshSelfVideo();
+await updatePeerTracks();
+updateCameraUI();
+say(micOn?"Đã tắt camera. Micro vẫn đang bật.":"Đã tắt camera.");
+}
+
+async function toggleCamera(){
+if(cameraBusy)return;
+if(cameraOn)await stopCamera();
+else await startCamera();
+}
+
+// Micro được xin quyền riêng để người dùng có thể bật micro mà không cần bật camera.
+async function startMic(){
+if(micBusy||micOn)return;
+if(!window.isSecureContext)return say("Micro cần mở KIỆT WATCH bằng đường dẫn HTTPS.");
+if(!navigator.mediaDevices?.getUserMedia)return say("Trình duyệt không hỗ trợ micro. Hãy mở bằng Safari.");
+micBusy=true;
+updateCameraUI();
+try{
+let stream;
+try{
+stream=await navigator.mediaDevices.getUserMedia({
+audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+video:false
+});
+}catch(firstError){
+console.warn("Micro cấu hình nâng cao lỗi, thử cấu hình cơ bản:",firstError);
+stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+}
+const track=stream.getAudioTracks()[0];
+if(!track)throw new Error("Không nhận được âm thanh từ micro.");
+track.enabled=true;
+if(micStream)micStream.getTracks().forEach(t=>t.stop());
+micStream=stream;
+micOn=true;
+await updatePeerTracks();
+updateCameraUI();
+say("🎙️ Micro đã bật.");
+}catch(e){
+console.error("Micro error:",e);
+micOn=false;
+if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
+updateCameraUI();
+if(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"){
+say("Không có quyền micro. Vào Cài đặt iPhone → Safari → Micro → Cho phép, rồi tải lại trang.");
+}else{
+say("Không mở được micro: "+(e.message||e.name||"Lỗi không xác định"));
+}
+}finally{
+micBusy=false;
+updateCameraUI();
+}
+}
+
+async function stopMic(){
+micOn=false;
+if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
+await updatePeerTracks();
+updateCameraUI();
+say(cameraOn?"Đã tắt micro. Camera vẫn đang bật.":"Đã tắt micro.");
+}
+
+async function toggleMic(){
+if(micBusy)return;
+if(micOn)await stopMic();
+else await startMic();
+}
+
+$("cameraBtn").onclick=toggleCamera;
+$("screenBtn").onclick=toggleScreenShare;
 
 // TẠO OFFER SAU KHI TURN ĐÃ ĐƯỢC NẠP
 async function startOffer(id,label){
@@ -870,8 +1013,105 @@ else await startMic();
 }
 
 $("cameraBtn").onclick=toggleCamera;
-$("micBtn").onclick=toggleMic;
 $("screenBtn").onclick=toggleScreenShare;
+
+// NÚT DUY NHẤT: BẬT/TẮT CAMERA VÀ MICRO CÙNG NHAU
+async function toggleCameraAndMic(){
+if(cameraBusy||micBusy)return;
+if(cameraOn&&micOn){
+cameraBusy=true;
+micBusy=true;
+updateCameraUI();
+try{
+cameraOn=false;
+micOn=false;
+if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
+refreshSelfVideo();
+await updatePeerTracks();
+say("Đã tắt cả camera và micro.");
+}finally{
+cameraBusy=false;
+micBusy=false;
+updateCameraUI();
+}
+return;
+}
+if(!window.isSecureContext){
+say("Camera và micro cần mở KIỆT WATCH bằng đường dẫn HTTPS.");
+return;
+}
+if(!navigator.mediaDevices?.getUserMedia){
+say("Trình duyệt không hỗ trợ camera/micro. Hãy thử mở bằng Safari.");
+return;
+}
+cameraBusy=!cameraOn;
+micBusy=!micOn;
+updateCameraUI();
+const failures=[];
+const jobs=[];
+if(!cameraOn){
+jobs.push((async()=>{
+try{
+const stream=await openCamera();
+const track=stream.getVideoTracks()[0];
+if(!track)throw new Error("Không nhận được hình ảnh từ camera.");
+track.enabled=true;
+if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
+cameraStream=stream;
+cameraOn=true;
+}catch(e){
+console.error("Camera error:",e);
+cameraOn=false;
+if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+failures.push("Camera: "+(e.message||e.name||"không mở được"));
+}
+})());
+}
+if(!micOn){
+jobs.push((async()=>{
+try{
+let stream;
+try{
+stream=await navigator.mediaDevices.getUserMedia({
+audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},
+video:false
+});
+}catch(firstError){
+console.warn("Micro cấu hình nâng cao lỗi, thử cấu hình cơ bản:",firstError);
+stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+}
+const track=stream.getAudioTracks()[0];
+if(!track)throw new Error("Không nhận được âm thanh từ micro.");
+track.enabled=true;
+if(micStream)micStream.getTracks().forEach(t=>t.stop());
+micStream=stream;
+micOn=true;
+}catch(e){
+console.error("Micro error:",e);
+micOn=false;
+if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
+failures.push("Micro: "+(e.message||e.name||"không mở được"));
+}
+})());
+}
+try{
+await Promise.all(jobs);
+refreshSelfVideo();
+await updatePeerTracks();
+if(failures.length){
+say("Chưa bật đủ thiết bị. "+failures.join(" | ")+". Kiểm tra quyền Camera/Micro trong Cài đặt iPhone → Safari.");
+}else{
+say("📷🎙️ Camera đã bật và micro đang hoạt động. Thành viên trong phòng có thể thấy hình và nghe tiếng của mày.");
+}
+}finally{
+cameraBusy=false;
+micBusy=false;
+updateCameraUI();
+}
+}
+
+$("cameraBtn").onclick=toggleCameraAndMic;
 
 // EMOJI
 const emojiList=["😀","😃","😄","😁","😆","😂","🤣","🥹","😊","😍","🥰","😘","😎","🤩","😭","😢","😡","🤔","😴","🤗","👍","👎","👏","🙏","❤️","💖","💕","💗","💞","💘","🔥","🎉","🎊","✨","💯","🌹","🌸","🍀","⭐","🌈"];
