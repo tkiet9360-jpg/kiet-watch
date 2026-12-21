@@ -92,7 +92,7 @@ drop policy if exists "kw_friendships_update_addressee" on public.kw_friendships
 create policy "kw_friendships_update_addressee" on public.kw_friendships for update to authenticated using (auth.uid() = addressee_id and status = 'pending') with check (auth.uid() = addressee_id and status in ('accepted','declined'));
 
 create or replace function public.kw_guard_friendship_update()
-returns trigger language plpgsql as $
+returns trigger language plpgsql as $kw$
 begin
   if new.requester_id <> old.requester_id or new.addressee_id <> old.addressee_id then
     raise exception 'Friendship participants cannot be changed';
@@ -102,7 +102,7 @@ begin
   end if;
   return new;
 end;
-$;
+$kw$;
 drop trigger if exists kw_friendships_guard_update on public.kw_friendships;
 create trigger kw_friendships_guard_update before update on public.kw_friendships for each row execute function public.kw_guard_friendship_update();
 
