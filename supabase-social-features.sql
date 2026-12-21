@@ -8,7 +8,7 @@ begin
          and schemaname = 'public'
          and tablename = 'kw_notifications'
      ) then
-    alter publication supabase_realtime add table public.kw_notifications;
+    execute 'alter publication supabase_realtime add table public.kw_notifications';
   end if;
 end
 $kwpub$;
