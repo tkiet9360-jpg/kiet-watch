@@ -2745,10 +2745,10 @@ function renderCaro(){
  const timer=$("caroTimer");if(timer)timer.textContent="⏱ Thời gian: "+(caroStartedAt?formatGameTime(Date.now()-caroStartedAt):"00:00");
 }
 function applyCaroMove(index,mark,startedAt){if(!Number.isInteger(index)||index<0||index>=caroCells.length||!["X","O"].includes(mark)||caroCells[index]||caroFinished||mark!==caroTurn)return false;if(!caroStartedAt)caroStartedAt=Number(startedAt)||Date.now();caroCells[index]=mark;if(caroWinnerAt(index,mark))caroFinished=mark;else if(caroCells.every(Boolean))caroFinished="draw";else caroTurn=mark==="X"?"O":"X";renderCaro();if(caroFinished)recordGameResult("Caro",caroFinished==="draw"?"Hòa":"Quân "+caroFinished+" thắng","caro-"+caroCells.map(x=>x||"-").join(""));return true;}
-async function playCaro(index){if(!channel)return say("Hãy vào phòng trước để chơi Caro cùng người khác.");if(!caroMark||caroMark!==caroTurn||caroCells[index]||caroFinished)return;const move={index,mark:caroMark,startedAt:caroStartedAt||Date.now()};if(applyCaroMove(index,caroMark,move.startedAt))await send("caro-move",move);}
-$("caroChooseX").onclick=()=>{if(caroStartedAt||caroCells.some(Boolean)||caroFinished)return say("Không thể đổi quân khi ván Caro đã bắt đầu.");caroMark="X";renderCaro();};
-$("caroChooseO").onclick=()=>{if(caroStartedAt||caroCells.some(Boolean)||caroFinished)return say("Không thể đổi quân khi ván Caro đã bắt đầu.");caroMark="O";renderCaro();};
-$("caroReset").onclick=async()=>{if(!caroFinished)return say("Chưa kết thúc ván. Không thể chơi lại khi trận đang diễn ra.");caroCells=Array(CARO_SIZE*CARO_SIZE).fill("");caroTurn="X";caroFinished=false;caroStartedAt=0;renderCaro();if(channel)await send("caro-reset",{});};
+async function playCaro(index){if(!caroMark||caroMark!==caroTurn||caroCells[index]||caroFinished)return;await kwGameCall("caro","move",{index,mark:caroMark});}
+$("caroChooseX").onclick=async()=>{if(caroStartedAt||caroCells.some(Boolean)||caroFinished)return say("Không thể đổi quân khi ván Caro đã bắt đầu.");await kwGameCall("caro","join",{mark:"X",name});};
+$("caroChooseO").onclick=async()=>{if(caroStartedAt||caroCells.some(Boolean)||caroFinished)return say("Không thể đổi quân khi ván Caro đã bắt đầu.");await kwGameCall("caro","join",{mark:"O",name});};
+$("caroReset").onclick=async()=>{if(!caroFinished)return say("Chưa kết thúc ván. Không thể chơi lại khi trận đang diễn ra.");await kwGameCall("caro","reset",{});};
 renderCaro();
 
 /* BẮN TÀU 2 NGƯỜI - ĐỒNG BỘ TRONG PHÒNG */
@@ -2756,15 +2756,18 @@ const BSHIP_N=10, BSHIP_FLEET=[5,4,3,3,2];
 let bship={players:{},shots:{1:[],2:[]},hits:{1:[],2:[]},turn:1,winner:0,startedAt:0};
 let bshipSide=0;
 function bshipFleet(){
- const cells=[];let occupied=new Set();
+ const occupied=new Set();
  for(const len of BSHIP_FLEET){
   let placed=false,tries=0;
-  while(!placed&&tries++<1000){
+  while(!placed&&tries++<5000){
    const horizontal=Math.random()<.5,row=Math.floor(Math.random()*BSHIP_N),col=Math.floor(Math.random()*BSHIP_N);
    const points=Array.from({length:len},(_,k)=>[row+(horizontal?0:k),col+(horizontal?k:0)]);
-   if(points.some(([rr,cc])=>rr>=BSHIP_N||cc>=BSHIP_N||occupied.has(rr*BSHIP_N+cc)))continue;
-   points.forEach(([rr,cc])=>occupied.add(rr*BSHIP_N+cc));placed=true;
+   if(points.some(([rr,cc])=>rr>=BSHIP_N||cc>=BSHIP_N||rr<0||cc<0))continue;
+   const blocked=points.some(([rr,cc])=>{for(let y=Math.max(0,rr-1);y<=Math.min(9,rr+1);y++)for(let x=Math.max(0,cc-1);x<=Math.min(9,cc+1);x++)if(occupied.has(y*10+x))return true;return false;});
+   if(blocked)continue;
+   points.forEach(([rr,cc])=>occupied.add(rr*10+cc));placed=true;
   }
+  if(!placed)return [];
  }
  return [...occupied];
 }
@@ -2801,29 +2804,15 @@ function bshipMerge(incoming){
  renderBship();
 }
 async function bshipPublish(){if(channel)await send("bship-state",{state:bshipSnapshot()});}
-function bshipClaim(side){
- if(!channel)return say("Hãy vào phòng trước khi chọn vị trí chơi.");
- const existing=bship.players[side];
- if(existing&&existing.id!==localId)return bshipStatus("Vị trí "+side+" đã có người chơi.");
- if(bshipSide&&bshipSide!==side)return bshipStatus("Mày đã chọn vị trí "+bshipSide+". Nhấn Ván mới nếu muốn đổi.");
- bshipSide=side;
- if(!bship.players[side])bship.players[side]={id:localId,name,ships:bshipFleet()};
- if(bship.players[1]&&bship.players[2]&&!bship.startedAt)bship.startedAt=Date.now();
- if(!bship.turn)bship.turn=1;
- bshipPublish();
- renderBship();
+async function bshipClaim(side){
+ const ships=bshipFleet();
+ if(ships.length!==17)return bshipStatus("Không thể xếp đủ hạm đội. Thử lại.");
+ const result=await kwGameCall("bship","join",{side:String(side),name,ships});
+ if(result) bshipStatus("Đã giữ vị trí "+side+". Chờ đối thủ hoặc đến lượt của bạn.");
 }
 async function bshipFire(index){
- if(!Number.isInteger(index)||index<0||index>=100||!channel||!bshipSide||bshipSide!==bship.turn||bship.winner)return;
- const enemy= bshipSide===1?2:1,opponent=bship.players[enemy];
- if(!opponent||bship.shots[bshipSide].includes(index))return;
- const hit=opponent.ships.includes(index);
- bship.shots[bshipSide].push(index);
- if(hit)bship.hits[bshipSide].push(index);
- if(opponent.ships.every(cell=>bship.hits[bshipSide].includes(cell))){bship.winner=bshipSide;recordGameResult("Bắn tàu",bship.players[bshipSide].name+" thắng","bship-"+Object.values(bship.shots).flat().join("-"));}
- else bship.turn=enemy;
- await bshipPublish();
- renderBship();
+ if(!Number.isInteger(index)||index<0||index>=100||!bshipSide||bshipSide!==bship.turn||bship.winner)return;
+ await kwGameCall("bship","fire",{index});
 }
 function bshipRenderBoard(el,side,own){
  el.innerHTML="";
@@ -2857,13 +2846,44 @@ function renderBship(){
 $("bshipJoin1").onclick=()=>bshipClaim(1);
 $("bshipJoin2").onclick=()=>bshipClaim(2);
 $("bshipReset").onclick=async()=>{
- if(!channel)return bshipStatus("Hãy vào phòng trước.");
  if(!bship.winner)return bshipStatus("Ván đấu đang diễn ra. Chỉ được chơi ván mới sau khi có người thắng.");
- bship={players:{},shots:{1:[],2:[]},hits:{1:[],2:[]},turn:1,winner:0,startedAt:0};bshipSide=0;
- await send("bship-reset",{});
- renderBship();
+ await kwGameCall("bship","reset",{});
 };
 renderBship();
+
+// SERVER-AUTHORITATIVE GAME BRIDGE: state and moves are validated in Supabase RPC.
+function kwGameTime(v){if(!v)return 0;const n=typeof v==="number"?v:Date.parse(v);return Number.isFinite(n)?(n<1e12?n*1000:n):0;}
+function kwApplyCaroState(st){
+ if(!st||st.game!=="caro"||!st.state)return;
+ const x=st.state;
+ if(Array.isArray(x.cells)&&x.cells.length===225)caroCells=x.cells.map(v=>v==="X"||v==="O"?v:"");
+ caroTurn=x.turn==="O"?"O":"X";caroFinished=x.winner||false;caroStartedAt=kwGameTime(x.startedAt);
+ caroMark=Object.entries(x.players||{}).find(([k,p])=>p?.id===authUser?.id)?.[0]||"";
+ renderCaro();
+}
+function kwApplyBshipState(st){
+ if(!st||st.game!=="bship"||!st.state)return;
+ const x=st.state;
+ bship={players:x.players||{},shots:x.shots||{1:[],2:[]},hits:x.hits||{1:[],2:[]},turn:Number(x.turn)||1,winner:Number(x.winner)||0,startedAt:kwGameTime(x.startedAt)};
+ bshipSide=Object.entries(bship.players).find(([k,p])=>p?.id===authUser?.id)?.[0]*1||0;
+ renderBship();
+}
+async function kwGameCall(game,action,payload={}){
+ if(!authUser||!room)return say("Đăng nhập và vào phòng trước khi chơi.");
+ try{
+  const {data,error}=await db.rpc("kw_game_action",{p_room:String(room).toUpperCase(),p_game:game,p_action:action,p_payload:payload});
+  if(error)throw error;
+  if(game==="caro")kwApplyCaroState(data);else kwApplyBshipState(data);
+  await send("kw-game-changed",{game});
+  return data;
+ }catch(e){say("Không thể thực hiện nước đi: "+(e.message||"Lỗi máy chủ"));return null;}
+}
+async function kwSyncGames(game){
+ if(!authUser||!room)return;
+ if(!game||game==="caro"){try{const {data,error}=await db.rpc("kw_game_action",{p_room:String(room).toUpperCase(),p_game:"caro",p_action:"state",p_payload:{}});if(!error)kwApplyCaroState(data);}catch(e){console.warn("Caro sync",e);}}
+ if(!game||game==="bship"){try{const {data,error}=await db.rpc("kw_game_action",{p_room:String(room).toUpperCase(),p_game:"bship",p_action:"state",p_payload:{}});if(!error)kwApplyBshipState(data);}catch(e){console.warn("Battleship sync",e);}}
+}
+
 setInterval(()=>{if(caroStartedAt){const t=$("caroTimer");if(t)t.textContent="⏱ Thời gian: "+formatGameTime(Date.now()-caroStartedAt);}if(bship.startedAt){const t=$("bshipTimer");if(t)t.textContent="⏱ Thời gian: "+formatGameTime(Date.now()-bship.startedAt);}},1000);
 
 async function connectRoom(code,isAdmin){
@@ -2957,9 +2977,7 @@ if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role||pee
 .on("broadcast",{event:"member-list-request"},({payload})=>{
 if(payload&&payload.from!==localId)send("member-sync",{id:localId,name,screenSharing,role:userRole});
 })
-.on("broadcast",{event:"bship-state-request"},({payload})=>{
-if(payload&&payload.from!==localId&&Object.keys(bship.players).length)send("bship-state",{state:bshipSnapshot()});
-})
+.on("broadcast",{event:"bship-state-request"},()=>{kwSyncGames("bship");})
 .on("broadcast",{event:"member-left"},({payload})=>{
 if(payload&&payload.id){
 const existed=roomMembers.has(payload.id);
@@ -2971,14 +2989,12 @@ if(existed&&payload.id!==localId)playMemberSound("leave");
 }
 })
 
- .on("broadcast",{event:"caro-move"},({payload})=>{if(payload)applyCaroMove(payload.index,payload.mark,payload.startedAt);})
-.on("broadcast",{event:"caro-reset"},()=>{if(!caroFinished)return;caroCells=Array(CARO_SIZE*CARO_SIZE).fill("");caroTurn="X";caroFinished=false;caroStartedAt=0;renderCaro();})
-.on("broadcast",{event:"bship-state"},({payload})=>{if(payload?.state)bshipMerge(payload.state);})
+.on("broadcast",{event:"caro-move"},()=>{})
+.on("broadcast",{event:"caro-reset"},()=>{})
+.on("broadcast",{event:"bship-state"},()=>{})
+.on("broadcast",{event:"kw-game-changed"},({payload})=>{if(payload?.game==="caro"||payload?.game==="bship")kwSyncGames(payload.game);})
 .on("broadcast",{event:"kw-tournament"},({payload})=>{if(typeof kwHandleTournament==="function")kwHandleTournament(payload);})
- .on("broadcast",{event:"bship-reset"},()=>{
- if(!bship.winner)return;
- bship={players:{},shots:{1:[],2:[]},hits:{1:[],2:[]},turn:1,winner:0,startedAt:0};bshipSide=0;renderBship();
-})
+.on("broadcast",{event:"bship-reset"},()=>kwSyncGames("bship"))
 .on("broadcast",{event:"video"},({payload})=>{
 if(!payload)return;
 if(payload.action==="clear"){emptyPlayer("Admin đã dừng video.");say("👑 QTV đã dừng video.");}
