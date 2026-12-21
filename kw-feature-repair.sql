@@ -18,7 +18,8 @@ using (
   or user_id = auth.uid()
   or exists (
     select 1 from public.kw_user_roles r
-    where r.user_id = auth.uid() and r.role = 'admin'
+    where r.user_id = auth.uid()
+      and (r.role = 'admin' or (r.role = 'moderator' and coalesce(r.can_manage_members,false)))
   )
 );
 
@@ -38,7 +39,8 @@ using (
         or p.user_id = auth.uid()
         or exists (
           select 1 from public.kw_user_roles r
-          where r.user_id = auth.uid() and r.role = 'admin'
+          where r.user_id = auth.uid()
+            and (r.role = 'admin' or (r.role = 'moderator' and coalesce(r.can_manage_members,false)))
         )
       )
   )
