@@ -986,6 +986,9 @@ if(peers.has(id))return peers.get(id);
 const pc=new RTCPeerConnection(rtcConfig);
 const vt=pc.addTransceiver("video",{direction:"sendrecv"});
 const at=pc.addTransceiver("audio",{direction:"sendrecv"});
+/* Lưu sender để updatePeerTracksFor có thể gắn camera và micro thật vào kết nối. */
+pc._videoSender=vt.sender;
+pc._audioSender=at.sender;
 const item=makeTile(id,label,role||peerRoles[id]||"member");
 const remoteStream=new MediaStream();
 item.video.autoplay=true;
