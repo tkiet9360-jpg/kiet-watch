@@ -3631,6 +3631,20 @@ style.textContent=`
 #kwMediaChatGroup #messages audio{width:min(100%,260px);min-height:30px;margin-top:4px}
 #kwMediaChatGroup #messages img{max-width:min(100%,220px);height:auto;border-radius:7px}
 #kwMediaChatGroup #messages video{max-width:100%;height:auto;border-radius:7px}
+/* Slim lower chat toolbar: keep actions compact and the message area prominent */
+#kwMediaChatGroup #chatPanel #chatModTools{margin:3px 0!important}
+#kwMediaChatGroup #chatPanel #chatModTools button{width:auto!important;max-width:100%;min-height:26px;padding:4px 8px;font-size:10px;line-height:1.15}
+#kwMediaChatGroup #chatPanel .chatExtras{display:flex;align-items:center;gap:4px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;white-space:nowrap;scrollbar-width:none;padding:2px 0;margin:2px 0 4px;-webkit-overflow-scrolling:touch}
+#kwMediaChatGroup #chatPanel .chatExtras::-webkit-scrollbar{display:none}
+#kwMediaChatGroup #chatPanel .chatExtras button{flex:0 0 auto;min-height:24px;padding:3px 7px;border-radius:7px;font-size:9px;line-height:1}
+#kwMediaChatGroup #chatPanel .chatSend{display:flex;align-items:center;gap:4px;padding:3px;margin:3px 0 0;border-radius:9px}
+#kwMediaChatGroup #chatPanel .chatSend button{flex:0 0 auto;min-width:30px;min-height:30px;padding:4px 6px;border-radius:7px;font-size:10px}
+#kwMediaChatGroup #chatPanel #voiceRecordBtn{max-width:78px;min-width:34px;overflow:hidden;text-overflow:ellipsis}
+#kwMediaChatGroup #chatPanel #chatInput{min-width:0;min-height:32px;height:32px;padding:5px 8px;font-size:13px;border-radius:8px}
+#kwMediaChatGroup #chatPanel #sendBtn{min-width:42px;padding-inline:8px}
+#kwMediaChatGroup #chatPanel #emojiPicker{max-height:100px;overflow:auto;margin:3px 0;padding:3px;gap:2px}
+#kwMediaChatGroup #chatPanel #emojiPicker button{min-height:26px;padding:2px 4px;font-size:15px}
+#kwMediaChatGroup #chatPanel #notice{min-height:0;margin:2px 0 0;font-size:9px;line-height:1.2}
 #kwMediaChatGroup #livePanel{margin:2px 0;padding:3px}
 #kwMediaChatGroup .cameraControls{gap:2px;margin:2px 0}
 #kwMediaChatGroup .cameraControls button{min-width:0;padding:5px 3px;font-size:9px}
