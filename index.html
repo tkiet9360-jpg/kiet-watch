@@ -4015,5 +4015,37 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 }
 </style>
 
+
+<style id="kw-admin-rgb-override">
+/* FINAL OWNER RGB OVERRIDE: wins over reduced-motion and previous camera styles */
+#cameraGrid #selfTile.kwAdminTile,
+#cameraGrid #selfTile.qtvTile{
+  outline:5px solid #ff1010!important;
+  outline-offset:3px!important;
+  border:5px solid #ff1010!important;
+  animation:kwOwnerSevenColor 1.05s steps(1,end) infinite!important;
+  animation-duration:1.05s!important;
+  animation-iteration-count:infinite!important;
+  box-shadow:0 0 0 5px #ff1010,0 0 22px 10px #ff1010,0 0 42px 16px #ff1010!important;
+}
+@keyframes kwOwnerSevenColor{
+  0%,13.99%{outline-color:#ff1010!important;border-color:#ff1010!important;box-shadow:0 0 0 5px #ff1010,0 0 22px 10px #ff1010,0 0 42px 16px #ff1010!important;filter:brightness(1.65) saturate(1.8)}
+  14%,27.99%{outline-color:#ff7900!important;border-color:#ff7900!important;box-shadow:0 0 0 5px #ff7900,0 0 22px 10px #ff7900,0 0 42px 16px #ff7900!important;filter:brightness(1.65) saturate(1.8)}
+  28%,41.99%{outline-color:#fff000!important;border-color:#fff000!important;box-shadow:0 0 0 5px #fff000,0 0 22px 10px #fff000,0 0 42px 16px #fff000!important;filter:brightness(1.65) saturate(1.8)}
+  42%,55.99%{outline-color:#00f044!important;border-color:#00f044!important;box-shadow:0 0 0 5px #00f044,0 0 22px 10px #00f044,0 0 42px 16px #00f044!important;filter:brightness(1.65) saturate(1.8)}
+  56%,69.99%{outline-color:#00ddff!important;border-color:#00ddff!important;box-shadow:0 0 0 5px #00ddff,0 0 22px 10px #00ddff,0 0 42px 16px #00ddff!important;filter:brightness(1.65) saturate(1.8)}
+  70%,83.99%{outline-color:#315bff!important;border-color:#315bff!important;box-shadow:0 0 0 5px #315bff,0 0 22px 10px #315bff,0 0 42px 16px #315bff!important;filter:brightness(1.65) saturate(1.8)}
+  84%,100%{outline-color:#e600ff!important;border-color:#e600ff!important;box-shadow:0 0 0 5px #e600ff,0 0 22px 10px #e600ff,0 0 42px 16px #e600ff!important;filter:brightness(1.65) saturate(1.8)}
+}
+/* Explicitly keep the requested effect active even when iPhone Reduce Motion is enabled */
+@media(prefers-reduced-motion:reduce){
+  #cameraGrid #selfTile.kwAdminTile,
+  #cameraGrid #selfTile.qtvTile{
+    animation:kwOwnerSevenColor 1.05s steps(1,end) infinite!important;
+    animation-duration:1.05s!important;
+    animation-iteration-count:infinite!important;
+  }
+}
+</style>
 </body>
 </html>
