@@ -4168,5 +4168,23 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   100%{border-color:#e6a0d5;outline-color:#e6a0d5;box-shadow:0 0 7px 1px #e6a0d5}
 }
 </style>
+
+<style id="kw-tv-remove-gold-frame">
+/* Remove the old gold dragon frame and ornaments; keep the soft rainbow edge */
+#playerWrap{
+  background:#000!important;
+  border:2px solid #ff7777!important;
+  outline:1px solid #ff7777!important;
+  outline-offset:2px!important;
+  box-shadow:0 0 7px 1px #ff7777!important;
+}
+#playerWrap::before,#playerWrap::after{
+  content:none!important;
+  display:none!important;
+  animation:none!important;
+  filter:none!important;
+  box-shadow:none!important;
+}
+</style>
 </body>
 </html>
