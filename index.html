@@ -3641,24 +3641,59 @@ const oldPeerState=RTCPeerConnection.prototype; // reference marker only; per-pe
 const oldCreatePeer=createPeer;
 createPeer=function(id,label,role){const pc=oldCreatePeer(id,label,role);if(!pc._kwProNotify){pc._kwProNotify=true;const priorTrack=pc.ontrack;pc.ontrack=function(event){if(priorTrack)priorTrack.call(pc,event);const prefs=readPrefs();if(prefs.allowCalls!==false&&prefs.allowPush!==false&&document.hidden&&"Notification" in window&&Notification.permission==="granted"&&!pc._kwCallNotified){pc._kwCallNotified=true;try{new Notification("KIỆT WATCH • Có người đang kết nối",{body:"Một thành viên đang kết nối âm thanh/hình ảnh trong phòng "+(room||"")});}catch(e){}}};}if(!pc._kwProRetry){pc._kwProRetry=true;let retryTimer=null;pc.addEventListener("connectionstatechange",()=>{if(pc.connectionState==="connected"){if(retryTimer)clearTimeout(retryTimer);retryTimer=null;}else if(pc.connectionState==="disconnected"&&!retryTimer){retryTimer=setTimeout(()=>{retryTimer=null;if(pc.connectionState==="disconnected"||pc.connectionState==="failed")restartPeerConnection(id);},4500);}});}return pc;};
 function kwBase64UrlToBytes(value){const pad="=".repeat((4-value.length%4)%4);const raw=atob((value+pad).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from(raw,c=>c.charCodeAt(0));}
+function kwPushShowStatus(msg){
+ const status=$q("kwNotificationStatus");
+ if(status)status.textContent=msg;
+ let visible=$q("kwPushVisibleStatus");
+ if(!visible){
+  visible=document.createElement("div");
+  visible.id="kwPushVisibleStatus";
+  visible.setAttribute("role","status");
+  visible.setAttribute("aria-live","polite");
+  visible.style.cssText="margin:8px 0;padding:10px;border:1px solid #74dfff88;border-radius:9px;background:#082b43;color:#fff;font-size:13px;line-height:1.5";
+  const btn=$q("enableBrowserNotificationsBtn");
+  if(btn&&btn.parentNode)btn.insertAdjacentElement("afterend",visible);
+ }
+ visible.textContent=msg;
+}
 async function kwEnableRealPush(){
- if(!authUser)return proMsg("kwNotificationStatus","Hãy đăng nhập trước khi bật thông báo.");
- if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window))return proMsg("kwNotificationStatus","Thiết bị hoặc trình duyệt chưa hỗ trợ Push Notification.");
- if(!KW_VAPID_PUBLIC_KEY||KW_VAPID_PUBLIC_KEY.startsWith("__"))return proMsg("kwNotificationStatus","Chưa cấu hình khóa Push công khai. Cần hoàn tất bước cấu hình máy chủ.");
- const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
- const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
- if(isIOS&&!isStandalone)return proMsg("kwNotificationStatus","Trên iPhone, hãy mở KIỆT WATCH từ biểu tượng đã Thêm vào Màn hình chính.");
- const permission=await Notification.requestPermission();
- if(permission!=="granted")return proMsg("kwNotificationStatus",permission==="denied"?"Thông báo đang bị chặn trong Cài đặt iPhone.":"Chưa cấp quyền thông báo.");
+ const btn=$q("enableBrowserNotificationsBtn");
+ if(btn)btn.disabled=true;
+ kwPushShowStatus("⏳ KIỆT WATCH đang kiểm tra và đăng ký thông báo...");
  try{
-  const registration=await navigator.serviceWorker.ready;
+  if(!authUser)throw new Error("Hãy đăng nhập tài khoản QTV trước khi bật thông báo.");
+  if(!("Notification" in window)||!("serviceWorker" in navigator)||!("PushManager" in window))throw new Error("Trình duyệt hoặc thiết bị chưa hỗ trợ Push Notification.");
+  if(!KW_VAPID_PUBLIC_KEY||KW_VAPID_PUBLIC_KEY.startsWith("__"))throw new Error("Chưa cấu hình khóa Push công khai trong website.");
+  const isIOS=/iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const isStandalone=window.matchMedia("(display-mode: standalone)").matches||window.navigator.standalone===true;
+  if(isIOS&&!isStandalone)throw new Error("Trên iPhone, hãy mở KIỆT WATCH bằng biểu tượng đã Thêm vào Màn hình chính.");
+  if(Notification.permission==="denied")throw new Error("Thông báo đang bị chặn. Vào Cài đặt iPhone và cho phép thông báo cho KIỆT WATCH.");
+  if(Notification.permission!=="granted"){
+   kwPushShowStatus("⏳ Đang chờ mày cấp quyền thông báo...");
+   const permission=await Notification.requestPermission();
+   if(permission!=="granted")throw new Error("Chưa được cấp quyền thông báo ("+permission+").");
+  }
+  kwPushShowStatus("⏳ Đang kết nối Service Worker...");
+  const registration=await Promise.race([
+   navigator.serviceWorker.ready,
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error("Service Worker chưa sẵn sàng. Hãy tải lại trang rồi thử lại.")),12000))
+  ]);
+  if(!registration.pushManager)throw new Error("Thiết bị chưa khởi tạo được Push Manager.");
+  kwPushShowStatus("⏳ Đang tạo đăng ký Push trên thiết bị...");
   let subscription=await registration.pushManager.getSubscription();
   if(!subscription)subscription=await registration.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:kwBase64UrlToBytes(KW_VAPID_PUBLIC_KEY)});
   const data=subscription.toJSON();
-  const {error}=await db.from("kw_push_subscriptions").upsert({user_id:authUser.id,endpoint:data.endpoint,p256dh:data.keys?.p256dh,auth:data.keys?.auth,updated_at:new Date().toISOString()},{onConflict:"endpoint"});
+  if(!data.endpoint||!data.keys?.p256dh||!data.keys?.auth)throw new Error("Thiếu dữ liệu đăng ký Push từ trình duyệt.");
+  kwPushShowStatus("⏳ Đã đăng ký trên trình duyệt. Đang lưu vào máy chủ...");
+  const {error}=await db.from("kw_push_subscriptions").upsert({user_id:authUser.id,endpoint:data.endpoint,p256dh:data.keys.p256dh,auth:data.keys.auth,updated_at:new Date().toISOString()},{onConflict:"endpoint"});
   if(error)throw error;
-  proMsg("kwNotificationStatus","Đã đăng ký Push trên thiết bị này. Hãy hoàn tất khóa máy chủ để nhận thông báo khi đóng web.");
- }catch(e){console.error("Push setup:",e);proMsg("kwNotificationStatus","Chưa đăng ký được Push: "+(e.message||"hãy kiểm tra SQL và quyền thông báo."));}
+  kwPushShowStatus("✅ Đã lưu đăng ký thông báo lên máy chủ. Tiếp theo cần thử tạo phòng bằng tài khoản thành viên khác.");
+ }catch(e){
+  console.error("Push setup:",e);
+  kwPushShowStatus("❌ "+(e?.message||"Không đăng ký được thông báo. Hãy thử tải lại trang."));
+ }finally{
+  if(btn)btn.disabled=false;
+ }
 }
 $q("kwEnableNotifications").onclick=kwEnableRealPush;
 $q("enableBrowserNotificationsBtn").onclick=kwEnableRealPush;
