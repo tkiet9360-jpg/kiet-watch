@@ -761,6 +761,26 @@ label{color:#e3f8ff}
 #micBtn{border:1px solid #ffe09a}
 @media(max-width:520px){#voiceRecordBtn{font-size:10px;padding:8px 7px}.chatSend{gap:4px}.kwVoiceAudio{max-width:220px}}
 </style>
+
+<style>
+#kwFeedPanel textarea{box-sizing:border-box;resize:vertical}
+.kwFeedPost{padding:10px;border:1px solid #ffffff26;border-radius:12px;background:#ffffff0b;min-width:0}
+.kwFeedHead{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.kwFeedHead img{width:36px;height:36px;border-radius:50%;object-fit:cover;background:#24445c}
+.kwFeedHead strong{font-size:12px;color:#ffe5a8;display:block}
+.kwFeedHead small{font-size:9px;color:#bdeaff}
+.kwFeedCaption{font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere;margin:7px 0}
+.kwFeedPhotos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.kwFeedPhotos img{width:100%;max-height:320px;object-fit:cover;border-radius:8px;background:#061522}
+.kwFeedActions{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.kwFeedActions button{font-size:10px;padding:6px 9px}
+.kwFeedComment{font-size:10px;padding:6px 0;border-top:1px solid #ffffff18;overflow-wrap:anywhere}
+.kwFeedComment strong{color:#ffe5a8}
+.kwFeedCommentForm{display:flex;gap:5px;margin-top:7px}
+.kwFeedCommentForm input{min-width:0;flex:1;margin:0}
+.kwFeedCommentForm button{white-space:nowrap}
+@media(max-width:420px){.kwFeedPhotos{grid-template-columns:1fr}.kwFeedPhotos img{max-height:260px}}
+</style>
 </head>
 <body>
 <header>
@@ -817,6 +837,17 @@ label{color:#e3f8ff}
 <section><h3>🤝 BẠN BÈ</h3><label>UID tài khoản muốn kết bạn</label><input id="friendUidInput" placeholder="Dán UID Supabase của bạn bè"><button id="sendFriendBtn" type="button">GỬI LỜI MỜI</button><div id="friendList" class="socialList">Chưa có bạn bè.</div></section>
 <section><h3>🏆 BẢNG XẾP HẠNG</h3><button id="refreshLeaderboardBtn" type="button">CẬP NHẬT</button><div id="leaderboardList" class="socialList">Chưa có dữ liệu.</div></section>
 <section id="auditPanel" class="hidden"><h3>🛡️ NHẬT KÝ ADMIN</h3><button id="refreshAuditBtn" type="button">LÀM MỚI</button><div id="auditList" class="socialList">Chỉ Admin xem được.</div></section></div>
+</section>
+
+<section id="kwFeedPanel" class="panel" style="margin-top:10px;border:1px solid #e7c477;background:linear-gradient(145deg,#102d48ee,#07192fee)">
+ <h3 style="color:#ffe4a1;margin:2px 0 8px">📸 BẢNG TIN KIỆT WATCH</h3>
+ <p style="font-size:10px;color:#bdeaff;margin:0 0 8px">Chia sẻ khoảnh khắc với tất cả thành viên đã đăng nhập.</p>
+ <textarea id="kwFeedCaption" maxlength="1000" rows="3" placeholder="Mày đang nghĩ gì? Viết chú thích cho ảnh..." style="width:100%;padding:10px;border:1px solid #ffffff40;border-radius:9px;background:#ffffff12;color:white;font:inherit"></textarea>
+ <label for="kwFeedPhotos">Chọn ảnh (tối đa 5 ảnh, mỗi ảnh 5 MB)</label>
+ <input id="kwFeedPhotos" type="file" accept="image/*" multiple>
+ <button id="kwFeedPublish" type="button">📤 ĐĂNG BÀI</button>
+ <div id="kwFeedStatus" class="socialHint" aria-live="polite">Bài đăng sẽ hiển thị cho mọi thành viên KIỆT WATCH.</div>
+ <div id="kwFeedList" style="display:grid;gap:10px;margin-top:12px"><div class="socialHint">Đang tải bảng tin...</div></div>
 </section>
 </section>
 
