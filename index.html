@@ -2184,11 +2184,30 @@ $("selfTile").classList.toggle("qtvTile",userRole==="admin"||userRole==="moderat
 updateLiveUI();
 }
 function toggleTileExpand(tile,button){
-const expanded=tile.classList.toggle("expanded");
-document.body.classList.toggle("hasExpandedTile",expanded);
-button.textContent=expanded?"✕ Thu nhỏ":"⛶ Phóng to";
+if(!tile)return;
+const willExpand=!tile.classList.contains("expanded");
+document.querySelectorAll("#cameraGrid .cameraTile.expanded").forEach(other=>{
+other.classList.remove("expanded");
+const otherButton=other.querySelector(".tileExpand");
+if(otherButton)otherButton.textContent="⛶ Phóng to";
+});
+if(willExpand){
+tile.classList.add("expanded");
+document.body.classList.add("hasExpandedTile");
+if(button)button.textContent="✕ Thu nhỏ";
+}else{
+tile.classList.remove("expanded");
+document.body.classList.remove("hasExpandedTile");
+if(button)button.textContent="⛶ Phóng to";
+}
 }
 $("selfExpandBtn").onclick=()=>toggleTileExpand($("selfTile"),$("selfExpandBtn"));
+document.addEventListener("keydown",event=>{
+if(event.key==="Escape"){
+const expanded=document.querySelector("#cameraGrid .cameraTile.expanded");
+if(expanded)toggleTileExpand(expanded,expanded.querySelector(".tileExpand"));
+}
+});
 
 function makeTile(id,label,role){
 if(tiles.has(id))return tiles.get(id);
@@ -3474,7 +3493,7 @@ startNotificationFeed=function(){if(readPrefs().allowPush===false)return;return 
 const oldLoadNotifications=loadNotifications;
 loadNotifications=async function(){if(readPrefs().allowPush===false){proMsg("kwNotificationStatus","Thông báo đã tắt trên thiết bị này.");return;}return oldLoadNotifications();};
 const oldMakeTile=makeTile;
-makeTile=function(id,label,role){const item=oldMakeTile(id,label,role);if(item?.tile)item.tile.addEventListener("dblclick",()=>{item.tile.classList.toggle("expanded");document.body.classList.toggle("hasExpandedTile",!!document.querySelector(".cameraTile.expanded"));});return item;};
+makeTile=function(id,label,role){const item=oldMakeTile(id,label,role);if(item?.tile)item.tile.addEventListener("dblclick",event=>{if(event.target.closest("button,a,video"))return;toggleTileExpand(item.tile,item.expandBtn);});return item;};
 $q("kwInstallPwa").onclick=async()=>{const btn=$q("installAppBtn");if(installPromptEvent&&btn)btn.click();else proMsg("kwPwaStatus","iPhone: mở bằng Safari → nút Chia sẻ → Thêm vào Màn hình chính. Trên Android/Chrome, dùng nút Cài ứng dụng nếu xuất hiện.");};
 let kwRegistration=null;
 async function checkPwa(){if(!("serviceWorker" in navigator)){proMsg("kwPwaStatus","Trình duyệt không hỗ trợ Service Worker.");return;}try{kwRegistration=await navigator.serviceWorker.getRegistration("./");if(!kwRegistration){kwRegistration=await navigator.serviceWorker.register("./sw.js");}await kwRegistration.update();if(kwRegistration.waiting){$q("kwApplyUpdate").classList.remove("hidden");proMsg("kwPwaStatus","Có bản cập nhật sẵn sàng.");}else proMsg("kwPwaStatus","Ứng dụng đang dùng phiên bản mới nhất hoặc chưa phát hiện bản mới.");}catch(e){proMsg("kwPwaStatus","Không kiểm tra được bản cập nhật: "+e.message);}}
@@ -3693,6 +3712,13 @@ style.textContent=`
 #cameraGrid .cameraTile.qtvTile video,
 #cameraGrid .cameraTile.qtvTile .camPlaceholder{z-index:1!important}
 #cameraGrid .cameraTile.qtvTile .tileExpand{z-index:11!important}
+/* Reliable camera enlarge controls, including iPhone Safari */
+#cameraGrid .cameraTile .tileExpand{position:absolute!important;top:6px!important;right:6px!important;z-index:30!important;display:block!important;visibility:visible!important;opacity:1!important;pointer-events:auto!important;touch-action:manipulation!important;min-width:64px!important;min-height:30px!important;padding:5px 8px!important;border-radius:8px!important;background:rgba(4,20,32,.92)!important;color:#fff!important;border:1px solid #fff8!important;font-size:11px!important;line-height:1.1!important}
+#cameraGrid .cameraTile.expanded{position:fixed!important;top:calc(env(safe-area-inset-top,0px) + 10px)!important;right:10px!important;bottom:calc(env(safe-area-inset-bottom,0px) + 10px)!important;left:10px!important;width:auto!important;height:auto!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;z-index:2147483000!important;transform:none!important;overflow:hidden!important;background:#000!important}
+#cameraGrid .cameraTile.expanded video{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;background:#000!important}
+#cameraGrid .cameraTile.expanded .tileExpand{position:absolute!important;top:8px!important;right:8px!important;z-index:2147483001!important;min-width:78px!important;min-height:38px!important;font-size:13px!important}
+body.hasExpandedTile{overflow:hidden!important;overscroll-behavior:none!important}
+
 @media(prefers-reduced-motion:reduce){#cameraGrid .cameraTile.qtvTile::after{animation:none!important}}
 /* Slim lower chat toolbar: keep actions compact and the message area prominent */
 #kwMediaChatGroup #chatPanel #chatModTools{margin:3px 0!important}
