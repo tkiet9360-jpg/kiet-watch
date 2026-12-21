@@ -544,6 +544,107 @@ body.kwTouchMode button{min-height:44px;padding:10px 13px}body.kwTouchMode input
   #playerWrap::before{animation:none}
 }
 
+
+
+/* PLAY TOGETHER KAIA ISLAND VISUAL REFRESH — presentation only */
+:root{
+ --kaia-sky:#79d9f2;--kaia-sea:#168db4;--kaia-gold:#ffd978;
+ --kaia-cream:#fff4d7;--kaia-ink:#12364c;--kaia-glass:rgba(16,67,91,.78)
+}
+html,body{
+ background:
+  radial-gradient(ellipse at 12% 8%,#fff4a866 0,transparent 22%),
+  radial-gradient(ellipse at 88% 15%,#a5f2ff66 0,transparent 25%),
+  linear-gradient(180deg,#67cbe9 0%,#4eb9d8 34%,#1685ad 65%,#105271 100%)!important;
+ background-attachment:fixed!important
+}
+body{position:relative;isolation:isolate}
+body:before{
+ content:"";position:fixed;z-index:-1;inset:0;pointer-events:none;
+ background:
+  radial-gradient(ellipse at 8% 72%,#fff4b955 0 5%,transparent 18%),
+  radial-gradient(ellipse at 92% 68%,#b6f4ff44 0 7%,transparent 20%),
+  linear-gradient(180deg,transparent 0 56%,#0a638344 100%);
+}
+header{padding:14px 8px 10px;text-shadow:0 2px 5px #13516a88}
+header h1{font-size:clamp(23px,4vw,30px);letter-spacing:2px;color:#fff9e7;text-shadow:0 2px 0 #287e9c,0 4px 12px #124b65}
+header p{color:#e9fbff;font-weight:900;text-shadow:0 1px 4px #12506a}
+main{max-width:1180px;padding:7px}
+.panel{
+ background:linear-gradient(145deg,rgba(27,91,116,.88),rgba(12,48,72,.88))!important;
+ border:1px solid rgba(255,235,177,.65)!important;
+ border-radius:17px!important;
+ box-shadow:0 7px 0 rgba(8,56,78,.22),0 12px 26px rgba(3,35,55,.25),inset 0 1px 0 #ffffff30!important;
+ backdrop-filter:blur(10px)
+}
+.panel h2,.panel h3,.panel h4{color:#fff0bd;text-shadow:0 1px 3px #082d43}
+button{
+ border:1px solid rgba(255,255,255,.52);
+ border-radius:13px;
+ background:linear-gradient(180deg,#fff0a9 0%,#ffc95e 48%,#eaa33d 100%);
+ color:#54330c;
+ box-shadow:0 3px 0 #a96b27,0 5px 10px #082b3b55,inset 0 1px 0 #fff9d9;
+ transition:transform .14s ease,filter .14s ease
+}
+button:active{transform:translateY(2px);filter:brightness(.96);box-shadow:0 1px 0 #a96b27}
+input,select,textarea{
+ border:1px solid #bdefff88!important;border-radius:11px!important;
+ background:rgba(5,39,59,.72)!important;color:#fff!important;
+ box-shadow:inset 0 2px 6px #001d2c55
+}
+input::placeholder{color:#ccebf3!important}
+label{color:#e3f8ff}
+#lobby,#authPanel{border-top:3px solid #ffe29a!important}
+#roomLayout{gap:9px}
+#roomLayout>section:first-child,#cameraPanel,#chatPanel{
+ border-color:#ffe2a0!important
+}
+#playerWrap{
+ border:3px solid #ffdc83;
+ outline:2px solid #fff3c4;
+ outline-offset:2px;
+ box-shadow:0 0 0 5px #8b5a1c66,0 9px 22px #001d2c88,inset 0 0 18px #000;
+}
+#emptyPlayer{background:radial-gradient(ellipse at center,#174d68 0,#061c2b 75%);color:#e8faff}
+#emptyPlayer strong{filter:drop-shadow(0 3px 5px #ffc95e88)}
+#playerStatus{color:#e7faff}
+#cameraGrid .cameraTile,.cameraTile{
+ border:2px solid #ffda78!important;
+ box-shadow:0 0 0 2px #fff1be55,0 6px 14px #001d2c88!important
+}
+#chatPanel{background:linear-gradient(145deg,rgba(17,72,97,.94),rgba(7,36,58,.94))!important}
+#chatPanel h3,#cameraPanel h3{color:#ffe8a8}
+#messages{scrollbar-color:#f5c66b #123c55}
+.message{border:1px solid #ffffff30;background:linear-gradient(135deg,#246987,#164966)}
+.message.mine{background:linear-gradient(135deg,#ffe7a0,#f3b94d);color:#49300d}
+.message.mine small{color:#75501d}
+.memberRow,.socialGrid>section,.featureCard,.kwUpgradeCard{
+ background:linear-gradient(145deg,rgba(53,126,148,.46),rgba(8,47,69,.72))!important;
+ border:1px solid #ffe3a455!important;border-radius:13px!important
+}
+.featureHub,#kwUpgradePanel{
+ background:linear-gradient(145deg,rgba(18,79,102,.94),rgba(7,39,61,.94))!important;
+ border:1px solid #ffdc82!important;border-radius:17px!important
+}
+.featureHub h3,.featureCard h4,.kwUpgradeCard h4{color:#ffe7a5!important}
+.roomTop h2{color:#fff4c9;text-shadow:0 2px 4px #124b65}
+#roomPresence,.networkOnline,.networkOffline{color:#effcff}
+#livePanel{border:1px solid #ffe3a455;border-radius:12px}
+#gameHistoryPanel{background:linear-gradient(145deg,#174f69ee,#082b43ee)!important}
+#caroPanel,#bshipPanel{border-radius:15px}
+.socialCount,.chatUnread{box-shadow:0 2px 7px #001d2c66}
+@media(max-width:720px){
+ header{padding:10px 6px 7px}
+ main{padding:5px}
+ #roomLayout{grid-template-columns:minmax(0,1fr);gap:7px}
+ .panel{border-radius:14px!important;padding:8px}
+ button{min-height:35px}
+}
+@media(prefers-reduced-motion:no-preference){
+ header h1{animation:kaiaTitleGlow 4s ease-in-out infinite alternate}
+ @keyframes kaiaTitleGlow{to{text-shadow:0 2px 0 #287e9c,0 0 16px #fff0a988,0 4px 12px #124b65}}
+}
+
 </style>
 </head>
 <body>
