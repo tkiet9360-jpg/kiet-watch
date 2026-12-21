@@ -1494,7 +1494,7 @@ function renderBship(){
  const p1=bship.players[1],p2=bship.players[2];
  if(bship.winner) bshipStatus((bship.winner===bshipSide?"🏆 Mày thắng!":"💥 Mày thua!")+" Nhấn Ván mới để chơi lại.");
  else if(!p1||!p2)bshipStatus("Vị trí 1: "+(p1?p1.name:"đang trống")+" • Vị trí 2: "+(p2?p2.name:"đang trống")+" — cần đủ 2 người.");
- else bshipStatus("Mày: vị trí "+(bshipSide||"chưa chọn")+" • Lượt: "+bship.players[bship.turn].name+(bship.turn===bshipSide?" — Đến lượt bắn!":" — Chờ đối thủ bắn.");
+ else bshipStatus("Mày: vị trí "+(bshipSide||"chưa chọn")+" • Lượt: "+bship.players[bship.turn].name+(bship.turn===bshipSide?" — Đến lượt bắn!":" — Chờ đối thủ bắn."));
  $("bshipJoin1").disabled=!!p1&&p1.id!==localId;
  $("bshipJoin2").disabled=!!p2&&p2.id!==localId;
 }
