@@ -3644,6 +3644,56 @@ style.textContent=`
 #kwMediaChatGroup #messages .message audio{width:min(100%,190px)!important;min-height:24px!important;height:28px!important;margin-top:2px!important}
 #kwMediaChatGroup #messages .message img{max-width:min(100%,150px)!important;max-height:130px!important;margin-top:2px!important}
 #kwMediaChatGroup #messages .message video{max-width:min(100%,180px)!important;max-height:130px!important}
+/* QTV GOLDEN DRAGON FRAME UPGRADE — keep the camera center fully clear */
+#cameraGrid .cameraTile.qtvTile{
+ position:relative!important;
+ border:2px solid #f8d778!important;
+ border-radius:15px!important;
+ outline:1px solid rgba(255,238,170,.65)!important;
+ outline-offset:2px!important;
+ box-shadow:0 0 0 1px #7b4b12,0 0 8px #ffd45c,0 0 18px rgba(255,177,0,.72),0 0 30px rgba(255,211,92,.24),inset 0 0 0 2px rgba(255,235,160,.36)!important;
+ background-clip:padding-box!important;
+}
+#cameraGrid .cameraTile.qtvTile::before{
+ content:"🐉";
+ position:absolute;
+ top:-13px;
+ right:5px;
+ z-index:10;
+ display:block;
+ width:31px;
+ height:31px;
+ font-size:25px;
+ line-height:31px;
+ text-align:center;
+ pointer-events:none;
+ filter:drop-shadow(0 0 3px #fff0a6) drop-shadow(0 0 7px #f6ad24);
+ transform:rotate(12deg);
+}
+#cameraGrid .cameraTile.qtvTile::after{
+ inset:0!important;
+ padding:3px!important;
+ border-radius:inherit!important;
+ background:conic-gradient(from 0deg,#fff5c2 0deg,#e6a52e 45deg,#fff0a0 85deg,#9d5b12 130deg,#ffe9a0 180deg,#d58b19 235deg,#fff5c2 290deg,#b87818 330deg,#fff5c2 360deg)!important;
+ animation:qtvGoldRun 4s linear infinite!important;
+}
+#cameraGrid .cameraTile.qtvTile .qtvBadge{
+ top:6px!important;left:6px!important;
+ padding:4px 9px!important;
+ border-radius:8px!important;
+ border:1px solid #fff4bd!important;
+ background:linear-gradient(135deg,#fff2b0 0%,#e9b642 38%,#9b5c13 100%)!important;
+ color:#382000!important;
+ font-size:10px!important;
+ letter-spacing:.35px!important;
+ box-shadow:0 0 8px #ffd45c99,inset 0 1px #fff8d5!important;
+}
+#cameraGrid .cameraTile.qtvTile .liveBadge{top:34px!important;left:6px!important}
+#cameraGrid .cameraTile.qtvTile>span{bottom:6px!important;left:6px!important;max-width:calc(100% - 48px)!important}
+#cameraGrid .cameraTile.qtvTile video,
+#cameraGrid .cameraTile.qtvTile .camPlaceholder{z-index:1!important}
+#cameraGrid .cameraTile.qtvTile .tileExpand{z-index:11!important}
+@media(prefers-reduced-motion:reduce){#cameraGrid .cameraTile.qtvTile::after{animation:none!important}}
 /* Slim lower chat toolbar: keep actions compact and the message area prominent */
 #kwMediaChatGroup #chatPanel #chatModTools{margin:3px 0!important}
 #kwMediaChatGroup #chatPanel #chatModTools button{width:auto!important;max-width:100%;min-height:26px;padding:4px 8px;font-size:10px;line-height:1.15}
