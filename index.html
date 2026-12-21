@@ -1365,6 +1365,24 @@ await finishLogin(data.user);
 finally{$("loginBtn").disabled=false;}
 }
 $("loginBtn").onclick=doLogin;
+
+// Gắn nút tạo phòng sớm để vẫn hoạt động nếu phần khởi tạo phía dưới gặp lỗi.
+async function createRoomFromLobby(){
+ const btn=$("createBtn");
+ try{
+  if(!authUser)return lobbySay("Hãy đăng nhập trước.");
+  name=$("userName").value.trim();
+  if(!name)return lobbySay("Nhập tên trước nhé.");
+  const code=roomCode();
+  btn.disabled=true;
+  lobbySay("Đang tạo phòng "+code+"...");
+  await connectRoom(code,userRole==="admin"||can("video"));
+ }catch(e){
+  console.error("KIỆT WATCH create room:",e);
+  lobbySay("Lỗi tạo phòng: "+(e?.message||String(e)));
+ }finally{btn.disabled=false;}
+}
+$("createBtn").onclick=createRoomFromLobby;
 async function doRegister(){
 const email=$("authEmail").value.trim();
 const password=$("authPassword").value;
@@ -2498,14 +2516,7 @@ updateCameraUI();
 updateLiveUI();
 }
 
-$("createBtn").onclick=async()=>{
-if(!authUser)return lobbySay("Hãy đăng nhập trước.");
-name=$("userName").value.trim();
-if(!name)return lobbySay("Nhập tên trước nhé.");
-const code=roomCode();
-lobbySay("Đang tạo phòng...");
-await connectRoom(code,userRole==="admin"||can("video"));
-};
+$("createBtn").onclick=createRoomFromLobby;
 $("joinBtn").onclick=async()=>{
 if(!authUser)return lobbySay("Hãy đăng nhập trước.");
 name=$("userName").value.trim();
