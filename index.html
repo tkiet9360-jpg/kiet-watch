@@ -753,7 +753,8 @@ main{padding:4px}
  <div class="kwProCard"><h4>🚨 Báo cáo vi phạm</h4><div id="kwAdminReports" class="kwProList">Đang tải báo cáo…</div><button id="kwAdminRefreshReports">Làm mới báo cáo</button></div>
  <div class="kwProCard"><h4>📋 Nhật ký & tổng quan</h4><div id="kwAdminMetrics" class="kwProList">Đang tải…</div><button id="kwAdminRefresh">Làm mới bảng QTV</button></div>
  <div class="kwProCard"><h4>🛡️ Trạng thái bảo vệ</h4><p>QTV chỉ thao tác qua quyền Supabase/RPC đã được kiểm tra. Không lưu Service Role Key trong trình duyệt.</p><div id="kwAdminSecurity" class="kwProHint">Đang kiểm tra quyền…</div></div>
-</div><div id="kwAdminStatus" class="kwProStatus" aria-live="polite"></div>
+</div><button id="kwAdminTrueBan" type="button">Khóa Auth toàn Supabase</button><button id="kwAdminTrueUnban" type="button">Mở khóa Auth</button><div class="kwProHint">Hai nút này gọi Edge Function kw-admin-ban; cần triển khai Function và cấu hình secrets trước.</div>
+<div id="kwAdminStatus" class="kwProStatus" aria-live="polite"></div>
 </section>
 <section id="kwProTools" class="kwPro">
 <h3>✨ KIỆT WATCH PRO • PHÒNG ĐẢO & CÔNG CỤ</h3>
@@ -2563,6 +2564,11 @@ function ultraMessage(id){if(!id)return null;try{return document.querySelector('
 const oldUltraConnect=connectRoom;
 connectRoom=async function(code,isAdmin){await oldUltraConnect(code,isAdmin);uText("kwUltraCallStatus","Đã vào phòng. Chọn bố cục và chất lượng video.");};
 uEl("kwUltraLeaderboard").title="Làm mới bảng xếp hạng đã có";
+
+const ultraAuthBan=async(action)=>{if(userRole!=="admin")return uText("kwAdminStatus","Chỉ Admin được thực hiện.");const uid=uEl("kwAdminUid").value.trim();if(!/^[0-9a-f-]{36}$/i.test(uid))return uText("kwAdminStatus","UID không hợp lệ.");if(!confirm((action==="ban"?"Khóa":"Mở khóa")+" Auth Supabase cho UID này?"))return;uText("kwAdminStatus","Đang gọi Edge Function bảo mật…");try{const {data,error}=await db.functions.invoke("kw-admin-ban",{body:{user_id:uid,action,reason:"Thao tác từ KIỆT WATCH QTV"}});if(error)throw error;uText("kwAdminStatus",data?.message||"Edge Function đã xử lý yêu cầu.");await writeAudit("auth_"+action,uid,{source:"kw-admin-ban"});}catch(e){uText("kwAdminStatus","Chưa thực hiện được. Hãy triển khai Edge Function kw-admin-ban và cấu hình secrets: "+e.message);}};
+uEl("kwAdminTrueBan").onclick=()=>ultraAuthBan("ban");
+uEl("kwAdminTrueUnban").onclick=()=>ultraAuthBan("unban");
+
 ultraLog("Boot","KIỆT WATCH ULTRA đã khởi chạy.");
 })();
 
