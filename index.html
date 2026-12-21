@@ -87,25 +87,20 @@ label{font-size:11px;color:#bdeaff}
 .cameraTile .camPlaceholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#9bc6df;background:#061522}.camAvatarImg{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
 .liveBadge{display:none;position:absolute;top:6px;left:6px;z-index:3;background:#e52235;color:#fff;border-radius:5px;padding:4px 7px;font-size:10px;font-weight:900;letter-spacing:.5px;box-shadow:0 2px 8px #0008}
 .cameraTile.is-live .liveBadge{display:block}
-/* KHUNG RONG HOANG KIM QTV */
-.cameraTile.qtvTile{border:2px solid #ffc94a;box-shadow:0 0 0 1px #ffb52e88,0 0 13px #ffcb4d77;isolation:isolate;animation:qtvGoldPulse 3.2s ease-in-out infinite}
-.cameraTile.qtvTile::after{content:"";position:absolute;inset:-7%;z-index:6;pointer-events:none;background:url("KIET_WATCH_RONG_HOANG_KIM.png") center/100% 100% no-repeat;filter:drop-shadow(0 0 4px #ffc33d) drop-shadow(0 0 8px #ff9d18);animation:dragonGlow 3s ease-in-out infinite}
+/* QTV RONG HOANG KIM: bo vien chu nhat, chi hien than rong quanh mep */
+.cameraTile.qtvTile{border:0!important;outline:0;box-shadow:0 0 12px #ffbf3d55;isolation:isolate;}
+.cameraTile.qtvTile::after{content:"";position:absolute;inset:-5%;z-index:6;pointer-events:none;background:url("KIET_WATCH_RONG_HOANG_KIM.png") center/100% 100% no-repeat;filter:drop-shadow(0 0 4px #ffc33d) drop-shadow(0 0 8px #ff9d18);-webkit-mask-image:radial-gradient(ellipse 57% 55% at 50% 50%,transparent 0 51%,#000 62%);mask-image:radial-gradient(ellipse 57% 55% at 50% 50%,transparent 0 51%,#000 62%);}
 .cameraTile.qtvTile video,.cameraTile.qtvTile .camPlaceholder{position:relative;z-index:1}
-@keyframes qtvGoldPulse{0%,100%{box-shadow:0 0 0 1px #ffb52e66,0 0 10px #ffcb4d55}50%{box-shadow:0 0 0 2px #ffe18a,0 0 21px #ffb52ecc}}
-@keyframes dragonGlow{0%,100%{filter:drop-shadow(0 0 3px #ffc33d) drop-shadow(0 0 6px #ff9d18);opacity:.94}50%{filter:drop-shadow(0 0 7px #fff0a0) drop-shadow(0 0 13px #ff9d18);opacity:1}}
-@media(prefers-reduced-motion:reduce){.cameraTile.qtvTile,.cameraTile.qtvTile::after{animation:none}}
-.qtvBadge{display:none;position:absolute;top:6px;left:6px;z-index:5;background:linear-gradient(135deg,#ffe28a,#d58a16);color:#342000;border:1px solid #fff1b8;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:900;box-shadow:0 2px 8px #0008}
+.qtvBadge{display:none;position:absolute;top:6px;left:6px;z-index:8;background:linear-gradient(135deg,#ffe28a,#d58a16);color:#342000;border:1px solid #fff1b8;border-radius:6px;padding:4px 7px;font-size:10px;font-weight:900;box-shadow:0 2px 8px #0008}
 .cameraTile.qtvTile .qtvBadge{display:block}
-.cameraTile.qtvTile .qtvBadge,.cameraTile.qtvTile .liveBadge,.cameraTile.qtvTile .tileExpand,.cameraTile.qtvTile>span{z-index:8}
-.cameraTile.qtvTile .liveBadge{top:31px}
+.cameraTile.qtvTile .liveBadge{top:31px;z-index:8}
+.cameraTile.qtvTile .tileExpand,.cameraTile.qtvTile>span{z-index:8}
 .tileExpand{position:absolute;right:6px;top:6px;z-index:4;padding:5px 7px;background:#071b2dcc;color:white;border:1px solid #ffffff55;font-size:10px}
 .cameraTile.expanded{position:fixed!important;inset:12px!important;width:auto!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;z-index:99999;border:2px solid #6bdcff;box-shadow:0 0 0 9999px #000d}
 .cameraTile.expanded video{object-fit:contain;background:#000}
 body.hasExpandedTile{overflow:hidden}
 footer{text-align:center;font-size:9px;color:#bdd2e3;padding:10px}
 @media(max-width:720px){
-.cameraTile.qtvTile::after{inset:-5%}
-
 header{padding-top:calc(8px + env(safe-area-inset-top))}
 header h1{font-size:21px}
 header p{font-size:8px}
