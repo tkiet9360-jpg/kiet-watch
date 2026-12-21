@@ -781,6 +781,14 @@ label{color:#e3f8ff}
 .kwFeedCommentForm button{white-space:nowrap}
 @media(max-width:420px){.kwFeedPhotos{grid-template-columns:1fr}.kwFeedPhotos img{max-height:260px}}
 </style>
+
+<style>
+/* KIET WATCH: ẩn toàn bộ khu vực công cụ khi chưa xác thực */
+body:not(.kwLoggedIn) #lobby,
+body:not(.kwLoggedIn) #roomSection,
+body:not(.kwLoggedIn) #chatPanel,
+body:not(.kwLoggedIn) #kwProAdmin{display:none!important}
+</style>
 </head>
 <body>
 <header>
@@ -1331,6 +1339,7 @@ async function loadAudit(){const el=$("auditList");if(userRole!=="admin")return;
 $("saveProfileBtn").onclick=saveSocialProfile;$("sendFriendBtn").onclick=sendFriendRequest;$("sendRoomInviteBtn").onclick=async()=>{const uid=$("roomInviteUid").value.trim();if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(uid))return say("UID bạn bè không hợp lệ.");await createUserNotification(uid,"room_invite","Lời mời vào phòng",name+" mời bạn vào KIỆT WATCH",{room_code:room});$("roomInviteUid").value="";say("Đã gửi lời mời nếu UID hợp lệ.");};$("refreshNotificationsBtn").onclick=loadNotifications;$("readNotificationsBtn").onclick=async()=>{if(!authUser)return;const {error}=await db.from("kw_notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",authUser.id).is("read_at",null);if(error)lobbySay("Không đánh dấu được thông báo: "+error.message);else loadNotifications();};$("refreshLeaderboardBtn").onclick=loadLeaderboard;$("refreshAuditBtn").onclick=loadAudit;$("enableBrowserNotificationsBtn").onclick=async()=>{if(!("Notification" in window))return lobbySay("Trình duyệt này không hỗ trợ thông báo.");try{const p=await Notification.requestPermission();lobbySay(p==="granted"?"Đã bật thông báo trình duyệt.":"Chưa cấp quyền thông báo.");}catch(e){lobbySay("Không bật được thông báo trên trình duyệt này.");}};
 
 async function finishLogin(user){
+document.body.classList.add("kwLoggedIn");
 authUser=user;
 window.dispatchEvent(new CustomEvent("kw-auth-ready",{detail:user}));
 await loadMyRole();
@@ -1379,7 +1388,7 @@ $("registerBtn").onclick=doRegister;
 $("authPassword").onkeydown=e=>{if(e.key==="Enter")doLogin()};
 $("logoutBtn").onclick=async()=>{
 if(channel){await db.removeChannel(channel);channel=null;}
-if(globalPresenceChannel){await db.removeChannel(globalPresenceChannel);globalPresenceChannel=null;}if(notificationChannel){await db.removeChannel(notificationChannel);notificationChannel=null;}onlineUserIds.clear();await db.auth.signOut();authUser=null;userRole="member";userPermissions={video:false,chat:false,members:false,room:false};$("kwProAdmin")?.classList.add("hidden");if(kwDmRealtime){await db.removeChannel(kwDmRealtime);kwDmRealtime=null;}
+if(globalPresenceChannel){await db.removeChannel(globalPresenceChannel);globalPresenceChannel=null;}if(notificationChannel){await db.removeChannel(notificationChannel);notificationChannel=null;}onlineUserIds.clear();await db.auth.signOut();document.body.classList.remove("kwLoggedIn");authUser=null;userRole="member";userPermissions={video:false,chat:false,members:false,room:false};$("kwProAdmin")?.classList.add("hidden");if(kwDmRealtime){await db.removeChannel(kwDmRealtime);kwDmRealtime=null;}
 $("roomSection").classList.add("hidden");$("lobby").classList.add("hidden");$("authPanel").classList.remove("hidden");
 $("authPassword").value="";$("authStatus").textContent="Đã đăng xuất.";
 };
@@ -2788,7 +2797,7 @@ $("kwAdminGrant").onclick=async()=>{if(userRole!=="admin")return;const uid=$("kw
 $("kwAdminRevoke").onclick=async()=>{if(userRole!=="admin")return;const uid=$("kwAdminUid").value.trim();if(!uid||!confirm("Thu hồi toàn bộ quyền QTV của UID này?"))return;const {error}=await db.rpc("kw_revoke_moderator",{target_user_id:uid});$("kwAdminStatus").textContent=error?"Thu hồi thất bại: "+error.message:"Đã thu hồi quyền QTV.";if(!error)await writeAudit("pro_revoke_moderator",uid,{});};
 let kwDmRealtime=null;
 const kwBaseFinish=finishLogin;
-finishLogin=async function(user){await kwBaseFinish(user);if(kwDmRealtime){await db.removeChannel(kwDmRealtime);kwDmRealtime=null;}kwDmRealtime=db.channel("kw-dm-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"kw_private_messages",filter:"recipient_id=eq."+user.id},()=>kwLoadPrivateMessages()).subscribe();const locked=await db.from("kw_user_controls").select("locked,lock_reason").eq("user_id",user.id).maybeSingle();if(!locked.error&&locked.data?.locked){await db.auth.signOut();authUser=null;$("lobby").classList.add("hidden");$("authPanel").classList.remove("hidden");$("authStatus").textContent="Tài khoản đang bị hạn chế trong KIỆT WATCH: "+(locked.data.lock_reason||"Liên hệ QTV");return;}$("kwProAdmin").classList.toggle("hidden",userRole!=="admin");if(userRole==="admin"){kwAdminRefresh();kwAdminRefreshReports();}kwLoadPrivateMessages();kwSafeText($("kwAccountSecurity"),"Đăng nhập: "+(user.email||"đã xác thực")+" • Phiên hiện tại đang hoạt động.");};
+finishLogin=async function(user){await kwBaseFinish(user);if(kwDmRealtime){await db.removeChannel(kwDmRealtime);kwDmRealtime=null;}kwDmRealtime=db.channel("kw-dm-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"kw_private_messages",filter:"recipient_id=eq."+user.id},()=>kwLoadPrivateMessages()).subscribe();const locked=await db.from("kw_user_controls").select("locked,lock_reason").eq("user_id",user.id).maybeSingle();if(!locked.error&&locked.data?.locked){await db.auth.signOut();document.body.classList.remove("kwLoggedIn");authUser=null;$("lobby").classList.add("hidden");$("authPanel").classList.remove("hidden");$("authStatus").textContent="Tài khoản đang bị hạn chế trong KIỆT WATCH: "+(locked.data.lock_reason||"Liên hệ QTV");return;}$("kwProAdmin").classList.toggle("hidden",userRole!=="admin");if(userRole==="admin"){kwAdminRefresh();kwAdminRefreshReports();}kwLoadPrivateMessages();kwSafeText($("kwAccountSecurity"),"Đăng nhập: "+(user.email||"đã xác thực")+" • Phiên hiện tại đang hoạt động.");};
 $("kwProEnterIsland").onclick=()=>{const s=$("kwProScene");s.classList.remove("entering");void s.offsetWidth;s.classList.add("entering");kwProSay("Nhân vật và thú cưng đã bước vào đảo.");};
 async function kwRunDiagnostics(){
  const el=$("kwDiagnostics");el.innerHTML="";
