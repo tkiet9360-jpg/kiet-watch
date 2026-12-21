@@ -4097,5 +4097,34 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   letter-spacing:0!important;
 }
 </style>
+
+<style id="kw-admin-rgb-seven-color-glow">
+/* Seven-color glow: every flash and halo follows the same RGB color */
+#cameraGrid #selfTile.kwAdminTile{
+  animation:kwSevenColorGlow 2.1s steps(1,end) infinite!important;
+  border:5px solid #ff1010!important;
+  outline:5px solid #ff1010!important;
+  outline-offset:3px!important;
+}
+@keyframes kwSevenColorGlow{
+  0%,6.99%{border-color:#ff1010!important;outline-color:#ff1010!important;box-shadow:0 0 0 3px #ff1010,0 0 12px 5px #ff1010,0 0 22px 8px #ff1010!important;filter:brightness(1.35) saturate(1.6)}
+  7%,13.99%{border-color:#350000!important;outline-color:#350000!important;box-shadow:0 0 0 1px #350000,0 0 3px 1px #350000!important;filter:brightness(.78)}
+  14%,20.99%{border-color:#ff7900!important;outline-color:#ff7900!important;box-shadow:0 0 0 3px #ff7900,0 0 12px 5px #ff7900,0 0 22px 8px #ff7900!important;filter:brightness(1.35) saturate(1.6)}
+  21%,27.99%{border-color:#351800!important;outline-color:#351800!important;box-shadow:0 0 0 1px #351800,0 0 3px 1px #351800!important;filter:brightness(.78)}
+  28%,34.99%{border-color:#fff000!important;outline-color:#fff000!important;box-shadow:0 0 0 3px #fff000,0 0 12px 5px #fff000,0 0 22px 8px #fff000!important;filter:brightness(1.35) saturate(1.6)}
+  35%,41.99%{border-color:#353000!important;outline-color:#353000!important;box-shadow:0 0 0 1px #353000,0 0 3px 1px #353000!important;filter:brightness(.78)}
+  42%,48.99%{border-color:#00f044!important;outline-color:#00f044!important;box-shadow:0 0 0 3px #00f044,0 0 12px 5px #00f044,0 0 22px 8px #00f044!important;filter:brightness(1.35) saturate(1.6)}
+  49%,55.99%{border-color:#003510!important;outline-color:#003510!important;box-shadow:0 0 0 1px #003510,0 0 3px 1px #003510!important;filter:brightness(.78)}
+  56%,62.99%{border-color:#00ddff!important;outline-color:#00ddff!important;box-shadow:0 0 0 3px #00ddff,0 0 12px 5px #00ddff,0 0 22px 8px #00ddff!important;filter:brightness(1.35) saturate(1.6)}
+  63%,69.99%{border-color:#00313a!important;outline-color:#00313a!important;box-shadow:0 0 0 1px #00313a,0 0 3px 1px #00313a!important;filter:brightness(.78)}
+  70%,76.99%{border-color:#315bff!important;outline-color:#315bff!important;box-shadow:0 0 0 3px #315bff,0 0 12px 5px #315bff,0 0 22px 8px #315bff!important;filter:brightness(1.35) saturate(1.6)}
+  77%,83.99%{border-color:#101d50!important;outline-color:#101d50!important;box-shadow:0 0 0 1px #101d50,0 0 3px 1px #101d50!important;filter:brightness(.78)}
+  84%,90.99%{border-color:#e600ff!important;outline-color:#e600ff!important;box-shadow:0 0 0 3px #e600ff,0 0 12px 5px #e600ff,0 0 22px 8px #e600ff!important;filter:brightness(1.35) saturate(1.6)}
+  91%,100%{border-color:#35003a!important;outline-color:#35003a!important;box-shadow:0 0 0 1px #35003a,0 0 3px 1px #35003a!important;filter:brightness(.78)}
+}
+@media(prefers-reduced-motion:reduce){
+ #cameraGrid #selfTile.kwAdminTile{animation:kwSevenColorGlow 2.1s steps(1,end) infinite!important}
+}
+</style>
 </body>
 </html>
