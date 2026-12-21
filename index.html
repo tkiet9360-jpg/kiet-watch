@@ -3297,7 +3297,7 @@ emptyPlayer("Chào mừng đến KIỆT WATCH!");
 })();
 </script>
 <script>
-/* KIET WATCH: compact TV, camera and group chat layout */
+/* KIET WATCH: camera and group chat joined vertically */
 (()=>{
 const arrangeRoomMedia=()=>{
 const status=document.getElementById("playerStatus");
@@ -3311,47 +3311,35 @@ group.id="kwMediaChatGroup";
 status.insertAdjacentElement("afterend",group);
 }
 group.append(camera,chat);
-const style=document.createElement("style");
-style.id="kwMediaChatStyle";
+let style=document.getElementById("kwMediaChatStyle");
+if(!style){style=document.createElement("style");style.id="kwMediaChatStyle";}
 style.textContent=`
-#roomLayout{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
-#kwMediaChatGroup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:7px;align-items:start;margin:5px 0 8px}
-#kwMediaChatGroup>#cameraPanel,#kwMediaChatGroup>#chatPanel{min-width:0;margin:0;padding:8px}
+#roomLayout{grid-template-columns:minmax(0,1fr)!important;gap:5px!important}
+#kwMediaChatGroup{display:flex;flex-direction:column;gap:0;margin:4px 0 7px}
+#kwMediaChatGroup>#cameraPanel,#kwMediaChatGroup>#chatPanel{width:100%;min-width:0;margin:0;padding:9px}
+#kwMediaChatGroup>#cameraPanel{border-radius:12px 12px 0 0;border-bottom:0}
+#kwMediaChatGroup>#chatPanel{border-radius:0 0 12px 12px;border-top:1px solid rgba(255,220,142,.55)}
 #kwMediaChatGroup #cameraGrid{gap:5px}
 #kwMediaChatGroup .cameraTile{min-height:90px}
-#kwMediaChatGroup #messages{height:180px;min-height:120px}
+#kwMediaChatGroup #messages{height:180px;min-height:110px}
 #kwMediaChatGroup #livePanel{margin:5px 0;padding:6px}
 #kwMediaChatGroup .cameraControls{gap:4px;margin:5px 0}
 #kwMediaChatGroup .cameraControls button{min-width:0;padding:8px 5px;font-size:10px}
 #kwMediaChatGroup .mediaDeviceRow{gap:5px}
 @media(max-width:720px){
-#kwMediaChatGroup{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;margin:4px 0 7px}
-#kwMediaChatGroup>#cameraPanel,#kwMediaChatGroup>#chatPanel{padding:7px;min-width:0}
-#kwMediaChatGroup #cameraGrid{grid-template-columns:minmax(0,1fr);gap:5px}
-#kwMediaChatGroup .cameraTile{min-height:92px}
-#kwMediaChatGroup .cameraTop{align-items:flex-start;flex-wrap:wrap}
-#kwMediaChatGroup .cameraControls{display:grid;grid-template-columns:1fr 1fr}
-#kwMediaChatGroup .cameraControls button{width:100%;font-size:9px;padding:7px 3px}
-#kwMediaChatGroup .mediaDeviceRow{grid-template-columns:minmax(0,1fr)}
-#kwMediaChatGroup #messages{height:145px;min-height:100px;padding:5px}
-#kwMediaChatGroup .message{max-width:100%;font-size:10px;padding:5px}
-#kwMediaChatGroup .chatSend{gap:3px}
-#kwMediaChatGroup .chatSend input{font-size:10px;padding:6px;min-height:32px}
-#kwMediaChatGroup .chatSend button{font-size:9px;padding:6px 5px}
-#kwMediaChatGroup #emojiBtn{min-width:28px}
+#kwMediaChatGroup>#cameraPanel,#kwMediaChatGroup>#chatPanel{padding:8px}
+#kwMediaChatGroup #cameraGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+#kwMediaChatGroup #messages{height:155px;min-height:105px}
 }
-@media(max-width:360px){
-#kwMediaChatGroup{gap:4px}
-#kwMediaChatGroup>#cameraPanel,#kwMediaChatGroup>#chatPanel{padding:5px}
-#kwMediaChatGroup #messages{height:125px}
+@media(max-width:380px){
+#kwMediaChatGroup #messages{height:135px}
 }
 `;
-document.getElementById("kwMediaChatStyle")?.remove();
 document.head.appendChild(style);
 };
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrangeRoomMedia,{once:true});else arrangeRoomMedia();
 })();
-</script>
+</script></script>
 <script src="./kw-maintenance.js?v=1"></script>
 <script src="./kw-feed.js?v=7"></script>
 </body>
