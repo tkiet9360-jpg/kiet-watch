@@ -1,4 +1,4 @@
-const CACHE_NAME="kiet-watch-shell-v4";
+const CACHE_NAME="kiet-watch-shell-v5";
 const APP_SHELL=["./","./index.html","./manifest.json","./icons/icon-192.svg","./icons/icon-512.svg"];
 
 self.addEventListener("install",event=>{
@@ -22,6 +22,32 @@ self.addEventListener("activate",event=>{
 
 self.addEventListener("message",event=>{
   if(event.data?.type==="SKIP_WAITING")self.skipWaiting();
+});
+
+
+self.addEventListener("push",event=>{
+  let payload={title:"KIỆT WATCH",body:"Bạn có thông báo mới.",url:"./"};
+  try{if(event.data)payload={...payload,...event.data.json()};}catch(_){}
+  event.waitUntil(self.registration.showNotification(payload.title||"KIỆT WATCH",{
+    body:payload.body||"Bạn có thông báo mới.",
+    icon:"./icons/icon-192.svg",
+    badge:"./icons/icon-192.svg",
+    data:{url:payload.url||"./"},
+    tag:payload.tag||"kiet-watch-room",
+    renotify:true
+  }));
+});
+
+self.addEventListener("notificationclick",event=>{
+  event.notification.close();
+  const target=new URL(event.notification.data?.url||"./",self.location.origin).href;
+  event.waitUntil((async()=>{
+    const windows=await self.clients.matchAll({type:"window",includeUncontrolled:true});
+    for(const client of windows){
+      if("focus" in client){await client.focus();if("navigate" in client)await client.navigate(target);return;}
+    }
+    if(self.clients.openWindow)await self.clients.openWindow(target);
+  })());
 });
 
 self.addEventListener("fetch",event=>{
