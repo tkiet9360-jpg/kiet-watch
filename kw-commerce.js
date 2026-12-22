@@ -52,6 +52,16 @@ async function start(){
  #kwCommerce select{min-width:130px;flex:1;background:#17283a;color:#fff;border:1px solid #80652a;border-radius:9px;padding:9px}
   #kwCommerce .kwc-perk{padding:5px 0;border-bottom:1px solid #ffffff18}
   #profileAvatar.kwPerkFrame,#myAvatar.kwPerkFrame{border:3px solid #e8bd55!important;box-shadow:0 0 0 3px #e8bd5544,0 0 16px #ffd45c99!important}
+  #kwCommerce .kwc-admin-tools{border:1px solid #a98538;border-radius:10px;padding:10px;margin:10px 0;background:#0003}
+  #kwCommerce .kwc-admin-tools h3{margin-top:4px}
+  #kwCommerce .kwc-admin-tools input,#kwCommerce .kwc-admin-tools select{width:100%;box-sizing:border-box;margin:3px 0}
+  #kwCommerce .kwc-admin-product{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px solid #ffffff18;padding:7px 0;font-size:11px}
+  body.kwPerkNameGold #selfLabel,body.kwPerkNameGold #profileNameInput{color:#ffe18a!important;text-shadow:0 0 8px #ffd45c,0 0 14px #e8a51a}
+  body.kwPerkNameGold #cameraGrid .cameraTile>span{color:#ffe18a;text-shadow:0 0 7px #d69b20}
+  body.kwPerkOcean #socialPanel,body.kwPerkOcean #chatPanel{border-color:#38c7ef!important;box-shadow:0 0 14px #38c7ef44}
+  body.kwPerkRoyalTheme #socialPanel,body.kwPerkRoyalTheme #chatPanel{border-color:#d6ad50!important;box-shadow:0 0 14px #d6ad5044}
+  body.kwPerkRoyalBg #socialPanel{background:linear-gradient(135deg,#35250c,#111827)!important}
+  body.kwPerkHostTools #roomTools{outline:1px solid #e8bd55;box-shadow:0 0 12px #e8bd5544}
   body.kwPerkVip #profileMeta:after{content:"  •  VIP";display:inline-block;color:#ffe18a;font-weight:900}
   body.kwPerkGold #profileMeta:after{content:"  •  VIP GOLD";display:inline-block;color:#ffe18a;font-weight:900;text-shadow:0 0 8px #ffd45c}
   body.kwPerkBadge #profileMeta:before{content:"🏅 ";display:inline}
@@ -94,6 +104,23 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
   <div class="kwc-row"><input id="kwcAccountNo" placeholder="Số tài khoản nhận tiền"><input id="kwcAccountName" placeholder="Tên chủ tài khoản"></div>
   <button id="kwcSaveBank" type="button">Lưu thông tin ngân hàng</button>
   <h3 style="margin-top:14px">📥 Đơn chờ xác nhận</h3><div id="kwcPending" class="kwc-muted">Đang tải…</div>
+  <section class="kwc-admin-tools">
+   <h3>🧰 QUẢN LÝ SẢN PHẨM & QUYỀN</h3>
+   <p class="kwc-muted">Chỉ ADMIN được thêm/sửa sản phẩm, bật tắt bán, cấp hoặc thu hồi quyền cho tài khoản.</p>
+   <label>Mã sản phẩm (slug)</label><input id="kwcAdminSlug" placeholder="vd: vip-monthly">
+   <label>Tên sản phẩm</label><input id="kwcAdminTitle" placeholder="Tên hiển thị">
+   <label>Mô tả</label><input id="kwcAdminDesc" placeholder="Mô tả quyền lợi">
+   <div class="kwc-row"><select id="kwcAdminCategory"><option value="vip">VIP</option><option value="cosmetic">Vật phẩm</option><option value="server_boost">Máy chủ</option></select><input id="kwcAdminPrice" type="number" min="1000" placeholder="Giá VND"></div>
+   <label>Thời hạn (ngày; để trống = vĩnh viễn)</label><input id="kwcAdminDuration" type="number" min="1" max="3650" placeholder="30">
+   <button id="kwcAdminSaveProduct" type="button">💾 Lưu / cập nhật sản phẩm</button>
+   <div id="kwcAdminProductList" class="kwc-muted">Đang tải sản phẩm…</div>
+   <h3>🎟️ Cấp quyền thủ công</h3>
+   <input id="kwcAdminTargetUid" placeholder="UID Supabase người nhận">
+   <select id="kwcAdminGrantSlug"></select>
+   <input id="kwcAdminGrantDays" type="number" min="1" max="3650" placeholder="Số ngày (để trống dùng mặc định sản phẩm)">
+   <button id="kwcAdminGrant" type="button">Cấp quyền cho tài khoản</button>
+   <div id="kwcAdminGrantStatus" class="kwc-muted"></div>
+  </section>
  </div></details>`;
  const lobby=document.getElementById("lobby");
  const storeBody=storeWrap.querySelector(".kw-store-body");
@@ -103,7 +130,7 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
  let currentUser=null,products=[],selected=null;
  function msg(t){$("kwcStatus").textContent=t;}
  function applyPerks(rows){
-  const active=(rows||[]).filter(x=>!x.expires_at||new Date(x.expires_at).getTime()>Date.now());
+  const active=(rows||[]).filter(x=>!x.revoked_at&&(!x.expires_at||new Date(x.expires_at).getTime()>Date.now()));
   const slugs=new Set(active.map(x=>x.product_slug));
   const vip=slugs.has("vip-monthly")||slugs.has("vip-gold-monthly");
   const gold=slugs.has("vip-gold-monthly");
@@ -113,6 +140,11 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
   const theme=slugs.has("vip-theme-monthly");
   const roomAccess=slugs.has("vip-room-access-monthly");
   const royal=slugs.has("royal-title");
+  const nameGold=slugs.has("name-effect-gold");
+  const royalBg=slugs.has("profile-background-royal");
+  const ocean=slugs.has("vip-theme-ocean");
+  const royalTheme=slugs.has("vip-theme-royal");
+  const hostTools=slugs.has("room-host-tools");
   document.body.classList.toggle("kwPerkVip",vip);
   document.body.classList.toggle("kwPerkGold",gold);
   document.body.classList.toggle("kwPerkFrame",frame);
@@ -120,6 +152,11 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
   document.body.classList.toggle("kwPerkBoost",boost);
   document.body.classList.toggle("kwPerkTheme",theme);
   document.body.classList.toggle("kwPerkRoyal",royal);
+  document.body.classList.toggle("kwPerkNameGold",nameGold);
+  document.body.classList.toggle("kwPerkRoyalBg",royalBg);
+  document.body.classList.toggle("kwPerkOcean",ocean);
+  document.body.classList.toggle("kwPerkRoyalTheme",royalTheme);
+  document.body.classList.toggle("kwPerkHostTools",hostTools);
   ["profileAvatar","myAvatar"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle("kwPerkFrame",frame||gold);});
   const tile=document.getElementById("selfTile");if(tile)tile.classList.toggle("kwPerkVip",vip||gold);
   const meta=document.getElementById("profileMeta");
@@ -136,6 +173,11 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
   if(theme)labels.push("Giao diện VIP đang áp dụng cho hồ sơ và khung chat");
   if(roomAccess)labels.push("Đã có quyền VIP Room; hệ thống phòng hiện tại vẫn dùng kênh Realtime chung nên chưa thể khóa phòng an toàn chỉ bằng quyền này");
   if(royal)labels.push("Danh hiệu Hoàng Gia đã được cấp");
+  if(nameGold)labels.push("Hiệu ứng tên Vàng đang hoạt động");
+  if(royalBg)labels.push("Nền hồ sơ Hoàng Gia đang hoạt động");
+  if(ocean)labels.push("Giao diện Đại Dương đang hoạt động");
+  if(royalTheme)labels.push("Giao diện Hoàng Gia đang hoạt động");
+  if(hostTools)labels.push("Bộ công cụ chủ phòng đã được cấp; thao tác nâng cao phụ thuộc quyền máy chủ phòng");
   if(boost)labels.push("Ưu tiên máy chủ đã ghi nhận; chưa thể thay đổi thứ tự xử lý vì hệ thống phòng hiện chưa có bộ điều phối máy chủ");
   status.innerHTML=labels.length?("<b>✅ QUYỀN LỢI ĐANG HOẠT ĐỘNG</b>"+labels.map(x=>'<div class="kwc-perk">• '+esc(x)+'</div>').join("")):"";
   status.classList.toggle("kwc-hidden",!labels.length);
@@ -147,9 +189,9 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
   root.classList.toggle("kwc-hidden",!currentUser);
   if(!currentUser){msg("Đăng nhập để xem cửa hàng và đơn hàng.");return;}
   const [p,o,r,settings,role]=await Promise.all([
-   db.from("kw_commerce_products").select("id,slug,title,description,category,price_vnd,duration_days").eq("active",true).order("price_vnd"),
+   db.from("kw_commerce_products").select("id,slug,title,description,category,price_vnd,duration_days,active").order("price_vnd"),
    db.from("kw_commerce_orders").select("id,order_code,status,total_vnd,transfer_content,created_at").order("created_at",{ascending:false}).limit(20),
-   db.from("kw_commerce_entitlements").select("title,category,product_slug,starts_at,expires_at,created_at").order("created_at",{ascending:false}).limit(100),
+   db.from("kw_commerce_entitlements").select("id,title,category,product_slug,starts_at,expires_at,created_at,revoked_at").order("created_at",{ascending:false}).limit(100),
    db.from("kw_commerce_settings").select("bank_code,bank_name,account_number,account_name").eq("id",1).maybeSingle(),
    db.from("kw_user_roles").select("role").eq("user_id",currentUser.id).maybeSingle()
   ]);
@@ -162,9 +204,10 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
   $("kwcPointsBalance").textContent=new Intl.NumberFormat("vi-VN").format(points.data||0);
   const tierNames={member:"MEMBER",silver:"SILVER",gold:"GOLD",diamond:"DIAMOND"};
   $("kwcLoyaltyTier").textContent=tierNames[tier.data]||"MEMBER";
-  $("kwcProducts").innerHTML=products.map(x=>`<article class="kwc-product"><strong>${esc(x.title)}</strong><p>${esc(x.description)}</p><b>${money(x.price_vnd)}</b><button type="button" data-buy="${esc(x.slug)}">Mua ngay</button></article>`).join("")||"Chưa có sản phẩm.";
+  $("kwcProducts").innerHTML=products.filter(x=>x.active).map(x=>`<article class="kwc-product"><strong>${esc(x.title)}</strong><p>${esc(x.description)}</p><b>${money(x.price_vnd)}</b><button type="button" data-buy="${esc(x.slug)}">Mua ngay</button></article>`).join("")||"Chưa có sản phẩm.";
   applyPerks(r.data||[]);
-  $("kwcEntitlements").innerHTML=(r.data||[]).map(x=>`<div class="kwc-order"><b>${esc(x.title)}</b> • ${esc(x.category)}<br>${x.expires_at?"Hết hạn: "+new Date(x.expires_at).toLocaleString("vi-VN"):"Vĩnh viễn"}</div>`).join("")||"Chưa có quyền lợi đã kích hoạt.";
+  const activeEntitlements=(r.data||[]).filter(x=>!x.revoked_at&&(!x.expires_at||new Date(x.expires_at).getTime()>Date.now()));
+  $("kwcEntitlements").innerHTML=activeEntitlements.map(x=>`<div class="kwc-order"><b>${esc(x.title)}</b> • ${esc(x.category)}<br>${x.expires_at?"Hết hạn: "+new Date(x.expires_at).toLocaleString("vi-VN"):"Vĩnh viễn"}</div>`).join("")||"Chưa có quyền lợi đã kích hoạt.";
   $("kwcMyOrders").innerHTML=(o.data||[]).map(x=>`<div class="kwc-order"><b>${esc(x.order_code)}</b> • ${money(x.total_vnd)}<br>${esc(statusLabel(x.status))} • ${new Date(x.created_at).toLocaleString("vi-VN")}<br><span class="kwc-muted">${esc(x.transfer_content)}</span>${x.status==="pending"?`<br><button class="kwc-secondary" data-pay="${esc(x.id)}">Xem hướng dẫn chuyển khoản</button>`:""}</div>`).join("")||"Chưa có đơn hàng.";
   const isAdmin=role.data?.role==="admin";
   $("kwcAdmin").classList.toggle("kwc-hidden",!isAdmin);
@@ -172,6 +215,10 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
    if(settings.data){$("kwcBankCode").value=settings.data.bank_code||"";$("kwcBankName").value=settings.data.bank_name||"";$("kwcAccountNo").value=settings.data.account_number||"";$("kwcAccountName").value=settings.data.account_name||"";}
    const pending=await db.from("kw_commerce_orders").select("id,order_code,user_id,total_vnd,transfer_content,created_at").eq("status","pending").order("created_at",{ascending:true}).limit(50);
    $("kwcPending").innerHTML=(pending.data||[]).map(x=>`<div class="kwc-order"><b>${esc(x.order_code)}</b><br>${money(x.total_vnd)} • UID: <small>${esc(x.user_id)}</small><br><span class="kwc-muted">${esc(x.transfer_content)}</span><br><button data-confirm="${esc(x.id)}">Xác nhận đã nhận tiền</button> <button class="kwc-secondary" data-cancel="${esc(x.id)}">Hủy đơn</button></div>`).join("")||"Không có đơn chờ.";
+  }
+  if(isAdmin){
+   $("kwcAdminProductList").innerHTML=products.map(x=>`<div class="kwc-admin-product"><span><b>${esc(x.title)}</b><br><small>${esc(x.slug)} • ${money(x.price_vnd)} • ${x.active?"Đang bán":"Đã tắt"}</small></span><button class="kwc-secondary" type="button" data-product-toggle="${esc(x.slug)}" data-active="${x.active?"1":"0"}">${x.active?"Tắt bán":"Bật bán"}</button></div>`).join("")||"Chưa có sản phẩm.";
+   $("kwcAdminGrantSlug").innerHTML=products.map(x=>`<option value="${esc(x.slug)}">${esc(x.title)} (${esc(x.slug)})</option>`).join("");
   }
   msg("Cửa hàng đã tải. Chọn sản phẩm để tạo đơn chuyển khoản ngân hàng.");
  }
@@ -182,6 +229,8 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
   $("kwcCopyTransfer").onclick=()=>navigator.clipboard?.writeText(order.transfer_content).then(()=>msg("Đã sao chép nội dung chuyển khoản.")).catch(()=>msg("Không sao chép được; hãy chọn và sao chép thủ công."));
  }
  root.addEventListener("click",async e=>{
+  const productToggle=e.target.closest("[data-product-toggle]");
+  if(productToggle){productToggle.disabled=true;const {error}=await db.rpc("kw_commerce_admin_set_product_active",{p_slug:productToggle.dataset.productToggle,p_active:productToggle.dataset.active!=="1"});msg(error?error.message:"Đã cập nhật trạng thái sản phẩm.");await refresh();return;}
   const buy=e.target.closest("[data-buy]");
   if(buy){
    const slug=buy.dataset.buy;
@@ -236,6 +285,20 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
   button.disabled=false;
   $("kwcGiftStatus").textContent=error?("Chưa gửi được quà: "+error.message):("Đã gửi "+(data?.product_title||"vật phẩm")+" thành công.");
   if(!error){$("kwcGiftUid").value="";await refresh();}
+ };
+ $("kwcAdminSaveProduct").onclick=async()=>{
+  const slug=$("kwcAdminSlug").value.trim(),title=$("kwcAdminTitle").value.trim(),price=Number($("kwcAdminPrice").value),rawDays=$("kwcAdminDuration").value.trim(),days=rawDays?Number(rawDays):null,button=$("kwcAdminSaveProduct");
+  button.disabled=true;
+  const {error}=await db.rpc("kw_commerce_admin_upsert_product",{p_slug:slug,p_title:title,p_description:$("kwcAdminDesc").value,p_category:$("kwcAdminCategory").value,p_price_vnd:price,p_duration_days:days,p_active:true});
+  button.disabled=false;msg(error?("Không lưu được: "+error.message):"Đã lưu sản phẩm.");if(!error)await refresh();
+ };
+ $("kwcAdminGrant").onclick=async()=>{
+  const button=$("kwcAdminGrant"),uid=$("kwcAdminTargetUid").value.trim(),slug=$("kwcAdminGrantSlug").value,rawDays=$("kwcAdminGrantDays").value.trim();
+  if(!uid){$("kwcAdminGrantStatus").textContent="Nhập UID tài khoản cần cấp quyền.";return;}
+  button.disabled=true;$("kwcAdminGrantStatus").textContent="Đang cấp quyền…";
+  const {data,error}=await db.rpc("kw_commerce_admin_grant_entitlement",{p_user_id:uid,p_product_slug:slug,p_duration_days:rawDays?Number(rawDays):null});
+  button.disabled=false;$("kwcAdminGrantStatus").textContent=error?("Lỗi: "+error.message):("Đã cấp "+data.title+" cho tài khoản.");
+  if(!error){$("kwcAdminTargetUid").value="";await refresh();}
  };
  $("kwcRefresh").onclick=refresh;
  $("kwcGrantTest").onclick=async()=>{
