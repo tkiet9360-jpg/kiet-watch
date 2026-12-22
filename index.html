@@ -4798,5 +4798,27 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  #chatPanel #messages .message{padding:9px!important}
 }
 </style>
+<style id="kw-chat-no-bubbles-2026">
+/* Tin nhắn dạng danh sách phẳng, không dùng bong bóng */
+#chatPanel #messages .message,
+#chatPanel #messages .message.mine{
+ display:flex!important;
+ width:100%!important;
+ max-width:100%!important;
+ align-self:stretch!important;
+ border:0!important;
+ border-bottom:1px solid rgba(170,210,230,.22)!important;
+ border-radius:0!important;
+ box-shadow:none!important;
+ background:transparent!important;
+ color:#f4f8ff!important;
+ padding:10px 5px!important;
+ margin:0!important;
+}
+#chatPanel #messages .message.mine{background:rgba(255,255,255,.035)!important}
+#chatPanel #messages .messageBody>div{color:#f4f8ff!important}
+#chatPanel #messages .message.mine small{color:#bdeaff!important}
+#chatPanel #messages .message:last-child{border-bottom:0!important}
+</style>
 </body>
 </html>
