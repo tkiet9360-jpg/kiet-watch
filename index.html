@@ -4021,9 +4021,14 @@ await setRoomVideo({type:"website",url,title:"Website"});
 $("openWebsiteExternalBtn").onclick=()=>{
 const url=(currentVideo?.type==="website"||currentVideo?.type==="facebook")?currentVideo.url:"";
 if(!/^https?:\/\//i.test(url))return say("Không có link hợp lệ để mở.");
-const opened=window.open(url,"_blank","noopener,noreferrer");
-if(!opened)say("Trình duyệt đã chặn cửa sổ mới. Hãy cho phép mở tab hoặc sao chép link website.");
-else say(currentVideo?.type==="facebook"?"Đã mở link Facebook trong tab mới. Hãy đăng nhập Facebook nếu được yêu cầu.":"Đã mở website trong tab mới. Việc phát và đồng bộ bên ngoài KIỆT WATCH tùy website hỗ trợ.");
+const opened=window.open(url,"_blank");
+if(opened){
+ try{opened.opener=null;}catch(e){}
+ say(currentVideo?.type==="facebook"?"Đã mở link Facebook trong tab mới. Nếu Facebook yêu cầu, hãy đăng nhập tài khoản.":"Đã mở website trong tab mới.");
+}else{
+ say("Không mở được tab mới; đang chuyển sang link video trực tiếp.");
+ window.location.href=url;
+}
 };
 $("clearBtn").onclick=async()=>{
 if(!can("video"))return;
