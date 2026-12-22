@@ -2674,6 +2674,7 @@ stopSpeechMeter("remote:"+id);
 const item=tiles.get(id);
 if(item){
 item.video.srcObject=null;
+if(item.audio){item.audio.pause();item.audio.srcObject=null;item.audio=null;}
 (item.memberWrap||item.tile).remove();
 tiles.delete(id);
 }
@@ -2693,8 +2694,9 @@ pendingIce.delete(id);
 removeTile(id);
 }
 function playRemoteTile(item){
-if(!item?.video)return;
-item.video.play().catch(err=>console.warn("Chờ thao tác chạm để phát media:",err));
+if(!item)return;
+if(item.video)item.video.play().catch(err=>console.warn("Chờ thao tác chạm để phát video:",err));
+if(item.audio)item.audio.play().catch(err=>console.warn("Chờ thao tác chạm để phát micro:",err));
 }
 
 function createPeer(id,label,role){
@@ -2710,9 +2712,16 @@ const remoteStream=new MediaStream();
 item.video.autoplay=true;
 item.video.playsInline=true;
 item.video.setAttribute("playsinline","");
-item.video.muted=false;
+item.video.muted=true;
 item.video.volume=1;
-item.tile.title="Chạm vào ô thành viên để bật/nghe âm thanh trên iPhone";
+/* Tách âm thanh khỏi video để Safari/iPhone phát tiếng ổn định hơn. */
+item.audio=new Audio();
+item.audio.autoplay=true;
+item.audio.preload="none";
+item.audio.playsInline=true;
+item.audio.srcObject=remoteStream;
+item.audio.volume=1;
+item.tile.title="Chạm vào ô thành viên để bật nghe micro trên iPhone";
 item.tile.onclick=()=>playRemoteTile(item);
 
 pc.ontrack=e=>{
@@ -2724,6 +2733,7 @@ if(!remoteStream.getTracks().some(t=>t.id===track.id))remoteStream.addTrack(trac
 }
 }
 item.video.srcObject=remoteStream;
+if(item.audio&&item.audio.srcObject!==remoteStream)item.audio.srcObject=remoteStream;
 
 /* PHÂN TÍCH ÂM THANH CỦA THÀNH VIÊN TỪ XA */
 if(incoming.kind==="audio"){
