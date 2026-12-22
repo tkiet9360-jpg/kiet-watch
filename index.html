@@ -1294,6 +1294,15 @@ button{white-space:normal;line-height:1.25}
 @media(prefers-reduced-motion:reduce){
  #cameraGrid #selfTile.qtvTile{animation:none!important;outline:4px solid #00dcff!important;box-shadow:0 0 0 3px #00dcff,0 0 18px #00dcff!important}
 }
+
+/* KIET WATCH MAINTENANCE MODE */
+#kwMaintenance{position:fixed;inset:0;z-index:9999999;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(ellipse at 50% 35%,#62420c 0%,#171108 42%,#050505 78%);color:#fff4d2;text-align:center}
+#kwMaintenance .kwMaintenanceCard{width:min(440px,100%);padding:28px 20px;border:1px solid #e8bd55;border-radius:22px;background:linear-gradient(145deg,#211707f5,#080706f7);box-shadow:0 0 28px #d99b2b55,inset 0 0 22px #ffcf5520}
+#kwMaintenance .kwMaintenanceCrown{font-size:48px;filter:drop-shadow(0 0 12px #ffd45c)}
+#kwMaintenance h1{font-size:clamp(22px,6vw,30px);color:#ffe29a;letter-spacing:1px;margin:12px 0}
+#kwMaintenance p{color:#eadbb8;line-height:1.7;font-size:14px}
+#kwMaintenance button{margin-top:14px;width:100%;padding:13px;border:1px solid #ffe08a;border-radius:12px;background:linear-gradient(100deg,#8e5b10,#e7b94c,#8e5b10);color:#1a1002;font-weight:900}
+@media(prefers-reduced-motion:no-preference){#kwMaintenance .kwMaintenanceCard{animation:kwMaintenanceGlow 2.8s ease-in-out infinite alternate}@keyframes kwMaintenanceGlow{to{box-shadow:0 0 38px #d99b2b88,inset 0 0 28px #ffcf5533}}}
 </style>
 
 <style>
@@ -1834,6 +1843,8 @@ a{color:#f2d58f}
 
 <footer>KIỆT WATCH © 2026 • WATCH TOGETHER</footer>
 
+<div id="kwMaintenance" role="status" aria-live="polite"><div class="kwMaintenanceCard"><div class="kwMaintenanceCrown">👑</div><h1>KIỆT WATCH ĐANG BẢO TRÌ</h1><p>Hệ thống đang được nâng cấp để mang đến trải nghiệm tốt hơn.<br>Vui lòng quay lại sau nhé!</p><button id="kwMaintenanceLogin" type="button">QTV ĐĂNG NHẬP</button></div></div>
+
 <script>
 (()=>{
 "use strict";
@@ -2007,6 +2018,8 @@ function lobbySay(t){$("lobbyStatus").textContent=t||""}
 function roomCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
 function avatarKey(){return "kw_avatar_"+name.trim().toLowerCase()}
 function can(permission){return userRole==="admin"||!!userPermissions[permission]}
+function kwSetMaintenance(){const overlay=$("kwMaintenance");if(!overlay)return;const staff=userRole==="admin"||can("video");overlay.style.display=staff?"none":"flex";}
+$("kwMaintenanceLogin").onclick=()=>{$("kwMaintenance").style.display="none";$("authPanel").classList.remove("hidden");$("authPanel").scrollIntoView({behavior:"smooth",block:"center"});};
 function updatePermissionUI(){
 $("accountLabel").textContent=authUser?.email||"Chưa đăng nhập";
 $("roleLabel").textContent=userRole==="admin"?"ADMIN":userRole==="moderator"?"QUẢN TRỊ VIÊN":"THÀNH VIÊN";$("selfLabel").classList.toggle("qtvName",userRole==="admin"||userRole==="moderator");$("selfTile").classList.toggle("kwAdminTile",userRole==="admin");
@@ -2044,6 +2057,7 @@ document.body.classList.add("kwLoggedIn");
 authUser=user;
 window.dispatchEvent(new CustomEvent("kw-auth-ready",{detail:user}));
 await loadMyRole();
+kwSetMaintenance();
 await loadSocialProfile();
 $("authPanel").classList.add("hidden");
 $("lobby").classList.remove("hidden");
