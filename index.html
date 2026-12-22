@@ -222,6 +222,18 @@ label{font-size:11px;color:#bdeaff}
 .cameraTile.expanded{position:fixed!important;inset:12px!important;width:auto!important;height:auto!important;min-height:0!important;aspect-ratio:auto!important;z-index:99999;border:2px solid #6bdcff;box-shadow:0 0 0 9999px #000d}
 .cameraTile.expanded video{object-fit:contain;background:#000}
 body.hasExpandedTile{overflow:hidden}
+#kwPublicRooms{margin-top:10px}
+.kwPublicRoomsHead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kwPublicRoomsHead h3{font-size:13px;margin:2px 0;color:#bdeaff}
+.kwPublicRoomsHead button{width:auto!important;padding:6px 9px;font-size:10px}
+#kwPublicRoomsStatus{font-size:10px;color:#bdeaff;margin:7px 0}
+.kwPublicRoom{display:flex;align-items:center;gap:8px;padding:8px;margin:6px 0;border:1px solid #ffffff24;border-radius:10px;background:#ffffff0b}
+.kwPublicRoomInfo{flex:1;min-width:0}
+.kwPublicRoomInfo strong{display:block;font-size:11px;overflow-wrap:anywhere}
+.kwPublicRoomInfo small{display:block;font-size:9px;color:#bdeaff;margin-top:3px}
+.kwPublicRoom button{width:auto!important;white-space:nowrap;padding:7px 9px;font-size:10px}
+.kwPublicRoom.vip{border-color:#e7bd5b88;background:linear-gradient(110deg,#4a310f66,#ffffff08)}
+.kwPublicRoom .kwRoomLocked{color:#ffd68a}
 footer{text-align:center;font-size:9px;color:#bdd2e3;padding:10px}
 
 @media(max-width:720px){
@@ -1643,6 +1655,11 @@ header h1{font-size:20px}
 <input id="joinCode" placeholder="Nhập mã phòng">
 <button id="joinBtn">VÀO PHÒNG</button>
 <div id="lobbyStatus"></div>
+<section id="kwPublicRooms" class="panel" style="margin-top:10px">
+ <div class="kwPublicRoomsHead"><h3>🌐 PHÒNG ĐANG MỞ</h3><button id="kwRefreshRooms" type="button">↻ Làm mới</button></div>
+ <div id="kwPublicRoomsStatus">Đang tải danh sách phòng...</div>
+ <div id="kwPublicRoomsList"></div>
+</section>
 <details id="kwLobbySettings" class="panel">
 <summary>⚙️ CÀI ĐẶT <span>Tất cả chức năng tài khoản và cộng đồng</span></summary>
 <div id="kwLobbySettingsBody">
@@ -2249,6 +2266,7 @@ async function loadAudit(){const el=$("auditList");if(userRole!=="admin")return;
 $("saveProfileBtn").onclick=saveSocialProfile;$("sendFriendBtn").onclick=sendFriendRequest;$("sendRoomInviteBtn").onclick=async()=>{const uid=$("roomInviteUid").value.trim();if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(uid))return say("UID bạn bè không hợp lệ.");await createUserNotification(uid,"room_invite","Lời mời vào phòng",name+" mời bạn vào KIỆT WATCH",{room_code:room});$("roomInviteUid").value="";say("Đã gửi lời mời nếu UID hợp lệ.");};$("refreshNotificationsBtn").onclick=loadNotifications;$("readNotificationsBtn").onclick=async()=>{if(!authUser)return;const {error}=await db.from("kw_notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",authUser.id).is("read_at",null);if(error)lobbySay("Không đánh dấu được thông báo: "+error.message);else loadNotifications();};$("refreshLeaderboardBtn").onclick=loadLeaderboard;$("refreshAuditBtn").onclick=loadAudit;$("enableBrowserNotificationsBtn").onclick=async()=>{if(!("Notification" in window))return lobbySay("Trình duyệt này không hỗ trợ thông báo.");try{const p=await Notification.requestPermission();lobbySay(p==="granted"?"Đã bật thông báo trình duyệt.":"Chưa cấp quyền thông báo.");}catch(e){lobbySay("Không bật được thông báo trên trình duyệt này.");}};
 
 async function finishLogin(user){
+ startPublicRoomsRefresh();
 document.body.classList.add("kwLoggedIn");
 authUser=user;
 window.dispatchEvent(new CustomEvent("kw-auth-ready",{detail:user}));
@@ -2295,6 +2313,55 @@ async function createRoomFromLobby(){
  }finally{btn.disabled=false;}
 }
 $("createBtn").onclick=createRoomFromLobby;
+
+let kwPublicRoomsTimer=null;
+async function loadPublicRooms(){
+ const status=$("kwPublicRoomsStatus"), list=$("kwPublicRoomsList");
+ if(!status||!list||!authUser)return;
+ try{
+  const {data,error}=await db.rpc("kw_room_list_public");
+  if(error)throw error;
+  const rooms=Array.isArray(data)?data:(Array.isArray(data?.rooms)?data.rooms:[]);
+  list.replaceChildren();
+  if(!rooms.length){status.textContent="Hiện chưa có phòng nào đang mở.";return;}
+  status.textContent=rooms.length+" phòng đang mở";
+  rooms.forEach(r=>{
+   const item=document.createElement("div");
+   item.className="kwPublicRoom"+(r.room_type==="vip"?" vip":"");
+   const info=document.createElement("div");info.className="kwPublicRoomInfo";
+   const title=document.createElement("strong");
+   title.textContent=(r.room_type==="vip"?"👑 PHÒNG VIP":"🎬 PHÒNG THƯỜNG")+" • "+String(r.room_code||"");
+   const meta=document.createElement("small");
+   meta.textContent="👥 "+Number(r.member_count||0)+"/"+Number(r.max_members||0)+" người"+(r.is_locked?" • 🔒 Đang khóa":" • 🟢 Đang mở");
+   info.append(title,meta);
+   const join=document.createElement("button");
+   join.type="button";join.textContent=r.is_locked?"🔒 Đã khóa":"VÀO PHÒNG";
+   join.disabled=!!r.is_locked;
+   join.onclick=async()=>{
+    $("joinCode").value=String(r.room_code||"");
+    name=$("userName").value.trim();
+    if(!name){lobbySay("Nhập tên trước nhé.");$("userName").focus();return;}
+    join.disabled=true;
+    try{await connectRoom(String(r.room_code||""),userRole==="admin"||can("video"),"join");}
+    catch(e){lobbySay("Không vào được phòng: "+(e?.message||String(e)));join.disabled=false;await loadPublicRooms();}
+   };
+   item.append(info,join);list.append(item);
+  });
+ }catch(e){
+  console.error("KIỆT WATCH public rooms:",e);
+  status.textContent="Không tải được danh sách phòng. Hãy bấm Làm mới.";
+ }
+}
+$("kwRefreshRooms").onclick=loadPublicRooms;
+function startPublicRoomsRefresh(){
+ if(kwPublicRoomsTimer)clearInterval(kwPublicRoomsTimer);
+ loadPublicRooms();
+ kwPublicRoomsTimer=setInterval(loadPublicRooms,15000);
+}
+function stopPublicRoomsRefresh(){
+ if(kwPublicRoomsTimer){clearInterval(kwPublicRoomsTimer);kwPublicRoomsTimer=null;}
+}
+
 async function doRegister(){
 const email=$("authEmail").value.trim();
 const password=$("authPassword").value;
@@ -2319,6 +2386,7 @@ if($("registerBtn"))$("registerBtn").onclick=doRegister;
 
 $("authPassword").onkeydown=e=>{if(e.key==="Enter")doLogin()};
 $("logoutBtn").onclick=async()=>{
+stopPublicRoomsRefresh();
 if(channel){await db.removeChannel(channel);channel=null;}
 if(globalPresenceChannel){await db.removeChannel(globalPresenceChannel);globalPresenceChannel=null;}if(notificationChannel){await db.removeChannel(notificationChannel);notificationChannel=null;}onlineUserIds.clear();await db.auth.signOut();document.body.classList.remove("kwLoggedIn");authUser=null;userRole="member";userPermissions={video:false,chat:false,members:false,room:false};$("kwProAdmin")?.classList.add("hidden");if(kwDmRealtime){await db.removeChannel(kwDmRealtime);kwDmRealtime=null;}
 $("roomSection").classList.add("hidden");$("lobby").classList.add("hidden");$("authPanel").classList.remove("hidden");
