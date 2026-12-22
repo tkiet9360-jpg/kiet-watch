@@ -12,6 +12,14 @@ async function start(){
  const db=await waitForDb(); if(!db)return;
  const style=document.createElement("style");
  style.textContent=`
+ #kwStoreSettings{margin:10px 0;border:1px solid #b99238;border-radius:16px;background:linear-gradient(145deg,#11100d,#201a0d);color:#f9edc5;overflow:hidden}
+ #kwStoreSettings>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;padding:13px;color:#ffe39a;font-weight:900}
+ #kwStoreSettings>summary::-webkit-details-marker{display:none}
+ #kwStoreSettings>summary:after{content:"＋";font-size:16px}
+ #kwStoreSettings[open]>summary:after{content:"－"}
+ #kwStoreSettings>summary span{font-size:10px;font-weight:500;color:#d8c18a;text-align:right}
+ #kwStoreSettings .kw-store-body{padding:0 8px 8px}
+ #kwCommerce{margin:0}
  #kwCommerce{margin:10px 0;background:linear-gradient(145deg,#11100d,#201a0d);border:1px solid #b99238;border-radius:16px;padding:14px;color:#f9edc5;box-shadow:0 8px 24px #0005}
  #kwCommerce h2,#kwCommerce h3{color:#f5d77b;margin:4px 0 10px}
  #kwCommerce .kwc-muted{color:#c9bd9b;font-size:12px;line-height:1.5}
@@ -57,7 +65,8 @@ async function start(){
  @media(max-width:480px){#kwCommerce{padding:10px}#kwCommerce .kwc-grid{grid-template-columns:1fr 1fr}}
  `;
  document.head.appendChild(style);
- const root=document.createElement("section");root.id="kwCommerce";root.className="panel";
+ const storeWrap=document.createElement("details");storeWrap.id="kwStoreSettings";storeWrap.className="panel kw-store-wrap";storeWrap.innerHTML=`<summary>🛍️ CỬA HÀNG <span>Mua vật phẩm, VIP và quản lý quyền lợi</span></summary><div class="kw-store-body"></div>`;
+const root=document.createElement("section");root.id="kwCommerce";root.className="panel";
  root.innerHTML=`
  <div class="kwc-row"><div><h2>👑 KIỆT WATCH • CỬA HÀNG</h2><div class="kwc-muted">VIP thành viên • Vật phẩm hồ sơ • Nâng cấp máy chủ</div></div><button id="kwcRefresh" class="kwc-secondary" type="button">↻ Làm mới</button></div>
  <div id="kwcStatus" class="kwc-muted" style="margin:8px 0">Đang tải cửa hàng…</div>
@@ -86,9 +95,10 @@ async function start(){
   <button id="kwcSaveBank" type="button">Lưu thông tin ngân hàng</button>
   <h3 style="margin-top:14px">📥 Đơn chờ xác nhận</h3><div id="kwcPending" class="kwc-muted">Đang tải…</div>
  </div></details>`;
- const main=document.querySelector("main");
- const auth=document.getElementById("authPanel");
- if(main&&auth)auth.insertAdjacentElement("afterend",root);else document.body.appendChild(root);
+ const lobby=document.getElementById("lobby");
+ const storeBody=storeWrap.querySelector(".kw-store-body");
+ storeBody.appendChild(root);
+ if(lobby){const lobbySettings=document.getElementById("kwLobbySettings");if(lobbySettings)lobbySettings.insertAdjacentElement("afterend",storeWrap);else lobby.appendChild(storeWrap);}else document.body.appendChild(storeWrap);
  const $=id=>root.querySelector("#"+id);
  let currentUser=null,products=[],selected=null;
  function msg(t){$("kwcStatus").textContent=t;}
