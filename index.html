@@ -1818,10 +1818,11 @@ header h1{font-size:20px}
 <div id="playerWrap">
 <video id="videoPlayer" class="hidden" playsinline controls></video>
 <iframe id="youtubeFrame" class="hidden" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-<iframe id="websiteFrame" class="hidden" allowfullscreen></iframe>
+<iframe id="websiteFrame" class="hidden" title="Website xem phim" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 <div id="emptyPlayer"><strong>🎥</strong><h3>KIỆT WATCH</h3><p>Đang chờ Admin chọn video...</p></div>
 </div>
 <div id="playerStatus">Chưa có video.</div>
+<button id="openWebsiteExternalBtn" class="hidden" type="button" style="width:100%;margin-top:7px">🌐 MỞ WEBSITE BẰNG TRÌNH DUYỆT</button>
 
 <section id="kwFeatureHub" class="featureHub">
 <h3>✨ KIỆT WATCH • TRUNG TÂM NÂNG CẤP</h3>
@@ -2482,6 +2483,7 @@ function hidePlayers(){
 $("videoPlayer").classList.add("hidden");
 $("youtubeFrame").classList.add("hidden");
 $("websiteFrame").classList.add("hidden");
+$("openWebsiteExternalBtn")?.classList.add("hidden");
 }
 function emptyPlayer(message){
 const v=$("videoPlayer");
@@ -2518,7 +2520,8 @@ $("playerStatus").textContent="Đang phát YouTube";
 }else if(data.type==="website"){
 $("websiteFrame").src=data.url;
 $("websiteFrame").classList.remove("hidden");
-$("playerStatus").textContent="Website đang mở. Một số trang chặn nhúng.";
+$("openWebsiteExternalBtn")?.classList.remove("hidden");
+$("playerStatus").textContent="Đang thử mở website trong phòng. Nếu khung trống hoặc báo bị từ chối, hãy chọn MỞ WEBSITE BẰNG TRÌNH DUYỆT.";
 }
 }
 
@@ -3981,6 +3984,13 @@ $("websiteBtn").onclick=async()=>{
 const url=$("websiteUrl").value.trim();
 if(!/^https?:\/\//i.test(url))return say("Link website không hợp lệ.");
 await setRoomVideo({type:"website",url,title:"Website"});
+};
+$("openWebsiteExternalBtn").onclick=()=>{
+const url=currentVideo?.type==="website"?currentVideo.url:"";
+if(!/^https?:\/\//i.test(url))return say("Không có website hợp lệ để mở.");
+const opened=window.open(url,"_blank","noopener,noreferrer");
+if(!opened)say("Trình duyệt đã chặn cửa sổ mới. Hãy cho phép mở tab hoặc sao chép link website.");
+else say("Đã yêu cầu mở website trong tab mới. Việc phát và đồng bộ bên ngoài KIỆT WATCH tùy website hỗ trợ.");
 };
 $("clearBtn").onclick=async()=>{
 if(!can("video"))return;
