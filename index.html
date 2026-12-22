@@ -2017,7 +2017,7 @@ header h1{font-size:20px}
 <section id="kwProTools" class="kwPro">
 
 <div class="kwProGrid">
- <div class="kwProCard"><h4>🏝️ Đảo tương tác 3D</h4><div id="kwProScene" class="kwProScene"><div class="kwProIsland"></div><div class="kwProChair left"></div><div class="kwProChair right"></div><div class="kwProAvatar left">🧑🏻</div><div class="kwProAvatar right">🧑🏽</div><div class="kwProPet left">🐶</div><div class="kwProPet right">🐱</div></div><button id="kwProEnterIsland">✨ Hiệu ứng vào đảo</button><p class="kwProHint">Cảnh đảo tương tác nhẹ, không can thiệp ô camera hoặc video call.</p></div>
+ 
  <div class="kwProCard"><h4>🔧 Chẩn đoán & tự khôi phục</h4><button id="kwRunDiagnostics">Chạy kiểm tra hệ thống</button><button id="kwRoomResync">Đồng bộ lại phòng</button><button id="kwRoomReconnect">Kết nối lại phòng</button><div id="kwDiagnostics" class="kwProList">Chưa chạy kiểm tra.</div></div>
  <div class="kwProCard"><h4>💬 Tin nhắn riêng</h4><input id="kwDmUid" placeholder="UID người nhận"><textarea id="kwDmText" rows="2" maxlength="1000" placeholder="Viết tin nhắn riêng…"></textarea><button id="kwDmSend">Gửi tin nhắn riêng</button><div id="kwDmList" class="kwProList">Tin nhắn riêng sẽ hiện ở đây.</div><button id="kwDmRefresh">Làm mới hộp thư</button></div>
  <div class="kwProCard"><h4>🖼️ Ảnh chat • Ghim • Tìm kiếm</h4><input id="kwChatImage" type="file" accept="image/*"><button id="kwSendChatImage">Gửi ảnh vào phòng</button><input id="kwChatSearch" placeholder="Tìm nội dung tin nhắn"><button id="kwChatSearchBtn">Tìm trong chat đang tải</button><div id="kwChatSearchResult" class="kwProList"></div><div id="kwPinnedList" class="kwProList">Chưa có tin nhắn ghim.</div></div>
@@ -4155,7 +4155,7 @@ $("kwAdminRevoke").onclick=async()=>{if(userRole!=="admin")return;const uid=$("k
 let kwDmRealtime=null;
 const kwBaseFinish=finishLogin;
 finishLogin=async function(user){await kwBaseFinish(user);if(kwDmRealtime){await db.removeChannel(kwDmRealtime);kwDmRealtime=null;}kwDmRealtime=db.channel("kw-dm-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"kw_private_messages",filter:"recipient_id=eq."+user.id},()=>kwLoadPrivateMessages()).subscribe();const locked=await db.from("kw_user_controls").select("locked,lock_reason").eq("user_id",user.id).maybeSingle();if(!locked.error&&locked.data?.locked){await db.auth.signOut();document.body.classList.remove("kwLoggedIn");authUser=null;$("lobby").classList.add("hidden");$("authPanel").classList.remove("hidden");$("authStatus").textContent="Tài khoản đang bị hạn chế trong KIỆT WATCH: "+(locked.data.lock_reason||"Liên hệ QTV");return;}$("kwProAdmin").classList.toggle("hidden",userRole!=="admin");if(userRole==="admin"){kwAdminRefresh();kwAdminRefreshReports();}kwLoadPrivateMessages();kwSafeText($("kwAccountSecurity"),"Đăng nhập: "+(user.email||"đã xác thực")+" • Phiên hiện tại đang hoạt động.");};
-$("kwProEnterIsland").onclick=()=>{const s=$("kwProScene");s.classList.remove("entering");void s.offsetWidth;s.classList.add("entering");kwProSay("Nhân vật và thú cưng đã bước vào đảo.");};
+const kwProEnterIsland=$("kwProEnterIsland");if(kwProEnterIsland)kwProEnterIsland.onclick=()=>{const s=$("kwProScene");if(!s)return;s.classList.remove("entering");void s.offsetWidth;s.classList.add("entering");kwProSay("Nhân vật và thú cưng đã bước vào đảo.");};
 async function kwRunDiagnostics(){
  const el=$("kwDiagnostics");el.innerHTML="";
  const item=(name,ok,detail)=>kwAddProRow(el,(ok?"✅ ":"⚠️ ")+name+" — "+detail);
