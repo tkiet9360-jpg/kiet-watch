@@ -1549,6 +1549,7 @@ a{color:#f2d58f}
 <header>
 <h1>🌴 KIỆT WATCH</h1>
 <p>KAIA ISLAND • WATCH TOGETHER</p>
+<button id="kwThemeToggle" type="button" aria-label="Chuyển chế độ sáng tối" aria-pressed="false">☀️ Chế độ sáng</button>
 </header>
 <main>
 <section id="authPanel" class="panel">
@@ -4878,5 +4879,70 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 }
 </style>
 
+
+<style id="kw-theme-toggle-2026">
+#kwThemeToggle{display:inline-flex;align-items:center;justify-content:center;gap:6px;margin:5px auto 2px;padding:7px 12px;border:1px solid #ffffff55;border-radius:20px;background:#ffffff18;color:#fff;font-size:11px;font-weight:800;min-height:32px}
+html[data-kw-theme="light"]{color-scheme:light}
+html[data-kw-theme="light"] body{background:linear-gradient(145deg,#edf6fc,#dcecf7,#f6f9fc)!important;color:#183047!important}
+html[data-kw-theme="light"] .panel,
+html[data-kw-theme="light"] #caroPanel,
+html[data-kw-theme="light"] #bshipPanel{background:rgba(255,255,255,.92)!important;color:#183047!important;border-color:#b7cbdc!important;box-shadow:0 3px 12px #34536b18!important}
+html[data-kw-theme="light"] header p,
+html[data-kw-theme="light"] label,
+html[data-kw-theme="light"] #playerStatus,
+html[data-kw-theme="light"] #roomPresence,
+html[data-kw-theme="light"] .socialHint,
+html[data-kw-theme="light"] .historyEmpty,
+html[data-kw-theme="light"] footer{color:#45647d!important}
+html[data-kw-theme="light"] input,
+html[data-kw-theme="light"] select,
+html[data-kw-theme="light"] textarea{background:#fff!important;color:#183047!important;border-color:#a9c0d2!important}
+html[data-kw-theme="light"] input::placeholder{color:#71879a!important}
+html[data-kw-theme="light"] .memberRow,
+html[data-kw-theme="light"] .myProfile,
+html[data-kw-theme="light"] .socialGrid>section,
+html[data-kw-theme="light"] #livePanel{background:#edf4f9!important;color:#183047!important;border-color:#c5d5e1!important}
+html[data-kw-theme="light"] .socialList,
+html[data-kw-theme="light"] .socialItem{color:#29445b!important}
+html[data-kw-theme="light"] #chatPanel{background:linear-gradient(145deg,#fff,#edf5fb)!important;border-color:#c69a3e!important;color:#183047!important}
+html[data-kw-theme="light"] #chatPanel h3{color:#76551b!important;text-shadow:none!important}
+html[data-kw-theme="light"] #chatPanel #messages{background:#f5f9fc!important;border-color:#c2d2df!important}
+html[data-kw-theme="light"] #chatPanel #messages .message,
+html[data-kw-theme="light"] #chatPanel #messages .message.mine{color:#183047!important;border-bottom-color:#d5e0e8!important}
+html[data-kw-theme="light"] #chatPanel #messages .messageBody>div{color:#183047!important}
+html[data-kw-theme="light"] #chatPanel #messages .message small,
+html[data-kw-theme="light"] #chatPanel #messages .message.mine small{color:#526c80!important}
+html[data-kw-theme="light"] #chatPanel #messages .message.qtvMessage{background:#fff8e7!important;border-color:#c99a36!important}
+html[data-kw-theme="light"] #chatPanel .chatSend input{background:#fff!important;color:#183047!important;border-color:#a9c0d2!important}
+html[data-kw-theme="light"] #chatPanel #notice{color:#45647d!important}
+html[data-kw-theme="light"] .mediaDeviceRow select{background:#fff!important;color:#183047!important;border-color:#a9c0d2!important}
+html[data-kw-theme="light"] #kwThemeToggle{background:#183047;color:#fff;border-color:#8ca8bc}
+html[data-kw-theme="light"] .tlIntro,
+html[data-kw-theme="light"] .tlRules,
+html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
+@media(prefers-reduced-motion:reduce){#kwThemeToggle{transition:none!important}}
+</style>
+<script id="kw-theme-toggle-runtime-2026">
+(()=>{
+ const root=document.documentElement,button=document.getElementById("kwThemeToggle");
+ if(!button)return;
+ let theme="dark";
+ try{theme=localStorage.getItem("kw-watch-theme")==="light"?"light":"dark";}catch(_){}
+ const apply=()=>{
+  root.dataset.kwTheme=theme;
+  root.style.colorScheme=theme;
+  button.textContent=theme==="dark"?"☀️ Chế độ sáng":"🌙 Chế độ tối";
+  button.setAttribute("aria-pressed",String(theme==="light"));
+  const meta=document.querySelector('meta[name="theme-color"]');
+  if(meta)meta.content=theme==="dark"?"#07111f":"#edf6fc";
+ };
+ button.addEventListener("click",()=>{
+  theme=theme==="dark"?"light":"dark";
+  apply();
+  try{localStorage.setItem("kw-watch-theme",theme);}catch(_){}
+ });
+ apply();
+})();
+</script>
 </body>
 </html>
