@@ -41,7 +41,7 @@ label{font-size:11px;color:#bdeaff}
 #lobby button{width:100%}
 #roomLayout{display:grid;grid-template-columns:1.6fr 1fr;gap:7px;align-items:start}
 #playerWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
-#videoPlayer,#youtubeFrame,#websiteFrame,#facebookFrame{width:100%;height:100%;border:0;background:#000}
+#videoPlayer,#youtubeFrame,#websiteFrame,#facebookPlayerHost{width:100%;height:100%;border:0;background:#000}#facebookPlayerHost{display:flex;align-items:center;justify-content:center;overflow:hidden}#facebookPlayerHost .fb-video{max-width:100%;width:100%}#facebookPlayerHost iframe{max-width:100%;}
 #videoPlayer{object-fit:contain}
 #emptyPlayer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#bceaff;padding:10px}
 #emptyPlayer strong{font-size:32px}
@@ -1818,7 +1818,7 @@ header h1{font-size:20px}
 <div id="playerWrap">
 <video id="videoPlayer" class="hidden" playsinline controls></video>
 <iframe id="youtubeFrame" class="hidden" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
-<iframe id="facebookFrame" class="hidden" title="Facebook video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
+<div id="facebookPlayerHost" class="hidden" aria-label="Facebook video player"></div>
 <iframe id="websiteFrame" class="hidden" title="Website xem phim" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 <div id="emptyPlayer"><strong>🎥</strong><h3>KIỆT WATCH</h3><p>Đang chờ Admin chọn video...</p></div>
 </div>
@@ -2494,10 +2494,36 @@ try{
  return u.href;
 }catch(e){return null;}
 }
+function loadFacebookSdk(){
+ return new Promise((resolve,reject)=>{
+  if(window.FB&&window.FB.XFBML)return resolve(window.FB);
+  const previous=window.fbAsyncInit;
+  let settled=false;
+  const finish=(error)=>{
+   if(settled)return;settled=true;
+   clearTimeout(timer);
+   if(error)reject(error);else resolve(window.FB);
+  };
+  window.fbAsyncInit=function(){
+   try{window.FB.init({xfbml:true,version:"v19.0"});}catch(e){}
+   if(typeof previous==="function"){try{previous();}catch(e){}}
+   finish(window.FB?null:new Error("Facebook SDK chưa khởi tạo."));
+  };
+  const timer=setTimeout(()=>finish(new Error("Facebook SDK tải quá lâu.")),15000);
+  let script=document.getElementById("facebook-jssdk");
+  if(!script){
+   script=document.createElement("script");
+   script.id="facebook-jssdk";script.async=true;script.defer=true;script.crossOrigin="anonymous";
+   script.src="https://connect.facebook.net/vi_VN/sdk.js";
+   script.onerror=()=>finish(new Error("Không tải được Facebook SDK."));
+   document.head.appendChild(script);
+  }
+ });
+}
 function hidePlayers(){
 $("videoPlayer").classList.add("hidden");
 $("youtubeFrame").classList.add("hidden");
-$("facebookFrame").classList.add("hidden");
+$("facebookPlayerHost").classList.add("hidden");
 $("websiteFrame").classList.add("hidden");
 $("openWebsiteExternalBtn")?.classList.add("hidden");
 }
@@ -2507,7 +2533,7 @@ v.pause();
 v.removeAttribute("src");
 v.load();
 $("youtubeFrame").src="about:blank";
-$("facebookFrame").src="about:blank";
+$("facebookPlayerHost").innerHTML="";
 $("websiteFrame").src="about:blank";
 hidePlayers();
 $("emptyPlayer").classList.remove("hidden");
@@ -2537,10 +2563,28 @@ $("playerStatus").textContent="Đang phát YouTube";
 }else if(data.type==="facebook"){
 const fbUrl=facebookVideoUrl(data.url);
 if(!fbUrl)return emptyPlayer("Link Facebook không hợp lệ.");
-const embed="https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(fbUrl)+"&show_text=0&width=560";
-$("facebookFrame").src=embed;
-$("facebookFrame").classList.remove("hidden");
-$("playerStatus").textContent="Đang thử tải video Facebook. Nếu Facebook báo không khả dụng trong khung này, hãy mở video trực tiếp bằng nút bên dưới.";
+const host=$("facebookPlayerHost");
+host.innerHTML="";
+const player=document.createElement("div");
+player.className="fb-video";
+player.setAttribute("data-href",fbUrl);
+player.setAttribute("data-width","560");
+player.setAttribute("data-show-text","false");
+player.setAttribute("data-allowfullscreen","true");
+host.appendChild(player);
+host.classList.remove("hidden");
+$("playerStatus").textContent="Đang tải Facebook SDK và chuẩn bị trình phát…";
+loadFacebookSdk().then(FB=>{
+ if(currentVideo?.type!=="facebook"||facebookVideoUrl(currentVideo.url)!==fbUrl)return;
+ try{
+  FB.XFBML.parse(host);
+  $("playerStatus").textContent="Facebook SDK đã nhận video. Nếu video vẫn báo không khả dụng, Facebook không cho phép nhúng video này.";
+ }catch(error){
+  $("playerStatus").textContent="Facebook SDK không thể tạo trình phát cho video này.";
+ }
+}).catch(error=>{
+ $("playerStatus").textContent=error.message||"Không tải được Facebook SDK.";
+});
 const externalBtn=$("openWebsiteExternalBtn");
 if(externalBtn){externalBtn.textContent="↗ MỞ VIDEO TRÊN FACEBOOK";externalBtn.classList.remove("hidden");}
 }else if(data.type==="website"){
