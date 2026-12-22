@@ -4741,6 +4741,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   const el=messages.querySelector('[data-message-id="'+CSS.escape(messageId||"")+'"]')||messages.lastElementChild;if(!el)return;
   if(mine)el.dataset.ownerId=uid();
   const actions=el.querySelector(".messageActions"),reply=actions?.querySelector("button");
+  if(actions&&!actions.dataset.extraReactions){actions.dataset.extraReactions="1";["🥰","🔥","😮","😢","👏"].forEach(reaction=>{const b=document.createElement("button");b.type="button";b.textContent=reaction;b.title="Thả cảm xúc "+reaction;b.onclick=()=>{applyChatReaction(el.dataset.messageId,reaction);send("chat-reaction",{messageId:el.dataset.messageId,reaction});};actions.appendChild(b);});}
   if(reply)reply.onclick=()=>{replyMeta={sender,message:safeText(typeof message==="string"&&message.startsWith("KWVOICE|")?"Tin nhắn thoại":message),id:el.dataset.messageId};replyPreview.textContent="↩ Trả lời "+replyMeta.sender+": "+replyMeta.message;replyPreview.classList.add("show");input.focus();};
   el.querySelectorAll(".messageBody img").forEach(img=>{img.classList.add("kwChatPhoto");img.onclick=()=>openImage(img.src);});
   if(mine&&actions&&!actions.querySelector(".kwEditBtn")){
