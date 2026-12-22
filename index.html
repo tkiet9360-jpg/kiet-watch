@@ -1948,7 +1948,7 @@ a{color:#f2d58f}
  <div class="kwUltraGrid">
   <section class="kwUltraCard"><h4>📡 1. GIÁM SÁT HỆ THỐNG</h4><button id="kwUltraRunMonitor">Kiểm tra toàn hệ thống</button><button id="kwUltraClearLogs">Xóa nhật ký thiết bị</button><div id="kwUltraMonitor" class="kwUltraList">Chưa chạy kiểm tra.</div><div id="kwUltraLogList" class="kwUltraList"></div></section>
   <section class="kwUltraCard"><h4>🛡️ 2. BẢO MẬT & THIẾT BỊ</h4><button id="kwUltraRefreshDevices">Làm mới thiết bị</button><button id="kwUltraSignOutOthers">Đăng xuất phiên khác (Supabase)</button><div id="kwUltraDevices" class="kwUltraList">Đang tải thiết bị…</div><p class="kwUltraHint">Danh sách thiết bị là hoạt động được KIỆT WATCH ghi nhận, không phải danh sách phiên Auth đầy đủ. Xóa bản ghi thiết bị không tự thu hồi token. Khóa Auth toàn hệ thống cần Edge Function được triển khai an toàn.</p><div id="kwUltraSecurityStatus" class="kwUltraStatus"></div></section>
-  <section class="kwUltraCard"><h4>🎥 3. VIDEO NHÓM NÂNG CAO</h4><button id="kwUltraGrid">Lưới thành viên</button><button id="kwUltraSpeaker">Ưu tiên người nói</button><button id="kwUltraPin">Ghim / bỏ ghim người đang chọn</button><label for="kwUltraBitrate">Chất lượng gửi video</label><select id="kwUltraBitrate"><option value="250000">Tiết kiệm • 250 kbps</option><option value="700000" selected>Cân bằng • 700 kbps</option><option value="1500000">Rõ nét • 1.5 Mbps</option></select><button id="kwUltraApplyBitrate">Áp dụng băng thông</button><div id="kwUltraCallStatus" class="kwUltraStatus">Chưa thay đổi bố cục.</div></section>
+  <section class="kwUltraCard"><h4>🎥 3. VIDEO NHÓM NÂNG CAO</h4><button id="kwUltraGrid">Lưới thành viên</button><button id="kwUltraSpeaker">Ưu tiên người nói</button><button id="kwUltraPin">Ghim / bỏ ghim người đang chọn</button><label for="kwUltraBitrate">Chất lượng gửi video</label><select id="kwUltraBitrate"><option value="600000">Tiết kiệm • 600 kbps</option><option value="1500000">Cân bằng • 1.5 Mbps</option><option value="2500000" selected>Rõ nét • 2.5 Mbps</option></select><button id="kwUltraApplyBitrate">Áp dụng băng thông</button><div id="kwUltraCallStatus" class="kwUltraStatus">Chưa thay đổi bố cục.</div></section>
   <section class="kwUltraCard"><h4>💬 4. CHAT ULTRA</h4><p class="kwUltraHint">Tin nhắn mới có thể sửa/xóa ở phía người gửi; trạng thái đã xem được gửi khi thành viên nhận tin. Lịch sử chat hiện vẫn theo phiên phòng Realtime, chưa phải kho lưu trữ dài hạn.</p><div id="kwUltraChatStatus" class="kwUltraStatus">Chưa có hoạt động chat.</div></section>
   <section class="kwUltraCard"><h4>⏯️ 5. ĐỒNG BỘ VIDEO</h4><button id="kwUltraSyncNow">Đồng bộ ngay</button><button id="kwUltraPlay">Phát</button><button id="kwUltraPause">Tạm dừng</button><div id="kwUltraSyncStatus" class="kwUltraStatus">Đồng bộ phát/tạm dừng/tua dựa trên Broadcast Realtime; video phải hỗ trợ điều khiển trên trình duyệt.</div></section>
   <section class="kwUltraCard"><h4>👑 6. QTV ULTRA</h4><button id="kwUltraAdminRefresh">Cập nhật bảng QTV</button><button id="kwUltraReports">Mở khu vực báo cáo</button><div id="kwUltraAdminStatus" class="kwUltraStatus">Chỉ tài khoản có vai trò Admin mới xem được công cụ quản trị.</div></section>
@@ -2796,13 +2796,13 @@ return pc;
 
 async function updatePeerTracksFor(pc){
 if(!pc||pc.connectionState==="closed")return;
+const apply=async()=>{
+if(pc.connectionState==="closed")return;
 const videoTrack=screenSharing&&screenStream
 ?screenStream.getVideoTracks().find(t=>t.readyState==="live"&&t.enabled)
 :(cameraOn&&cameraStream
 ?cameraStream.getVideoTracks().find(t=>t.readyState==="live"&&t.enabled)
 :null);
-// Giữ audio sender gắn ổn định; khi tắt micro, track.enabled=false
-// sẽ gửi im lặng mà không tháo track khỏi WebRTC (tránh rớt khung video trên Safari/iOS).
 const audioTrack=micStream
 ?micStream.getAudioTracks().find(t=>t.readyState==="live")
 :null;
@@ -2812,8 +2812,38 @@ if(pc._videoSender)changes.push(pc._videoSender.replaceTrack(videoTrack||null));
 if(pc._audioSender)changes.push(pc._audioSender.replaceTrack(audioTrack||null));
 const results=await Promise.allSettled(changes);
 for(const result of results){if(result.status==="rejected")throw result.reason;}
-console.log("Peer tracks updated",pc.connectionState,{video:!!videoTrack,audio:!!audioTrack});
+
+/* Chia ngân sách tải lên giữa các peer để tránh mỗi kết nối tự đẩy bitrate tối đa. */
+const peerCount=Math.max(1,peers.size);
+const qualitySelect=document.getElementById("kwCameraQuality");
+const saver=!!document.getElementById("kwCameraSaver")?.checked;
+const quality=saver?360:Number(qualitySelect?.value||720);
+const profileBudget=quality>=1080?2500000:quality>=720?1500000:600000;
+const selectedBudget=Number(document.getElementById("kwUltraBitrate")?.value||2500000);
+const totalBudget=Math.min(profileBudget,selectedBudget);
+if(pc._videoSender&&videoTrack&&pc._videoSender.getParameters&&pc._videoSender.setParameters){
+try{
+const params=pc._videoSender.getParameters();
+if(!params.encodings||!params.encodings.length)params.encodings=[{}];
+params.encodings[0].maxBitrate=Math.max(180000,Math.floor(totalBudget/peerCount));
+params.encodings[0].maxFramerate=saver?24:30;
+params.degradationPreference="balanced";
+await pc._videoSender.setParameters(params);
+}catch(e){console.warn("Thiết bị không hỗ trợ tự cân bằng bitrate video:",e);}
+}
+if(pc._audioSender&&audioTrack&&pc._audioSender.getParameters&&pc._audioSender.setParameters){
+try{
+const params=pc._audioSender.getParameters();
+if(!params.encodings||!params.encodings.length)params.encodings=[{}];
+params.encodings[0].maxBitrate=48000;
+await pc._audioSender.setParameters(params);
+}catch(e){console.warn("Thiết bị không hỗ trợ đặt bitrate micro:",e);}
+}
+console.log("Peer tracks updated",pc.connectionState,{video:!!videoTrack,audio:!!audioTrack,peers:peerCount});
 }catch(e){console.error("Không cập nhật được camera/micro cho peer:",e);}
+};
+pc._trackUpdateQueue=(pc._trackUpdateQueue||Promise.resolve()).then(apply,apply);
+return pc._trackUpdateQueue;
 }
 async function updatePeerTracks(){
 const current=[...peers.values()];
@@ -2971,7 +3001,7 @@ try{
 let stream;
 try{
 stream=await navigator.mediaDevices.getUserMedia({
-audio:{...($("micDeviceSelect")?.value?{deviceId:{exact:$("micDeviceSelect").value}}:{}),echoCancellation:true,noiseSuppression:$("kwNoiseSuppress")?.checked!==false,autoGainControl:$("kwAutoGain")?.checked!==false,echoCancellation:$("kwEchoCancel")?.checked!==false,sampleRate:{ideal:48000},channelCount:{ideal:1}},
+audio:{...($("micDeviceSelect")?.value?{deviceId:{exact:$("micDeviceSelect").value}}:{}),echoCancellation:$("kwEchoCancel")?.checked!==false,noiseSuppression:$("kwNoiseSuppress")?.checked!==false,autoGainControl:$("kwAutoGain")?.checked!==false,sampleRate:{ideal:48000},channelCount:{ideal:1},latency:{ideal:0.02}},
 video:false
 });
 }catch(firstError){
@@ -2981,6 +3011,7 @@ stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
 const track=stream.getAudioTracks()[0];
 if(!track)throw new Error("Không nhận được âm thanh từ micro.");
 track.enabled=true;
+try{track.contentHint="speech";}catch(_){}
 if(micStream)micStream.getTracks().forEach(t=>t.stop());
 micStream=stream;
 micOn=true;
@@ -4171,7 +4202,7 @@ setInterval(()=>{if(authUser)registerDevice();},5*60*1000);
 uEl("kwUltraGrid").onclick=()=>{uEl("cameraGrid").classList.remove("speakerView");document.querySelectorAll(".cameraTile.ultraPinned").forEach(x=>x.classList.remove("ultraPinned"));uText("kwUltraCallStatus","Đang hiển thị dạng lưới.");};
 uEl("kwUltraSpeaker").onclick=()=>{uEl("cameraGrid").classList.add("speakerView");uText("kwUltraCallStatus","Ưu tiên ô đang có chỉ báo người nói.");};
 uEl("kwUltraPin").onclick=()=>{const tile=document.querySelector("#cameraGrid .cameraTile.is-speaking")||uEl("selfTile");if(!tile)return;const was=tile.classList.contains("ultraPinned");document.querySelectorAll(".cameraTile.ultraPinned").forEach(x=>x.classList.remove("ultraPinned"));if(!was)tile.classList.add("ultraPinned");uText("kwUltraCallStatus",was?"Đã bỏ ghim ô camera.":"Đã ghim "+(tile.querySelector("span")?.textContent||"thành viên")+" lên đầu.");};
-uEl("kwUltraApplyBitrate").onclick=async()=>{const rate=Number(uEl("kwUltraBitrate").value);let ok=0,fail=0;for(const pc of peers.values())for(const sender of pc.getSenders()){if(sender.track?.kind!=="video")continue;try{const p=sender.getParameters();if(!p.encodings?.length)p.encodings=[{}];p.encodings[0].maxBitrate=rate;await sender.setParameters(p);ok++;}catch(e){fail++;}}uText("kwUltraCallStatus","Đã áp dụng giới hạn bitrate cho "+ok+" luồng video; không áp dụng được "+fail+". Cần bật camera và có cuộc gọi đang chạy.");};
+uEl("kwUltraApplyBitrate").onclick=async()=>{const rate=Number(uEl("kwUltraBitrate").value);let ok=0,fail=0;for(const pc of peers.values())for(const sender of pc.getSenders()){if(sender.track?.kind!=="video")continue;try{const p=sender.getParameters();if(!p.encodings?.length)p.encodings=[{}];p.encodings[0].maxBitrate=rate;await sender.setParameters(p);ok++;}catch(e){fail++;}}uText("kwUltraCallStatus","Đã áp dụng mức tối đa "+Math.round(rate/100000)/10+" Mbps cho từng luồng video; bộ cân bằng sẽ chia tải theo số người trong phòng. Thành công: "+ok+" • Chưa áp dụng: "+fail+". Cần bật camera và có cuộc gọi đang chạy.");};
 const oldSyncControlUltra=syncControl;
 syncControl=function(action){oldSyncControlUltra(action);if(channel&&currentVideo&&can("video"))send("ultra-video-state",{action,time:video.currentTime||0,paused:video.paused,updatedAt:Date.now(),by:authUser?.id||""});};
 uEl("kwUltraSyncNow").onclick=async()=>{if(!channel)return uText("kwUltraSyncStatus","Hãy vào phòng trước.");if(can("video")&&currentVideo){await send("ultra-video-state",{action:"sync",time:video.currentTime||0,paused:video.paused,updatedAt:Date.now(),by:authUser?.id||""});uText("kwUltraSyncStatus","Đã gửi trạng thái phát hiện tại cho phòng.");}else{await send("request-video",{});uText("kwUltraSyncStatus","Đã yêu cầu QTV gửi lại video hiện tại.");}};
