@@ -35,6 +35,8 @@ async function start(){
   body.kwPerkGold #profileMeta:after{content:"  •  VIP GOLD";display:inline-block;color:#ffe18a;font-weight:900;text-shadow:0 0 8px #ffd45c}
   body.kwPerkBadge #profileMeta:before{content:"🏅 ";display:inline}
   body.kwPerkGold #profileAvatar,body.kwPerkGold #myAvatar{border-color:#ffe18a!important;box-shadow:0 0 0 3px #dba83b66,0 0 18px #ffd45c!important}
+  body.kwPerkTheme #socialPanel,body.kwPerkTheme #chatPanel{border-color:#b995ff!important;box-shadow:0 0 14px #a78bfa55,inset 0 0 18px #a78bfa18}
+  body.kwPerkRoyal #profileMeta:before{content:"👑 HOÀNG GIA · ";color:#ffe18a;font-weight:1000}
   body.kwPerkFrame #profileAvatar{border-radius:16px!important;outline:2px solid #ffe08a;outline-offset:2px}
   #kwcPerkBadge{display:inline-block;margin:3px 0;padding:3px 8px;border:1px solid #e8bd55;border-radius:20px;background:#4b3512;color:#ffe7a6;font-size:10px;font-weight:900}
   #selfTile.kwPerkVip{box-shadow:0 0 12px #e8bd5577}
@@ -48,7 +50,7 @@ async function start(){
  <div id="kwcStatus" class="kwc-muted" style="margin:8px 0">Đang tải cửa hàng…</div>
  <div id="kwcProducts" class="kwc-grid"></div>
  <div id="kwcPayment" class="kwc-payment kwc-hidden"></div>
- <div id="kwcActivePerks" class="kwc-active kwc-hidden"></div> <h3>🎖️ Quyền lợi đã mua</h3><div id="kwcEntitlements" class="kwc-muted">Đang tải…</div><h3>🧾 Đơn hàng của tao</h3><div id="kwcMyOrders" class="kwc-muted">Đang tải…</div>
+ <div id="kwcActivePerks" class="kwc-active kwc-hidden"></div> <h3>🎁 Tặng vật phẩm cho thành viên</h3><p class="kwc-muted">VIP/VIP Gold còn hạn có thể tặng khung Hoàng Gia, huy hiệu VIP hoặc danh hiệu Hoàng Gia bằng UID tài khoản nhận.</p><div class="kwc-row"><input id="kwcGiftUid" placeholder="UID Supabase người nhận"><select id="kwcGiftProduct" aria-label="Vật phẩm muốn tặng"><option value="avatar-frame-gold">Khung hồ sơ Hoàng Gia</option><option value="profile-badge-vip">Huy hiệu VIP</option><option value="royal-title">Danh hiệu Hoàng Gia</option></select><button id="kwcSendGift" type="button">Gửi quà</button></div><div id="kwcGiftStatus" class="kwc-muted"></div><h3>🎖️ Quyền lợi đã mua</h3><div id="kwcEntitlements" class="kwc-muted">Đang tải…</div><h3>🧾 Đơn hàng của tao</h3><div id="kwcMyOrders" class="kwc-muted">Đang tải…</div>
  <section id="kwcAdmin" class="kwc-hidden" style="border-top:1px solid #80652a;margin-top:14px;padding-top:12px">
   <h3>🛡️ Quản lý thương mại QTV</h3>
   <p class="kwc-muted">Chế độ thử nghiệm: QTV có thể tự cấp toàn bộ sản phẩm/quyền lợi cửa hàng cho tài khoản ADMIN, không cần thanh toán.</p>
@@ -73,12 +75,17 @@ async function start(){
   const gold=slugs.has("vip-gold-monthly");
   const frame=slugs.has("avatar-frame-gold");
   const badge=slugs.has("profile-badge-vip");
-  const boost=slugs.has("server-boost-monthly");
+  const boost=slugs.has("server-boost-monthly")||slugs.has("server-priority-monthly");
+  const theme=slugs.has("vip-theme-monthly");
+  const roomAccess=slugs.has("vip-room-access-monthly");
+  const royal=slugs.has("royal-title");
   document.body.classList.toggle("kwPerkVip",vip);
   document.body.classList.toggle("kwPerkGold",gold);
   document.body.classList.toggle("kwPerkFrame",frame);
   document.body.classList.toggle("kwPerkBadge",badge);
   document.body.classList.toggle("kwPerkBoost",boost);
+  document.body.classList.toggle("kwPerkTheme",theme);
+  document.body.classList.toggle("kwPerkRoyal",royal);
   ["profileAvatar","myAvatar"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle("kwPerkFrame",frame||gold);});
   const tile=document.getElementById("selfTile");if(tile)tile.classList.toggle("kwPerkVip",vip||gold);
   const meta=document.getElementById("profileMeta");
@@ -92,7 +99,10 @@ async function start(){
   if(vip)labels.push(gold?"VIP Gold: nhận diện và viền hồ sơ cao cấp đang hoạt động":"VIP: nhận diện thành viên VIP đang hoạt động");
   if(frame)labels.push("Khung hồ sơ Hoàng Gia đang áp dụng");
   if(badge)labels.push("Huy hiệu VIP đang hiển thị trên hồ sơ");
-  if(boost)labels.push("Server Boost còn hiệu lực; phần tăng giới hạn máy chủ cần tích hợp riêng");
+  if(theme)labels.push("Giao diện VIP đang áp dụng cho hồ sơ và khung chat");
+  if(roomAccess)labels.push("Đã có quyền VIP Room; hệ thống phòng hiện tại vẫn dùng kênh Realtime chung nên chưa thể khóa phòng an toàn chỉ bằng quyền này");
+  if(royal)labels.push("Danh hiệu Hoàng Gia đã được cấp");
+  if(boost)labels.push("Ưu tiên máy chủ đã ghi nhận; chưa thể thay đổi thứ tự xử lý vì hệ thống phòng hiện chưa có bộ điều phối máy chủ");
   status.innerHTML=labels.length?("<b>✅ QUYỀN LỢI ĐANG HOẠT ĐỘNG</b>"+labels.map(x=>'<div class="kwc-perk">• '+esc(x)+'</div>').join("")):"";
   status.classList.toggle("kwc-hidden",!labels.length);
  }
@@ -150,6 +160,15 @@ async function start(){
   const cancel=e.target.closest("[data-cancel]");
   if(cancel){cancel.disabled=true;const {error}=await db.rpc("kw_commerce_admin_cancel_order",{p_order_id:cancel.dataset.cancel});msg(error?error.message:"Đã hủy đơn.");await refresh();return;}
  });
+ $("kwcSendGift").onclick=async()=>{
+  const button=$("kwcSendGift"),recipient=$("kwcGiftUid").value.trim(),slug=$("kwcGiftProduct").value;
+  if(!recipient){$("kwcGiftStatus").textContent="Nhập UID Supabase của người nhận.";return;}
+  button.disabled=true;$("kwcGiftStatus").textContent="Đang kiểm tra quyền VIP và gửi quà an toàn…";
+  const {data,error}=await db.rpc("kw_commerce_gift_item",{p_recipient_id:recipient,p_product_slug:slug});
+  button.disabled=false;
+  $("kwcGiftStatus").textContent=error?("Chưa gửi được quà: "+error.message):("Đã gửi "+(data?.product_title||"vật phẩm")+" thành công.");
+  if(!error){$("kwcGiftUid").value="";await refresh();}
+ };
  $("kwcRefresh").onclick=refresh;
  $("kwcGrantTest").onclick=async()=>{
   const button=$("kwcGrantTest");button.disabled=true;msg("Đang cấp quyền lợi thử nghiệm cho QTV…");
