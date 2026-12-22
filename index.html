@@ -1544,6 +1544,76 @@ a{color:#f2d58f}
   }
 }
 </style>
+
+<style id="kw-ui-compact-v25">
+/* KIỆT WATCH: bố cục gọn, ưu tiên iPhone, giữ nguyên chức năng và ID */
+:root{--kw-control-h:36px}
+button{min-height:var(--kw-control-h);padding:7px 10px;font-size:11px;line-height:1.2;border-radius:8px;white-space:normal}
+input,select,textarea{border-radius:8px}
+.panel{padding:8px;margin-bottom:6px}
+header{padding-bottom:4px}
+header h1{font-size:20px}
+#kwThemeToggle{min-height:30px;padding:5px 10px}
+.roomTop{gap:5px}
+.roomTop h2{font-size:12px;flex:1 1 100%;margin-bottom:2px}
+#roomPresence,#networkStatus{font-size:9px}
+#copyRoomLinkBtn,#leaveBtn{flex:1 1 auto;min-height:32px;padding:6px 8px;font-size:10px}
+#cameraPanel{padding:8px}
+.cameraControls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;margin:6px 0}
+.cameraControls button{width:100%;min-width:0;min-height:36px;padding:6px 5px;font-size:10px}
+.mediaDeviceRow{gap:5px;margin:6px 0}
+.mediaDeviceRow select{padding:7px;font-size:10px;min-height:34px}
+#cameraPanel .mediaDeviceHint{margin:4px 0;font-size:9px}
+#cameraStatus{font-size:9px;margin:4px 0}
+#livePanel{padding:6px;margin:5px 0}
+#cameraGrid{gap:5px}
+#chatPanel{padding:8px!important}
+#chatPanel .myProfile{padding:6px!important;margin-bottom:6px!important}
+#chatPanel .myProfile .avatar{width:32px;height:32px;min-width:32px}
+#chatPanel .profileInfo strong{font-size:12px!important}
+#chatPanel .profileInfo small{font-size:9px!important}
+#chatPanel #avatarBtn{min-height:31px;padding:5px 7px;font-size:9px}
+#chatPanel .chatSend{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:5px;padding:0!important;margin-top:6px!important}
+#chatPanel #emojiBtn{grid-column:1;grid-row:1;min-width:34px;min-height:38px;padding:4px}
+#chatPanel #voiceRecordBtn{grid-column:1/-1;grid-row:2;min-height:32px;padding:5px 8px;font-size:10px}
+#chatPanel .chatSend input{grid-column:2;grid-row:1;min-height:38px!important;padding:7px 9px!important;font-size:14px!important}
+#chatPanel #sendBtn{grid-column:3;grid-row:1;min-height:38px;padding:6px 10px;font-size:10px}
+#chatPanel #messages{min-height:210px!important;height:min(38vh,360px)!important;padding:8px!important;gap:5px!important}
+#chatPanel #messages .message{padding:7px 4px!important;font-size:13px!important;line-height:1.4!important}
+#chatPanel #messages .messageBody>div{font-size:13px!important;line-height:1.4!important}
+#chatPanel #messages .message small{font-size:10px!important;margin-bottom:2px!important}
+#chatPanel #messages .avatar{width:23px;height:23px;min-width:23px}
+#kwLobbySettings,#kwAdminSettings,#kwRoomSettings,#kwProSettings{padding:6px!important;margin:5px 0!important}
+#kwLobbySettings>summary,#kwAdminSettings>summary,#kwRoomSettings>summary,#kwProSettings>summary{min-height:30px!important;font-size:11px!important}
+#kwLobbySettings>summary span,#kwAdminSettings>summary span,#kwRoomSettings>summary span,#kwProSettings>summary span{font-size:9px!important;max-width:46%;text-align:right}
+#kwLobbySettings button,#kwAdminSettings button,#kwRoomSettings button,#kwProSettings button{min-height:32px!important;padding:6px 8px!important;font-size:10px!important}
+#kwLobbySettings .socialGrid{gap:5px!important}
+#kwLobbySettings .socialGrid>section{padding:6px!important}
+#kwLobbySettings .socialGrid button{min-height:30px!important;margin:2px!important}
+#adminPanel button,#roomTools button{min-height:34px}
+#adminPanel{padding:7px!important}
+#adminPanel input{margin-bottom:5px}
+#kwProSettings .kwProGrid,#kwProSettings .kwUltraGrid,#kwProSettings .kwUpgradeGrid{gap:5px!important}
+#kwProSettings .kwProCard,#kwProSettings .kwUltraCard,#kwProSettings .kwUpgradeCard{padding:6px!important}
+#kwProSettings .kwProCard button,#kwProSettings .kwUltraCard button,#kwProSettings .kwUpgradeCard button{min-height:32px!important;margin:2px!important}
+#kwFeedPanel,#onlinePlayersPanel{padding:7px!important}
+#kwFeedPanel textarea{min-height:54px!important}
+@media(max-width:620px){
+ main{padding:3px!important}
+ .panel{border-radius:9px!important}
+ #roomLayout{gap:5px!important}
+ #playerWrap{aspect-ratio:16/9}
+ #cameraGrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ #chatPanel #messages{min-height:190px!important;height:min(36vh,320px)!important}
+ #kwLobbySettings>summary span,#kwAdminSettings>summary span,#kwRoomSettings>summary span,#kwProSettings>summary span{max-width:40%}
+}
+@media(max-width:360px){
+ .cameraControls button{font-size:9px;padding:5px 3px}
+ #roomPresence{flex-basis:100%}
+ #chatPanel #voiceRecordBtn{font-size:9px}
+}
+</style>
+
 </head>
 <body>
 <header>
