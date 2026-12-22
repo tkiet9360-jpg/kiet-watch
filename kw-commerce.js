@@ -63,7 +63,7 @@ async function start(){
   const [p,o,r,settings,role]=await Promise.all([
    db.from("kw_commerce_products").select("id,slug,title,description,category,price_vnd,duration_days").eq("active",true).order("price_vnd"),
    db.from("kw_commerce_orders").select("id,order_code,status,total_vnd,transfer_content,created_at").order("created_at",{ascending:false}).limit(20),
-   db.from("kw_commerce_entitlements").select("title,category,expires_at,created_at").order("created_at",{ascending:false}).limit(20),
+   db.from("kw_commerce_entitlements").select("title,category,product_slug,starts_at,expires_at,created_at").order("created_at",{ascending:false}).limit(100),
    db.from("kw_commerce_settings").select("bank_code,bank_name,account_number,account_name").eq("id",1).maybeSingle(),
    db.from("kw_user_roles").select("role").eq("user_id",currentUser.id).maybeSingle()
   ]);
