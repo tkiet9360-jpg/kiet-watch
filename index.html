@@ -2238,12 +2238,12 @@ function say(t){$("notice").textContent=t||""}
 function lobbySay(t){$("lobbyStatus").textContent=t||""}
 function roomCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
 function avatarKey(){return "kw_avatar_"+name.trim().toLowerCase()}
-function can(permission){return userRole==="admin"||!!userPermissions[permission]}
+function can(permission){return userRole==="admin"||!!userPermissions[permission]}\nfunction canControlRoomVideo(){return !!isRoomOwner;}
 function updatePermissionUI(){
 $("accountLabel").textContent=authUser?.email||"Chưa đăng nhập";
 $("roleLabel").textContent=userRole==="admin"?"ADMIN":userRole==="moderator"?"QUẢN TRỊ VIÊN":"THÀNH VIÊN";$("selfLabel").classList.toggle("qtvName",userRole==="admin"||userRole==="moderator");$("selfTile").classList.toggle("kwAdminTile",userRole==="admin");
 $("qtvManager").classList.toggle("hidden",userRole!=="admin");$("kwAdminSettings").classList.toggle("hidden",userRole!=="admin");
-$("adminPanel").classList.toggle("hidden",!can("video"));
+$("adminPanel").classList.toggle("hidden",!isRoomOwner);
 $("chatModTools").classList.toggle("hidden",!can("chat"));
 $("memberTools").classList.toggle("hidden",!can("members"));
 $("roomTools").classList.toggle("hidden",!can("room"));
@@ -2612,7 +2612,7 @@ return false;
 
 let pendingReply="";
 const chatReactions=new Map();
-let isVipRoom=false,isVipRoomOwner=false,isVipRoomLocked=false;
+let isVipRoom=false,isVipRoomOwner=false,isVipRoomLocked=false,isRoomOwner=false;
 async function refreshVipRoomControls(){
  const tools=$("kwVipOwnerTools"),state=$("kwVipRoomState"),button=$("kwVipLockBtn");
  if(!isVipRoom){tools?.classList.add("hidden");return;}
@@ -3753,7 +3753,7 @@ if(mode!=="created"){
 const {data:roomPerks,error:roomPerksError}=await db.rpc("kw_room_get_perks",{p_code:code});
 if(roomPerksError)throw roomPerksError;
 isVipRoom=!!roomPerks?.is_vip;
-isVipRoomOwner=!!roomPerks?.is_owner||userRole==="admin";
+isVipRoomOwner=!!roomPerks?.is_owner;\nisRoomOwner=!!roomPerks?.is_owner;
 isVipRoomLocked=!!roomPerks?.is_locked;
 document.body.classList.toggle("kwVipRoomActive",isVipRoom);
 room=code;
@@ -3966,7 +3966,7 @@ channel=null;
 if(roomHeartbeat){clearInterval(roomHeartbeat);roomHeartbeat=null;}
 if(room&&authUser){const leavingCode=room;const {error:leaveError}=await db.rpc("kw_room_leave",{p_code:leavingCode});if(leaveError)console.warn("Room leave:",leaveError.message);}
 room="";
-isVipRoom=false;isVipRoomOwner=false;isVipRoomLocked=false;
+isVipRoom=false;isVipRoomOwner=false;isVipRoomLocked=false;isRoomOwner=false;
 $("kwVipOwnerTools")?.classList.add("hidden");
 document.body.classList.remove("kwVipRoomActive");
 $("kwVipRoomBar")?.classList.add("hidden");
@@ -4109,7 +4109,7 @@ say("Kiểm tra bucket, quyền Storage và giới hạn gói Supabase.");
 
 const video=$("videoPlayer");
 function syncControl(action){
-if(!can("video")||!channel||!currentVideo)return;
+if(!canControlRoomVideo()||!channel||!currentVideo)return;
 send("control",{action,time:video.currentTime||0});
 }
 video.addEventListener("play",()=>syncControl("play"));
@@ -4120,7 +4120,7 @@ video.addEventListener("playing",()=>{if(currentVideo)$("playerStatus").textCont
 video.addEventListener("stalled",()=>{if(currentVideo)$("playerStatus").textContent="⚠️ Mạng chậm, video đang chờ dữ liệu.";});
 video.addEventListener("error",()=>{if(currentVideo&&video.error)$("playerStatus").textContent="Không phát được video. Hãy kiểm tra đường dẫn hoặc định dạng tệp.";});
 video.addEventListener("timeupdate",()=>{
-if(!can("video")||!channel||video.paused)return;
+if(!canControlRoomVideo()||!channel||video.paused)return;
 const now=Date.now();
 if(now-lastSync>4000){lastSync=now;syncControl("play");}
 });
@@ -4532,8 +4532,8 @@ uEl("kwUltraSpeaker").onclick=()=>{uEl("cameraGrid").classList.add("speakerView"
 uEl("kwUltraPin").onclick=()=>{const tile=document.querySelector("#cameraGrid .cameraTile.is-speaking")||uEl("selfTile");if(!tile)return;const was=tile.classList.contains("ultraPinned");document.querySelectorAll(".cameraTile.ultraPinned").forEach(x=>x.classList.remove("ultraPinned"));if(!was)tile.classList.add("ultraPinned");uText("kwUltraCallStatus",was?"Đã bỏ ghim ô camera.":"Đã ghim "+(tile.querySelector("span")?.textContent||"thành viên")+" lên đầu.");};
 uEl("kwUltraApplyBitrate").onclick=async()=>{const rate=Number(uEl("kwUltraBitrate").value);let ok=0,fail=0;for(const pc of peers.values())for(const sender of pc.getSenders()){if(sender.track?.kind!=="video")continue;try{const p=sender.getParameters();if(!p.encodings?.length)p.encodings=[{}];p.encodings[0].maxBitrate=rate;await sender.setParameters(p);ok++;}catch(e){fail++;}}uText("kwUltraCallStatus","Đã áp dụng mức tối đa "+Math.round(rate/100000)/10+" Mbps cho từng luồng video; bộ cân bằng sẽ chia tải theo số người trong phòng. Thành công: "+ok+" • Chưa áp dụng: "+fail+". Cần bật camera và có cuộc gọi đang chạy.");};
 const oldSyncControlUltra=syncControl;
-syncControl=function(action){oldSyncControlUltra(action);if(channel&&currentVideo&&can("video"))send("ultra-video-state",{action,time:video.currentTime||0,paused:video.paused,updatedAt:Date.now(),by:authUser?.id||""});};
-uEl("kwUltraSyncNow").onclick=async()=>{if(!channel)return uText("kwUltraSyncStatus","Hãy vào phòng trước.");if(can("video")&&currentVideo){await send("ultra-video-state",{action:"sync",time:video.currentTime||0,paused:video.paused,updatedAt:Date.now(),by:authUser?.id||""});uText("kwUltraSyncStatus","Đã gửi trạng thái phát hiện tại cho phòng.");}else{await send("request-video",{});uText("kwUltraSyncStatus","Đã yêu cầu QTV gửi lại video hiện tại.");}};
+syncControl=function(action){oldSyncControlUltra(action);if(channel&&currentVideo&&canControlRoomVideo())send("ultra-video-state",{action,time:video.currentTime||0,paused:video.paused,updatedAt:Date.now(),by:authUser?.id||""});};
+uEl("kwUltraSyncNow").onclick=async()=>{if(!channel)return uText("kwUltraSyncStatus","Hãy vào phòng trước.");if(canControlRoomVideo()&&currentVideo){await send("ultra-video-state",{action:"sync",time:video.currentTime||0,paused:video.paused,updatedAt:Date.now(),by:authUser?.id||""});uText("kwUltraSyncStatus","Đã gửi trạng thái phát hiện tại cho phòng.");}else{await send("request-video",{});uText("kwUltraSyncStatus","Đã yêu cầu QTV gửi lại video hiện tại.");}};
 uEl("kwUltraPlay").onclick=()=>{if(!can("video"))return uText("kwUltraSyncStatus","Chỉ QTV có quyền điều khiển video.");video.play().then(()=>syncControl("play")).catch(e=>uText("kwUltraSyncStatus","Trình duyệt chưa cho phát: "+e.message));};
 uEl("kwUltraPause").onclick=()=>{if(!can("video"))return uText("kwUltraSyncStatus","Chỉ QTV có quyền điều khiển video.");video.pause();syncControl("pause");};
 uEl("kwUltraAdminRefresh").onclick=()=>{if(userRole!=="admin")return uText("kwUltraAdminStatus","Chỉ Admin mới được dùng.");kwAdminRefresh();kwAdminRefreshReports();uText("kwUltraAdminStatus","Đã yêu cầu cập nhật số liệu, báo cáo và nhật ký.");};
