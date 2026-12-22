@@ -29,6 +29,12 @@ async function start(){
  #kwCommerce .kwc-payment{border:1px dashed #d7b65d;border-radius:12px;padding:12px;margin:10px 0;background:#0004}
  #kwCommerce img{max-width:210px;width:100%;border-radius:8px;background:white}
   #kwCommerce .kwc-active{border:1px solid #cda64b;background:linear-gradient(120deg,#4a3512,#17120a);border-radius:10px;padding:10px;margin:8px 0;color:#ffe9ad;font-size:12px}
+ #kwCommerce .kwc-loyalty{border:1px solid #8f7438;background:linear-gradient(135deg,#182d40,#16120b);border-radius:12px;padding:11px;margin:10px 0}
+ #kwCommerce .kwc-points{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}
+ #kwCommerce .kwc-points strong{font-size:27px;color:#ffe28a}
+ #kwCommerce .kwc-points span{font-size:11px;color:#d8c99e}
+ #kwCommerce .kwc-points b{margin-left:auto;padding:5px 9px;border:1px solid #c9a34d;border-radius:20px;color:#ffe28a;font-size:10px}
+ #kwCommerce select{min-width:130px;flex:1;background:#17283a;color:#fff;border:1px solid #80652a;border-radius:9px;padding:9px}
   #kwCommerce .kwc-perk{padding:5px 0;border-bottom:1px solid #ffffff18}
   #profileAvatar.kwPerkFrame,#myAvatar.kwPerkFrame{border:3px solid #e8bd55!important;box-shadow:0 0 0 3px #e8bd5544,0 0 16px #ffd45c99!important}
   body.kwPerkVip #profileMeta:after{content:"  •  VIP";display:inline-block;color:#ffe18a;font-weight:900}
@@ -50,7 +56,18 @@ async function start(){
  <div id="kwcStatus" class="kwc-muted" style="margin:8px 0">Đang tải cửa hàng…</div>
  <div id="kwcProducts" class="kwc-grid"></div>
  <div id="kwcPayment" class="kwc-payment kwc-hidden"></div>
- <div id="kwcActivePerks" class="kwc-active kwc-hidden"></div> <h3>🎁 Tặng vật phẩm cho thành viên</h3><p class="kwc-muted">VIP/VIP Gold còn hạn có thể tặng khung Hoàng Gia, huy hiệu VIP hoặc danh hiệu Hoàng Gia bằng UID tài khoản nhận.</p><div class="kwc-row"><input id="kwcGiftUid" placeholder="UID Supabase người nhận"><select id="kwcGiftProduct" aria-label="Vật phẩm muốn tặng"><option value="avatar-frame-gold">Khung hồ sơ Hoàng Gia</option><option value="profile-badge-vip">Huy hiệu VIP</option><option value="royal-title">Danh hiệu Hoàng Gia</option></select><button id="kwcSendGift" type="button">Gửi quà</button></div><div id="kwcGiftStatus" class="kwc-muted"></div><h3>🎖️ Quyền lợi đã mua</h3><div id="kwcEntitlements" class="kwc-muted">Đang tải…</div><h3>🧾 Đơn hàng của tao</h3><div id="kwcMyOrders" class="kwc-muted">Đang tải…</div>
+ <div id="kwcActivePerks" class="kwc-active kwc-hidden"></div>
+ <section class="kwc-loyalty">
+  <h3>💎 KIỆT POINTS • THÀNH VIÊN THÂN THIẾT</h3>
+  <div class="kwc-points"><strong id="kwcPointsBalance">0</strong><span>điểm tích lũy</span><b id="kwcLoyaltyTier">MEMBER</b></div>
+  <p class="kwc-muted">Nhận điểm khi đơn hàng được QTV xác nhận thanh toán. Điểm có thể đổi vật phẩm trong cửa hàng.</p>
+  <button id="kwcDailyClaim" type="button">🎁 Nhận quà đăng nhập hôm nay</button>
+  <span id="kwcDailyStatus" class="kwc-muted"></span>
+  <h3>🎟️ Đổi điểm lấy vật phẩm</h3>
+  <div class="kwc-row"><select id="kwcRedeemProduct"><option value="profile-badge-vip">Huy hiệu VIP • 300 điểm</option><option value="royal-title">Danh hiệu Hoàng Gia • 500 điểm</option><option value="avatar-frame-gold">Khung Hoàng Gia • 700 điểm</option><option value="chat-sticker-pack">Bộ sticker • 250 điểm</option><option value="name-effect-gold">Hiệu ứng tên Vàng • 800 điểm</option></select><button id="kwcRedeem" type="button">Đổi điểm</button></div>
+  <div id="kwcRedeemStatus" class="kwc-muted"></div>
+ </section>
+ <h3>🎁 Tặng vật phẩm cho thành viên</h3><p class="kwc-muted">VIP/VIP Gold còn hạn có thể tặng khung Hoàng Gia, huy hiệu VIP hoặc danh hiệu Hoàng Gia bằng UID tài khoản nhận.</p><div class="kwc-row"><input id="kwcGiftUid" placeholder="UID Supabase người nhận"><select id="kwcGiftProduct" aria-label="Vật phẩm muốn tặng"><option value="avatar-frame-gold">Khung hồ sơ Hoàng Gia</option><option value="profile-badge-vip">Huy hiệu VIP</option><option value="royal-title">Danh hiệu Hoàng Gia</option></select><button id="kwcSendGift" type="button">Gửi quà</button></div><div id="kwcGiftStatus" class="kwc-muted"></div><h3>🎖️ Quyền lợi đã mua</h3><div id="kwcEntitlements" class="kwc-muted">Đang tải…</div><h3>🧾 Đơn hàng của tao</h3><div id="kwcMyOrders" class="kwc-muted">Đang tải…</div>
  <section id="kwcAdmin" class="kwc-hidden" style="border-top:1px solid #80652a;margin-top:14px;padding-top:12px">
   <h3>🛡️ Quản lý thương mại QTV</h3>
   <p class="kwc-muted">Chế độ thử nghiệm: QTV có thể tự cấp toàn bộ sản phẩm/quyền lợi cửa hàng cho tài khoản ADMIN, không cần thanh toán.</p>
@@ -121,6 +138,13 @@ async function start(){
   ]);
   if(p.error){msg("Chưa cài dữ liệu cửa hàng. QTV cần chạy file SQL thương mại trong Supabase.");$("kwcProducts").innerHTML="";return;}
   products=p.data||[];
+  const [points,tier]=await Promise.all([
+   db.rpc("kw_commerce_points_balance"),
+   db.rpc("kw_commerce_loyalty_tier")
+  ]);
+  $("kwcPointsBalance").textContent=new Intl.NumberFormat("vi-VN").format(points.data||0);
+  const tierNames={member:"MEMBER",silver:"SILVER",gold:"GOLD",diamond:"DIAMOND"};
+  $("kwcLoyaltyTier").textContent=tierNames[tier.data]||"MEMBER";
   $("kwcProducts").innerHTML=products.map(x=>`<article class="kwc-product"><strong>${esc(x.title)}</strong><p>${esc(x.description)}</p><b>${money(x.price_vnd)}</b><button type="button" data-buy="${esc(x.slug)}">Mua ngay</button></article>`).join("")||"Chưa có sản phẩm.";
   applyPerks(r.data||[]);
   $("kwcEntitlements").innerHTML=(r.data||[]).map(x=>`<div class="kwc-order"><b>${esc(x.title)}</b> • ${esc(x.category)}<br>${x.expires_at?"Hết hạn: "+new Date(x.expires_at).toLocaleString("vi-VN"):"Vĩnh viễn"}</div>`).join("")||"Chưa có quyền lợi đã kích hoạt.";
@@ -160,6 +184,33 @@ async function start(){
   const cancel=e.target.closest("[data-cancel]");
   if(cancel){cancel.disabled=true;const {error}=await db.rpc("kw_commerce_admin_cancel_order",{p_order_id:cancel.dataset.cancel});msg(error?error.message:"Đã hủy đơn.");await refresh();return;}
  });
+ $("kwcDailyClaim").onclick=async()=>{
+  const button=$("kwcDailyClaim"),status=$("kwcDailyStatus");
+  button.disabled=true;status.textContent="Đang nhận quà đăng nhập…";
+  const {data,error}=await db.rpc("kw_commerce_claim_daily_reward");
+  button.disabled=false;
+  status.textContent=error?error.message:("🎉 Ngày liên tiếp "+data.streak+": +"+data.points+" điểm!");
+  if(!error)await refresh();
+ };
+ $("kwcRedeem").onclick=async()=>{
+  const button=$("kwcRedeem"),status=$("kwcRedeemStatus"),slug=$("kwcRedeemProduct").value;
+  button.disabled=true;status.textContent="Đang đổi điểm…";
+  const {data,error}=await db.rpc("kw_commerce_redeem_points",{p_product_slug:slug});
+  button.disabled=false;
+  status.textContent=error?error.message:("Đã đổi "+data.title+" • trừ "+data.spent+" điểm. Còn "+data.balance+" điểm.");
+  if(!error)await refresh();
+ };
+ window.kwLoadMemberBadges=async(ids)=>{
+  if(!Array.isArray(ids)||!ids.length)return;
+  const {data,error}=await db.rpc("kw_commerce_public_badges",{p_user_ids:ids});
+  if(error)return;
+  const map=new Map((data||[]).map(x=>[x.user_id,x]));
+  document.querySelectorAll("#memberList .memberRow[data-user-id]").forEach(row=>{
+   const badge=map.get(row.dataset.userId);if(!badge)return;
+   let tag=row.querySelector(".kw-member-tier");if(!tag){tag=document.createElement("span");tag.className="kw-member-tier";tag.style.cssText="margin-left:6px;font-size:9px;font-weight:900;color:#ffe08a";row.querySelector("span")?.appendChild(tag);}
+   tag.textContent=badge.vip_tier==="gold"?"👑 GOLD":badge.vip_tier==="vip"?"⭐ VIP":badge.has_royal_title?"👑 HOÀNG GIA":badge.has_vip_badge?"🏅 VIP":"";
+  });
+ };
  $("kwcSendGift").onclick=async()=>{
   const button=$("kwcSendGift"),recipient=$("kwcGiftUid").value.trim(),slug=$("kwcGiftProduct").value;
   if(!recipient){$("kwcGiftStatus").textContent="Nhập UID Supabase của người nhận.";return;}
