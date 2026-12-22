@@ -1464,7 +1464,7 @@ a{color:#f2d58f}
 <h2 style="text-align:center">🎬 Phòng xem chung</h2>
 <label>Tên người xem</label>
 <input id="userName" maxlength="25" placeholder="Nhập tên của mày">
-<button id="createBtn">＋ TẠO PHÒNG</button>
+<label>Loại phòng</label><select id="roomType" style="width:100%;padding:9px;border-radius:9px;background:#102f49;color:white;border:1px solid #ffffff40;margin:4px 0 8px"><option value="normal">Phòng thường • tối đa 8 người</option><option value="vip">👑 Phòng VIP • tối đa 20 người</option></select><button id="createBtn">＋ TẠO PHÒNG</button>
 <hr style="border-color:#ffffff20;margin:12px 0">
 <label>Mã phòng</label>
 <input id="joinCode" placeholder="Nhập mã phòng">
@@ -1850,6 +1850,7 @@ window.kwDb=db;
 const $=id=>document.getElementById(id);
 
 let channel=null,globalPresenceChannel=null,notificationChannel=null,room="",name="",admin=false,currentVideo=null,currentType="",lastSync=0,myAvatar="",avatarByName={},avatarById={},peerRoles={};
+let roomHeartbeat=null;
 const onlineUserIds=new Set();
 let adminRooms=[];
 let localId="";
@@ -2077,7 +2078,7 @@ async function createRoomFromLobby(){
   const code=roomCode();
   btn.disabled=true;
   lobbySay("Đang tạo phòng "+code+"...");
-  await connectRoom(code,userRole==="admin"||can("video"));
+  await connectRoom(code,userRole==="admin"||can("video"),"create",$("roomType").value);
   await notifyStaffRoomCreated(code);
  }catch(e){
   console.error("KIỆT WATCH create room:",e);
@@ -3005,6 +3006,8 @@ say("Đã dọn chat trong phòng.");
 $("closeRoomBtn").onclick=async()=>{
 if(!can("room"))return say("Không có quyền quản lý phòng.");
 if(!confirm("Đóng phòng này với tất cả thành viên?"))return;
+const {error:closeError}=await db.rpc("kw_room_close",{p_code:room});
+if(closeError)return say("Không đóng được phòng ở máy chủ: "+closeError.message);
 await send("room-close",{});
 writeAudit("close_room",null,{room});
 $("leaveBtn").click();
@@ -3275,9 +3278,14 @@ const label=overlay.querySelector("#kwAdminEntranceName");if(label)label.textCon
 overlay.style.display="flex";clearTimeout(window.kwAdminEntranceTimer);
 window.kwAdminEntranceTimer=setTimeout(()=>{if(overlay)overlay.remove();const st=document.getElementById("kwAdminEntranceStyle");if(st)st.remove();},5000);
 }
-async function connectRoom(code,isAdmin){
+async function connectRoom(code,isAdmin,mode="join",roomType="normal"){
 prepareMemberSounds();
 if(!authUser){lobbySay("Hãy đăng nhập trước.");return;}
+if(roomHeartbeat){clearInterval(roomHeartbeat);roomHeartbeat=null;}
+const roomRpc=mode==="create"?"kw_room_create":"kw_room_join";
+const roomArgs=mode==="create"?{p_code:code,p_room_type:roomType}:{p_code:code};
+const {data:roomAccess,error:roomAccessError}=await db.rpc(roomRpc,roomArgs);
+if(roomAccessError)throw roomAccessError;
 room=code;
 admin=(userRole==="admin"||can("video"));
 avatarByName={};
@@ -3297,7 +3305,7 @@ $("messages").innerHTML="";
 emojiPicker.classList.add("hidden");
 emptyPlayer("Đang kết nối phòng...");
 if(channel){await db.removeChannel(channel);channel=null;}
-channel=db.channel("kiet-watch-"+code,{config:{broadcast:{self:false}}});
+channel=db.channel("kiet-watch-"+code,{config:{private:true,broadcast:{self:false},presence:{key:authUser.id}}});
 
 channel
 .on("broadcast",{event:"chat"},({payload})=>{
@@ -3432,6 +3440,8 @@ if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role);
 .on("broadcast",{event:"rtc-ice"},({payload})=>receiveIce(payload))
 .subscribe(async state=>{
 if(state==="SUBSCRIBED"){
+if(roomHeartbeat)clearInterval(roomHeartbeat);
+roomHeartbeat=setInterval(()=>{if(room&&authUser)db.rpc("kw_room_touch",{p_code:room}).then(({error})=>{if(error)console.warn("Room heartbeat:",error.message);});},60000);
 await kwSyncGames();
 await tlRefresh(true);
 say(userRole==="admin"?"Bạn là Admin hệ thống.":can("video")?"Bạn có quyền quản lý video.":"Đã kết nối phòng.");
@@ -3464,7 +3474,7 @@ name=$("userName").value.trim();
 const code=$("joinCode").value.trim().toUpperCase();
 if(!name)return lobbySay("Nhập tên trước nhé.");
 if(!/^[A-Z0-9]{4,12}$/.test(code))return lobbySay("Mã phòng không hợp lệ.");
-await connectRoom(code,userRole==="admin"||can("video"));
+await connectRoom(code,userRole==="admin"||can("video"),"join");
 };
 
 $("leaveBtn").onclick=async()=>{
@@ -3478,7 +3488,10 @@ for(const ctx of speechAudioContexts.values()){try{ctx.close();}catch(e){}}
 speechAudioContexts.clear();
 setMicIndicator($("selfTile"),false);
 if(channel)await db.removeChannel(channel);
-channel=null;room="";
+channel=null;
+if(roomHeartbeat){clearInterval(roomHeartbeat);roomHeartbeat=null;}
+if(room&&authUser){const leavingCode=room;const {error:leaveError}=await db.rpc("kw_room_leave",{p_code:leavingCode});if(leaveError)console.warn("Room leave:",leaveError.message);}
+room="";
 roomMembers.clear();
 renderRoomPresence();
 unreadChat=0;updateUnread();
