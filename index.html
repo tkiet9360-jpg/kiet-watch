@@ -2078,7 +2078,10 @@ async function createRoomFromLobby(){
   const code=roomCode();
   btn.disabled=true;
   lobbySay("Đang tạo phòng "+code+"...");
-  await connectRoom(code,userRole==="admin"||can("video"),"create",$("roomType").value);
+  const {data:createResult,error:createError}=await db.rpc("kw_room_create",{p_code:code,p_room_type:$("roomType").value});
+  if(createError)throw createError;
+  if(!createResult?.ok)throw new Error("Máy chủ chưa xác nhận tạo phòng.");
+  await connectRoom(code,userRole==="admin"||can("video"),"created",$("roomType").value);
   await notifyStaffRoomCreated(code);
  }catch(e){
   console.error("KIỆT WATCH create room:",e);
@@ -3282,10 +3285,12 @@ async function connectRoom(code,isAdmin,mode="join",roomType="normal"){
 prepareMemberSounds();
 if(!authUser){lobbySay("Hãy đăng nhập trước.");return;}
 if(roomHeartbeat){clearInterval(roomHeartbeat);roomHeartbeat=null;}
-const roomRpc=mode==="create"?"kw_room_create":"kw_room_join";
-const roomArgs=mode==="create"?{p_code:code,p_room_type:roomType}:{p_code:code};
-const {data:roomAccess,error:roomAccessError}=await db.rpc(roomRpc,roomArgs);
-if(roomAccessError)throw roomAccessError;
+if(mode!=="created"){
+ const roomRpc=mode==="create"?"kw_room_create":"kw_room_join";
+ const roomArgs=mode==="create"?{p_code:code,p_room_type:roomType}:{p_code:code};
+ const {data:roomAccess,error:roomAccessError}=await db.rpc(roomRpc,roomArgs);
+ if(roomAccessError)throw roomAccessError;
+}
 room=code;
 admin=(userRole==="admin"||can("video"));
 avatarByName={};
