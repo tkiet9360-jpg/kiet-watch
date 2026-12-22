@@ -259,6 +259,9 @@ main{padding:4px}
 .caroCell.x{color:#d52d2d}.caroCell.o{color:#1765bd}
 .caroCell:disabled{opacity:1}
 
+/* HIDE RETIRED GAMES: CARO & BATTLESHIP */
+#caroPanel,#bshipPanel,#kwTournamentCard{display:none!important}
+
 /* TIEN LEN - ROYAL BLACK & GOLD */
 #tienlenPanel{margin:9px 0;padding:12px;border:1px solid #d9ad4d;border-radius:15px;background:radial-gradient(ellipse at top,#49330f 0,#15100a 48%,#080808 100%);color:#ffedbd;box-shadow:0 0 18px #d49a2930,inset 0 0 22px #f6c65a12}
 #tienlenPanel h3{margin:1px 0 6px;color:#ffe09a;font-size:16px;text-shadow:0 0 10px #d89b37}
@@ -1623,7 +1626,7 @@ a{color:#f2d58f}
   <div class="featureSmall" id="kwPlayerHint">Tốc độ và phụ đề áp dụng cho video MP4 trực tiếp; YouTube/website dùng điều khiển riêng của nền tảng.</div>
   <div id="kwWatchHistory" class="featureList"></div>
  </section>
- <section class="featureCard">
+ <section class="featureCard" id="kwTournamentCard">
   <h4>🏆 GIẢI ĐẤU CARO / BẮN TÀU</h4>
   <input id="kwTournamentName" maxlength="50" placeholder="Tên giải đấu">
   <button id="kwTournamentJoin" type="button">Tham gia giải trong phòng</button>
