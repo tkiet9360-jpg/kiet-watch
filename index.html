@@ -4763,5 +4763,40 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
  };
 })();
 </script>
+<style id="kw-chat-readable-2026">
+/* Chat dễ nhìn: tăng chữ, tương phản và khoảng cách */
+#chatPanel{animation:none!important;padding:14px!important}
+#chatPanel h3{font-size:16px!important;line-height:1.35!important;margin:3px 0 12px!important;color:#fff0bd!important;text-shadow:0 1px 3px #000!important}
+#chatPanel #messages{height: min(42vh, 420px)!important;min-height:280px!important;padding:12px!important;gap:10px!important;background:rgba(2,13,27,.88)!important;border:1px solid #8bc9e8!important;border-radius:14px!important}
+#chatPanel #messages .message{width:fit-content!important;max-width:94%!important;min-width:0!important;gap:9px!important;padding:10px 12px!important;border-radius:14px!important;font-size:16px!important;line-height:1.55!important;color:#fff!important;background:#174a68!important;border:1px solid #78b7d4!important;box-shadow:0 2px 8px #0005!important}
+#chatPanel #messages .message.mine{background:#fff0c2!important;color:#2b2110!important;border:1px solid #e9c36d!important}
+#chatPanel #messages .message small{font-size:12px!important;font-weight:800!important;color:#bdeaff!important;margin-bottom:5px!important;line-height:1.35!important}
+#chatPanel #messages .message.mine small{color:#624516!important}
+#chatPanel #messages .messageBody{min-width:0!important;flex:1!important;overflow-wrap:anywhere!important;word-break:break-word!important}
+#chatPanel #messages .messageBody>div{font-size:16px!important;line-height:1.55!important;white-space:pre-wrap!important;overflow-wrap:anywhere!important;color:inherit!important}
+#chatPanel #messages .messageActions{gap:5px!important;margin-top:9px!important}
+#chatPanel #messages .messageActions button{font-size:12px!important;line-height:1.25!important;padding:6px 9px!important;min-height:32px!important;border-radius:9px!important}
+#chatPanel #messages .messageReactions{font-size:13px!important;line-height:1.5!important}
+#chatPanel .myProfile{padding:9px!important;margin-bottom:10px!important}
+#chatPanel .profileInfo strong{font-size:14px!important}
+#chatPanel .profileInfo small{font-size:11px!important}
+#chatPanel .chatSend{gap:7px!important;padding:8px!important;margin-top:10px!important}
+#chatPanel .chatSend input{min-height:46px!important;font-size:16px!important;padding:10px 12px!important;color:#fff!important;background:#061b2b!important;border:1px solid #8bc9e8!important}
+#chatPanel .chatSend button{font-size:13px!important;min-height:42px!important;padding:8px 11px!important}
+#chatPanel #kwChatTyping{font-size:12px!important;min-height:20px!important}
+#chatPanel #kwChatReplyPreview{font-size:13px!important;line-height:1.4!important;padding:9px 11px!important}
+#chatPanel #chatReplyHint{font-size:12px!important}
+#chatPanel #notice{font-size:12px!important;line-height:1.4!important}
+#chatPanel #messages .kwChatPhoto{max-width:min(280px,70vw)!important;max-height:280px!important}
+@media(max-width:600px){
+ #chatPanel #messages{height: min(48vh, 440px)!important;min-height:300px!important}
+ #chatPanel #messages .message{max-width:98%!important;font-size:16px!important}
+ #chatPanel #messages .messageBody>div{font-size:16px!important}
+}
+@media(max-width:380px){
+ #chatPanel #messages{min-height:270px!important}
+ #chatPanel #messages .message{padding:9px!important}
+}
+</style>
 </body>
 </html>
