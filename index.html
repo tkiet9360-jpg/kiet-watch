@@ -41,7 +41,7 @@ label{font-size:11px;color:#bdeaff}
 #lobby button{width:100%}
 #roomLayout{display:grid;grid-template-columns:1.6fr 1fr;gap:7px;align-items:start}
 #playerWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
-#videoPlayer,#youtubeFrame,#websiteFrame{width:100%;height:100%;border:0;background:#000}
+#videoPlayer,#youtubeFrame,#websiteFrame,#facebookFrame{width:100%;height:100%;border:0;background:#000}
 #videoPlayer{object-fit:contain}
 #emptyPlayer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#bceaff;padding:10px}
 #emptyPlayer strong{font-size:32px}
@@ -1818,6 +1818,7 @@ header h1{font-size:20px}
 <div id="playerWrap">
 <video id="videoPlayer" class="hidden" playsinline controls></video>
 <iframe id="youtubeFrame" class="hidden" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe id="facebookFrame" class="hidden" title="Facebook video" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 <iframe id="websiteFrame" class="hidden" title="Website xem phim" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 <div id="emptyPlayer"><strong>🎥</strong><h3>KIỆT WATCH</h3><p>Đang chờ Admin chọn video...</p></div>
 </div>
@@ -1967,6 +1968,9 @@ header h1{font-size:20px}
 <label>Link YouTube</label>
 <input id="youtubeUrl" placeholder="https://www.youtube.com/watch?v=...">
 <button id="youtubeBtn" style="width:100%">Phát YouTube</button>
+<label style="display:block;margin-top:9px">Link video Facebook công khai</label>
+<input id="facebookUrl" placeholder="https://www.facebook.com/watch/?v=... hoặc https://fb.watch/...">
+<button id="facebookBtn" style="width:100%">▶️ Phát video Facebook</button>
 <label style="display:block;margin-top:9px">Link video trực tiếp MP4</label>
 <input id="directUrl" placeholder="https://example.com/video.mp4">
 <button id="directBtn" style="width:100%">Phát video trực tiếp</button>
@@ -2479,9 +2483,13 @@ if(u.pathname.startsWith("/shorts/"))return u.pathname.split("/")[2];
 return null;
 }
 
+function facebookVideoUrl(raw){
+try{const u=new URL(raw);const host=u.hostname.toLowerCase().replace(/^www\\./,"");if(host==="fb.watch"||host==="facebook.com"||host.endsWith(".facebook.com"))return u.href;return null;}catch(e){return null;}
+}
 function hidePlayers(){
 $("videoPlayer").classList.add("hidden");
 $("youtubeFrame").classList.add("hidden");
+$("facebookFrame").classList.add("hidden");
 $("websiteFrame").classList.add("hidden");
 $("openWebsiteExternalBtn")?.classList.add("hidden");
 }
@@ -2491,6 +2499,7 @@ v.pause();
 v.removeAttribute("src");
 v.load();
 $("youtubeFrame").src="about:blank";
+$("facebookFrame").src="about:blank";
 $("websiteFrame").src="about:blank";
 hidePlayers();
 $("emptyPlayer").classList.remove("hidden");
@@ -2517,6 +2526,13 @@ if(!id)return emptyPlayer("Link YouTube không hợp lệ.");
 $("youtubeFrame").src="https://www.youtube.com/embed/"+encodeURIComponent(id)+"?playsinline=1&autoplay=1&enablejsapi=1";
 $("youtubeFrame").classList.remove("hidden");
 $("playerStatus").textContent="Đang phát YouTube";
+}else if(data.type==="facebook"){
+const fbUrl=facebookVideoUrl(data.url);
+if(!fbUrl)return emptyPlayer("Link Facebook không hợp lệ.");
+$("facebookFrame").src="https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(fbUrl)+"&show_text=0&autoplay=1";
+$("facebookFrame").classList.remove("hidden");
+$("playerStatus").textContent="Đang tải video Facebook. Video phải công khai và cho phép nhúng.";
+$("openWebsiteExternalBtn")?.classList.remove("hidden");
 }else if(data.type==="website"){
 $("websiteFrame").src=data.url;
 $("websiteFrame").classList.remove("hidden");
@@ -3975,6 +3991,12 @@ if(!youtubeId(url))return say("Link YouTube không hợp lệ.");
 await setRoomVideo({type:"youtube",url,title:"YouTube"});
 say("Đã gửi YouTube cho phòng.");
 };
+$("facebookBtn").onclick=async()=>{
+const url=$("facebookUrl").value.trim();
+if(!facebookVideoUrl(url))return say("Dán link video Facebook hợp lệ (fb.watch hoặc facebook.com).");
+await setRoomVideo({type:"facebook",url,title:"Facebook Video"});
+say("Đã gửi video Facebook cho phòng. Video cần ở chế độ công khai và cho phép nhúng.");
+};
 $("directBtn").onclick=async()=>{
 const url=$("directUrl").value.trim();
 if(!/^https?:\/\//i.test(url))return say("Link video không hợp lệ.");
@@ -3986,7 +4008,7 @@ if(!/^https?:\/\//i.test(url))return say("Link website không hợp lệ.");
 await setRoomVideo({type:"website",url,title:"Website"});
 };
 $("openWebsiteExternalBtn").onclick=()=>{
-const url=currentVideo?.type==="website"?currentVideo.url:"";
+const url=(currentVideo?.type==="website"||currentVideo?.type==="facebook")?currentVideo.url:"";
 if(!/^https?:\/\//i.test(url))return say("Không có website hợp lệ để mở.");
 const opened=window.open(url,"_blank","noopener,noreferrer");
 if(!opened)say("Trình duyệt đã chặn cửa sổ mới. Hãy cho phép mở tab hoặc sao chép link website.");
