@@ -2238,7 +2238,8 @@ function say(t){$("notice").textContent=t||""}
 function lobbySay(t){$("lobbyStatus").textContent=t||""}
 function roomCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
 function avatarKey(){return "kw_avatar_"+name.trim().toLowerCase()}
-function can(permission){return userRole==="admin"||!!userPermissions[permission]}\nfunction canControlRoomVideo(){return !!isRoomOwner;}
+function can(permission){return userRole==="admin"||!!userPermissions[permission]}
+function canControlRoomVideo(){return !!isRoomOwner;}
 function updatePermissionUI(){
 $("accountLabel").textContent=authUser?.email||"Chưa đăng nhập";
 $("roleLabel").textContent=userRole==="admin"?"ADMIN":userRole==="moderator"?"QUẢN TRỊ VIÊN":"THÀNH VIÊN";$("selfLabel").classList.toggle("qtvName",userRole==="admin"||userRole==="moderator");$("selfTile").classList.toggle("kwAdminTile",userRole==="admin");
