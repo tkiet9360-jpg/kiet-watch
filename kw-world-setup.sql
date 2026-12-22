@@ -59,9 +59,12 @@ create policy kw_world_pets_read on public.kw_world_pets for select to authentic
 drop policy if exists kw_world_gifts_read on public.kw_world_gifts;
 create policy kw_world_gifts_read on public.kw_world_gifts for select to authenticated using (true);
 drop policy if exists kw_world_quizzes_read on public.kw_world_quizzes;
-create policy kw_world_quizzes_read on public.kw_world_quizzes for select to authenticated using (true);
+create policy kw_world_quizzes_read on public.kw_world_quizzes for select to authenticated using (creator_id=auth.uid());
+drop view if exists public.kw_world_quiz_public;
+create view public.kw_world_quiz_public as select id,room_code,creator_id,question,options,active,created_at from public.kw_world_quizzes;
+grant select on public.kw_world_quiz_public to authenticated;
 drop policy if exists kw_world_answers_read on public.kw_world_answers;
-create policy kw_world_answers_read on public.kw_world_answers for select to authenticated using (true);
+create policy kw_world_answers_read on public.kw_world_answers for select to authenticated using (user_id=auth.uid());
 
 create or replace function public.kw_world_action(p_action text, p_payload jsonb default '{}'::jsonb)
 returns jsonb
@@ -116,6 +119,7 @@ begin
     if v_room='' then raise exception 'Không xác định được phòng.'; end if;
     v_options:=p_payload->'options';
     if jsonb_typeof(v_options)<>'array' or jsonb_array_length(v_options) not between 2 and 4 then raise exception 'Cần từ 2 đến 4 đáp án.'; end if;
+    if (p_payload->>'correct_index')::integer<0 or (p_payload->>'correct_index')::integer>=jsonb_array_length(v_options) then raise exception 'Chọn đáp án đúng trong các đáp án đã nhập.'; end if;
     if char_length(trim(coalesce(p_payload->>'question',''))) not between 5 and 240 then raise exception 'Câu hỏi từ 5 đến 240 ký tự.'; end if;
     insert into public.kw_world_quizzes(room_code,creator_id,question,options,correct_index)
       values(v_room,v_uid,trim(p_payload->>'question'),v_options,(p_payload->>'correct_index')::integer)
