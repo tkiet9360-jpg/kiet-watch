@@ -1443,6 +1443,15 @@ a{color:#f2d58f}
 @media(prefers-reduced-motion:no-preference){.panel,.roomTop,.socialGrid>section{animation:kwRoyalReveal .35s ease both}@keyframes kwRoyalReveal{from{opacity:.86;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
 
+
+#kwLobbySettings{margin:12px 0;border:1px solid #73c9ed;background:linear-gradient(145deg,#123650ee,#081d30ee);color:#e5f6ff;border-radius:13px;padding:10px}
+#kwLobbySettings>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;font-size:13px;font-weight:900;color:#bcecff}
+#kwLobbySettings>summary::-webkit-details-marker{display:none}
+#kwLobbySettings>summary::after{content:"＋";font-size:17px;color:#8ee0ff}
+#kwLobbySettings[open]>summary::after{content:"－"}
+#kwLobbySettings>summary span{font-size:10px;font-weight:500;color:#b8d4e5;text-align:right}
+#kwLobbySettingsBody{padding-top:10px}
+#kwLobbySettingsBody>.roleTools,#kwLobbySettingsBody>#socialPanel,#kwLobbySettingsBody>#onlinePlayersPanel,#kwLobbySettingsBody>#kwFeedPanel{margin-top:10px}
 #kwRoomSettings{margin:7px 0;border:1px solid #d7ad58;background:linear-gradient(145deg,#132c40,#091a29);color:#f5e4b5}
 #kwRoomSettings>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;font-size:12px;font-weight:900;color:#ffe3a0;padding:2px}
 #kwRoomSettings>summary::-webkit-details-marker{display:none}
@@ -1480,7 +1489,10 @@ a{color:#f2d58f}
 <label>Mật khẩu</label>
 <input id="authPassword" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu">
 <button id="loginBtn" style="width:100%">ĐĂNG NHẬP</button>
-<div id="authStatus" style="font-size:11px;color:#bdeaff;margin-top:8px">Chức năng đăng ký tài khoản đang tạm đóng. Vui lòng đăng nhập bằng tài khoản đã có.</div>
+<div id="authStatus" style="font-size:11px;color:#bdeaff;margin-top:8px">Chức năng đăng ký tài k<details id="kwLobbySettings" class="panel">
+<summary>⚙️ CÀI ĐẶT SẢNH <span>Hồ sơ, thông báo, bạn bè và tiện ích</span></summary>
+<div id="kwLobbySettingsBody">
+hoản đang tạm đóng. Vui lòng đăng nhập bằng tài khoản đã có.</div>
 </section>
 
 <section id="lobby" class="panel hidden">
@@ -1531,7 +1543,9 @@ a{color:#f2d58f}
 
 <section id="kwFeedPanel" class="panel" style="margin-top:10px;border:1px solid #e7c477;background:linear-gradient(145deg,#102d48ee,#07192fee)">
  <h3 style="color:#ffe4a1;margin:2px 0 8px">📸 BẢNG TIN KIỆT WATCH</h3>
- <p style="font-size:10px;color:#bdeaff;margin:0 0 8px">Chia sẻ khoảnh khắc với tất cả thành viên đã đăng nhập.</p>
+ <p style="f
+</div>
+</details>ont-size:10px;color:#bdeaff;margin:0 0 8px">Chia sẻ khoảnh khắc với tất cả thành viên đã đăng nhập.</p>
  <textarea id="kwFeedCaption" maxlength="1000" rows="3" placeholder="Mày đang nghĩ gì? Viết chú thích cho ảnh..." style="width:100%;padding:10px;border:1px solid #ffffff40;border-radius:9px;background:#ffffff12;color:white;font:inherit"></textarea>
  <label for="kwFeedPhotos">Chọn ảnh (tối đa 5 ảnh, mỗi ảnh 5 MB)</label>
  <input id="kwFeedPhotos" type="file" accept="image/*" multiple>
