@@ -3187,6 +3187,7 @@ async function tlAction(action,payload={}){
  try{
   const {data,error}=await db.rpc("kw_tienlen_action",{p_room:String(room).toUpperCase(),p_action:action,p_payload:payload});
   if(error)throw error;
+  if(action==="play"||action==="join"||action==="leave")tlSelected.clear();
   if(data?.state){tlState=data.state;tlRender();}
   if(channel)await send("tienlen-changed",{action});
   return data;
