@@ -1,0 +1,115 @@
+/* KIET WATCH COMMERCE MODULE - additive only */
+(()=> {
+"use strict";
+const waitForDb=()=>new Promise((resolve)=>{
+ let tries=0;
+ const timer=setInterval(()=>{tries++;if(window.kwDb){clearInterval(timer);resolve(window.kwDb);}else if(tries>100)clearInterval(timer);},100);
+});
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const money=n=>new Intl.NumberFormat("vi-VN").format(Number(n)||0)+"đ";
+const statusLabel=s=>s==="paid"?"Đã thanh toán":s==="cancelled"?"Đã hủy":"Chờ chuyển khoản";
+async function start(){
+ const db=await waitForDb(); if(!db)return;
+ const style=document.createElement("style");
+ style.textContent=`
+ #kwCommerce{margin:10px 0;background:linear-gradient(145deg,#11100d,#201a0d);border:1px solid #b99238;border-radius:16px;padding:14px;color:#f9edc5;box-shadow:0 8px 24px #0005}
+ #kwCommerce h2,#kwCommerce h3{color:#f5d77b;margin:4px 0 10px}
+ #kwCommerce .kwc-muted{color:#c9bd9b;font-size:12px;line-height:1.5}
+ #kwCommerce .kwc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin:12px 0}
+ #kwCommerce .kwc-product{border:1px solid #80652a;background:#ffffff08;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:7px}
+ #kwCommerce .kwc-product strong{font-size:13px;color:#ffe39a}
+ #kwCommerce .kwc-product p{font-size:11px;color:#cfc5a9;flex:1;margin:0;line-height:1.4}
+ #kwCommerce button{background:linear-gradient(120deg,#f5d77b,#a87820);color:#211707;font-weight:900}
+ #kwCommerce .kwc-secondary{background:#ffffff18;color:#f9edc5;border:1px solid #8b713c}
+ #kwCommerce input{background:#ffffff10;border:1px solid #80652a;color:#fff}
+ #kwCommerce .kwc-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+ #kwCommerce .kwc-row>*{flex:1;min-width:120px}
+ #kwCommerce .kwc-order{border:1px solid #6e592c;border-radius:10px;padding:10px;margin:8px 0;background:#ffffff08;font-size:12px}
+ #kwCommerce .kwc-hidden{display:none!important}
+ #kwCommerce .kwc-payment{border:1px dashed #d7b65d;border-radius:12px;padding:12px;margin:10px 0;background:#0004}
+ #kwCommerce img{max-width:210px;width:100%;border-radius:8px;background:white}
+ @media(max-width:480px){#kwCommerce{padding:10px}#kwCommerce .kwc-grid{grid-template-columns:1fr 1fr}}
+ `;
+ document.head.appendChild(style);
+ const root=document.createElement("section");root.id="kwCommerce";root.className="panel";
+ root.innerHTML=`
+ <div class="kwc-row"><div><h2>👑 KIỆT WATCH • CỬA HÀNG</h2><div class="kwc-muted">VIP thành viên • Vật phẩm hồ sơ • Nâng cấp máy chủ</div></div><button id="kwcRefresh" class="kwc-secondary" type="button">↻ Làm mới</button></div>
+ <div id="kwcStatus" class="kwc-muted" style="margin:8px 0">Đang tải cửa hàng…</div>
+ <div id="kwcProducts" class="kwc-grid"></div>
+ <div id="kwcPayment" class="kwc-payment kwc-hidden"></div>
+ <h3>🧾 Đơn hàng của tao</h3><div id="kwcMyOrders" class="kwc-muted">Đang tải…</div>
+ <section id="kwcAdmin" class="kwc-hidden" style="border-top:1px solid #80652a;margin-top:14px;padding-top:12px">
+  <h3>🛡️ Quản lý thương mại QTV</h3>
+  <p class="kwc-muted">Cấu hình tài khoản nhận chuyển khoản. Chỉ nhập tài khoản ngân hàng của KIỆT WATCH.</p>
+  <div class="kwc-row"><input id="kwcBankCode" placeholder="Mã ngân hàng VietQR, ví dụ MB"><input id="kwcBankName" placeholder="Tên ngân hàng"></div>
+  <div class="kwc-row"><input id="kwcAccountNo" placeholder="Số tài khoản nhận tiền"><input id="kwcAccountName" placeholder="Tên chủ tài khoản"></div>
+  <button id="kwcSaveBank" type="button">Lưu thông tin ngân hàng</button>
+  <h3 style="margin-top:14px">📥 Đơn chờ xác nhận</h3><div id="kwcPending" class="kwc-muted">Đang tải…</div>
+ </section>`;
+ const main=document.querySelector("main");
+ const auth=document.getElementById("authPanel");
+ if(main&&auth)auth.insertAdjacentElement("afterend",root);else document.body.appendChild(root);
+ const $=id=>root.querySelector("#"+id);
+ let currentUser=null,products=[],selected=null;
+ function msg(t){$("kwcStatus").textContent=t;}
+ async function refresh(){
+  const {data:{user},error}=await db.auth.getUser();
+  currentUser=user||null;
+  root.classList.toggle("kwc-hidden",!currentUser);
+  if(!currentUser){msg("Đăng nhập để xem cửa hàng và đơn hàng.");return;}
+  const [p,o,r,settings,role]=await Promise.all([
+   db.from("kw_commerce_products").select("id,slug,title,description,category,price_vnd,duration_days").eq("active",true).order("price_vnd"),
+   db.from("kw_commerce_orders").select("id,order_code,status,total_vnd,transfer_content,created_at").order("created_at",{ascending:false}).limit(20),
+   db.from("kw_commerce_entitlements").select("title,category,expires_at,created_at").order("created_at",{ascending:false}).limit(20),
+   db.from("kw_commerce_settings").select("bank_code,bank_name,account_number,account_name").eq("id",1).maybeSingle(),
+   db.from("kw_user_roles").select("role").eq("user_id",currentUser.id).maybeSingle()
+  ]);
+  if(p.error){msg("Chưa cài dữ liệu cửa hàng. QTV cần chạy file SQL thương mại trong Supabase.");$("kwcProducts").innerHTML="";return;}
+  products=p.data||[];
+  $("kwcProducts").innerHTML=products.map(x=>`<article class="kwc-product"><strong>${esc(x.title)}</strong><p>${esc(x.description)}</p><b>${money(x.price_vnd)}</b><button type="button" data-buy="${esc(x.slug)}">Mua ngay</button></article>`).join("")||"Chưa có sản phẩm.";
+  $("kwcMyOrders").innerHTML=(o.data||[]).map(x=>`<div class="kwc-order"><b>${esc(x.order_code)}</b> • ${money(x.total_vnd)}<br>${esc(statusLabel(x.status))} • ${new Date(x.created_at).toLocaleString("vi-VN")}<br><span class="kwc-muted">${esc(x.transfer_content)}</span>${x.status==="pending"?`<br><button class="kwc-secondary" data-pay="${esc(x.id)}">Xem hướng dẫn chuyển khoản</button>`:""}</div>`).join("")||"Chưa có đơn hàng.";
+  const isAdmin=role.data?.role==="admin";
+  $("kwcAdmin").classList.toggle("kwc-hidden",!isAdmin);
+  if(isAdmin){
+   if(settings.data){$("kwcBankCode").value=settings.data.bank_code||"";$("kwcBankName").value=settings.data.bank_name||"";$("kwcAccountNo").value=settings.data.account_number||"";$("kwcAccountName").value=settings.data.account_name||"";}
+   const pending=await db.from("kw_commerce_orders").select("id,order_code,user_id,total_vnd,transfer_content,created_at").eq("status","pending").order("created_at",{ascending:true}).limit(50);
+   $("kwcPending").innerHTML=(pending.data||[]).map(x=>`<div class="kwc-order"><b>${esc(x.order_code)}</b><br>${money(x.total_vnd)} • UID: <small>${esc(x.user_id)}</small><br><span class="kwc-muted">${esc(x.transfer_content)}</span><br><button data-confirm="${esc(x.id)}">Xác nhận đã nhận tiền</button> <button class="kwc-secondary" data-cancel="${esc(x.id)}">Hủy đơn</button></div>`).join("")||"Không có đơn chờ.";
+  }
+  msg("Cửa hàng đã tải. Chọn sản phẩm để tạo đơn chuyển khoản ngân hàng.");
+ }
+ function showPayment(order){
+  const qr=order.bank_code&&order.account_number?"https://img.vietqr.io/image/"+encodeURIComponent(order.bank_code)+"-"+encodeURIComponent(order.account_number)+"-compact2.png?amount="+order.total_vnd+"&addInfo="+encodeURIComponent(order.transfer_content)+"&accountName="+encodeURIComponent(order.account_name):"";
+  $("kwcPayment").classList.remove("kwc-hidden");
+  $("kwcPayment").innerHTML=`<h3>🏦 Hướng dẫn chuyển khoản</h3><b>Mã đơn: ${esc(order.order_code)}</b><p>Số tiền: <b>${money(order.total_vnd)}</b></p><p>Ngân hàng: ${esc(order.bank_name)}<br>Chủ tài khoản: ${esc(order.account_name)}<br>Số tài khoản: <b>${esc(order.account_number)}</b></p><p>Nội dung chuyển khoản (bắt buộc): <b>${esc(order.transfer_content)}</b></p>${qr?`<img alt="Mã QR chuyển khoản" src="${qr}">`:""}<p class="kwc-muted">Sau khi chuyển khoản, QTV kiểm tra sao kê và xác nhận. Không gửi mật khẩu hoặc mã OTP cho bất kỳ ai.</p><button id="kwcCopyTransfer" type="button">Sao chép nội dung chuyển khoản</button></div>`;
+  $("kwcCopyTransfer").onclick=()=>navigator.clipboard?.writeText(order.transfer_content).then(()=>msg("Đã sao chép nội dung chuyển khoản.")).catch(()=>msg("Không sao chép được; hãy chọn và sao chép thủ công."));
+ }
+ root.addEventListener("click",async e=>{
+  const buy=e.target.closest("[data-buy]");
+  if(buy){
+   const slug=buy.dataset.buy;
+   if(!currentUser){msg("Vui lòng đăng nhập.");return;}
+   const {data,error}=await db.rpc("kw_commerce_create_order",{p_items:[{slug,quantity:1}],p_buyer_note:""});
+   if(error){msg(error.message);return;}
+   selected=data;showPayment(data);await refresh();showPayment(data);return;
+  }
+  const pay=e.target.closest("[data-pay]");
+  if(pay){
+   const {data,error}=await db.from("kw_commerce_orders").select("order_code,total_vnd,transfer_content,bank_code_snapshot,bank_name_snapshot,account_number_snapshot,account_name_snapshot").eq("id",pay.dataset.pay).single();
+   if(error){msg(error.message);return;}
+   showPayment({order_code:data.order_code,total_vnd:data.total_vnd,transfer_content:data.transfer_content,bank_code:data.bank_code_snapshot,bank_name:data.bank_name_snapshot,account_number:data.account_number_snapshot,account_name:data.account_name_snapshot});return;
+  }
+  const confirm=e.target.closest("[data-confirm]");
+  if(confirm){confirm.disabled=true;const {error}=await db.rpc("kw_commerce_admin_confirm_order",{p_order_id:confirm.dataset.confirm});msg(error?error.message:"Đã xác nhận đơn và cấp quyền lợi.");await refresh();return;}
+  const cancel=e.target.closest("[data-cancel]");
+  if(cancel){cancel.disabled=true;const {error}=await db.rpc("kw_commerce_admin_cancel_order",{p_order_id:cancel.dataset.cancel});msg(error?error.message:"Đã hủy đơn.");await refresh();return;}
+ });
+ $("kwcRefresh").onclick=refresh;
+ $("kwcSaveBank").onclick=async()=>{
+  const {error}=await db.rpc("kw_commerce_admin_update_bank",{p_bank_code:$("kwcBankCode").value,p_bank_name:$("kwcBankName").value,p_account_number:$("kwcAccountNo").value,p_account_name:$("kwcAccountName").value});
+  msg(error?error.message:"Đã lưu cấu hình ngân hàng.");if(!error)await refresh();
+ };
+ db.auth.onAuthStateChange(()=>setTimeout(refresh,250));
+ await refresh();
+}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
