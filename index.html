@@ -4820,5 +4820,32 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #chatPanel #messages .message.mine small{color:#bdeaff!important}
 #chatPanel #messages .message:last-child{border-bottom:0!important}
 </style>
+
+<style id="kw-chat-only-delete-2026">
+/* Chỉ giữ lại nút Xóa trong thao tác tin nhắn */
+#chatPanel #messages .messageActions button:not(.kwRecallBtn){display:none!important}
+#chatPanel #kwChatTyping,#chatPanel #kwChatReplyPreview{display:none!important}
+#chatPanel #messages .messageActions{display:flex!important}
+#chatPanel #messages .messageActions .kwRecallBtn{display:inline-flex!important}
+</style>
+<script id="kw-chat-only-delete-runtime">
+(()=>{
+ const root=document.getElementById("messages");
+ if(!root)return;
+ const clean=()=>{
+  root.querySelectorAll(".messageActions").forEach(actions=>{
+   actions.querySelectorAll("button").forEach(button=>{
+    const keep=button.classList.contains("kwRecallBtn")||/thu hồi|xóa/i.test(button.textContent||"");
+    if(!keep)button.remove();
+   });
+   const del=actions.querySelector(".kwRecallBtn");
+   if(del)del.textContent="🗑️ Xóa";
+  });
+ };
+ clean();
+ new MutationObserver(clean).observe(root,{childList:true,subtree:true});
+})();
+</script>
+
 </body>
 </html>
