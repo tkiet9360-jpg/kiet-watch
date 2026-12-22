@@ -114,6 +114,7 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
    <label>Thời hạn (ngày; để trống = vĩnh viễn)</label><input id="kwcAdminDuration" type="number" min="1" max="3650" placeholder="30">
    <button id="kwcAdminSaveProduct" type="button">💾 Lưu / cập nhật sản phẩm</button>
    <div id="kwcAdminProductList" class="kwc-muted">Đang tải sản phẩm…</div>
+   <h3>🧾 Danh sách quyền đã cấp</h3><div id="kwcAdminEntitlements" class="kwc-muted">Đang tải quyền…</div>
    <h3>🎟️ Cấp quyền thủ công</h3>
    <input id="kwcAdminTargetUid" placeholder="UID Supabase người nhận">
    <select id="kwcAdminGrantSlug"></select>
@@ -191,7 +192,7 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
   const [p,o,r,settings,role]=await Promise.all([
    db.from("kw_commerce_products").select("id,slug,title,description,category,price_vnd,duration_days,active").order("price_vnd"),
    db.from("kw_commerce_orders").select("id,order_code,status,total_vnd,transfer_content,created_at").order("created_at",{ascending:false}).limit(20),
-   db.from("kw_commerce_entitlements").select("id,title,category,product_slug,starts_at,expires_at,created_at,revoked_at").order("created_at",{ascending:false}).limit(100),
+   db.from("kw_commerce_entitlements").select("id,user_id,title,category,product_slug,starts_at,expires_at,created_at,revoked_at").order("created_at",{ascending:false}).limit(100),
    db.from("kw_commerce_settings").select("bank_code,bank_name,account_number,account_name").eq("id",1).maybeSingle(),
    db.from("kw_user_roles").select("role").eq("user_id",currentUser.id).maybeSingle()
   ]);
@@ -219,6 +220,7 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
   if(isAdmin){
    $("kwcAdminProductList").innerHTML=products.map(x=>`<div class="kwc-admin-product"><span><b>${esc(x.title)}</b><br><small>${esc(x.slug)} • ${money(x.price_vnd)} • ${x.active?"Đang bán":"Đã tắt"}</small></span><button class="kwc-secondary" type="button" data-product-toggle="${esc(x.slug)}" data-active="${x.active?"1":"0"}">${x.active?"Tắt bán":"Bật bán"}</button></div>`).join("")||"Chưa có sản phẩm.";
    $("kwcAdminGrantSlug").innerHTML=products.map(x=>`<option value="${esc(x.slug)}">${esc(x.title)} (${esc(x.slug)})</option>`).join("");
+   $("kwcAdminEntitlements").innerHTML=(r.data||[]).filter(x=>!x.revoked_at).map(x=>`<div class="kwc-admin-product"><span><b>${esc(x.title)}</b><br><small>UID: ${esc(x.user_id)} • ${x.expires_at?"Hết hạn "+new Date(x.expires_at).toLocaleDateString("vi-VN"):"Vĩnh viễn"}</small></span><button class="kwc-secondary" type="button" data-revoke-entitlement="${esc(x.id)}">Thu hồi</button></div>`).join("")||"Không có quyền đang hoạt động.";
   }
   msg("Cửa hàng đã tải. Chọn sản phẩm để tạo đơn chuyển khoản ngân hàng.");
  }
@@ -229,6 +231,13 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
   $("kwcCopyTransfer").onclick=()=>navigator.clipboard?.writeText(order.transfer_content).then(()=>msg("Đã sao chép nội dung chuyển khoản.")).catch(()=>msg("Không sao chép được; hãy chọn và sao chép thủ công."));
  }
  root.addEventListener("click",async e=>{
+  const revokeEntitlement=e.target.closest("[data-revoke-entitlement]");
+  if(revokeEntitlement){
+   if(!confirm("Thu hồi quyền lợi này ngay lập tức?"))return;
+   revokeEntitlement.disabled=true;
+   const {error}=await db.rpc("kw_commerce_admin_revoke_entitlement",{p_entitlement_id:revokeEntitlement.dataset.revokeEntitlement});
+   msg(error?error.message:"Đã thu hồi quyền lợi.");await refresh();return;
+  }
   const productToggle=e.target.closest("[data-product-toggle]");
   if(productToggle){productToggle.disabled=true;const {error}=await db.rpc("kw_commerce_admin_set_product_active",{p_slug:productToggle.dataset.productToggle,p_active:productToggle.dataset.active!=="1"});msg(error?error.message:"Đã cập nhật trạng thái sản phẩm.");await refresh();return;}
   const buy=e.target.closest("[data-buy]");
