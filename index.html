@@ -2484,7 +2484,15 @@ return null;
 }
 
 function facebookVideoUrl(raw){
-try{const u=new URL(raw);const host=u.hostname.toLowerCase().replace(/^www\\./,"");if(host==="fb.watch"||host==="facebook.com"||host.endsWith(".facebook.com"))return u.href;return null;}catch(e){return null;}
+try{
+ const u=new URL(String(raw||"").trim());
+ const host=u.hostname.toLowerCase().replace(/^www\./,"");
+ if(host!=="fb.watch"&&host!=="facebook.com"&&!host.endsWith(".facebook.com"))return null;
+ if(u.protocol!=="https:"&&u.protocol!=="http:")return null;
+ if(host!=="fb.watch")u.hostname="www.facebook.com";
+ ["mibextid","__tn__","ref","refsrc","acontext"].forEach(k=>u.searchParams.delete(k));
+ return u.href;
+}catch(e){return null;}
 }
 function hidePlayers(){
 $("videoPlayer").classList.add("hidden");
@@ -2529,15 +2537,18 @@ $("playerStatus").textContent="Đang phát YouTube";
 }else if(data.type==="facebook"){
 const fbUrl=facebookVideoUrl(data.url);
 if(!fbUrl)return emptyPlayer("Link Facebook không hợp lệ.");
-$("facebookFrame").src="https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(fbUrl)+"&show_text=0&autoplay=1";
+const embed="https://www.facebook.com/plugins/video.php?href="+encodeURIComponent(fbUrl)+"&show_text=0&width=560";
+$("facebookFrame").src=embed;
 $("facebookFrame").classList.remove("hidden");
-$("playerStatus").textContent="Đang tải video Facebook. Video phải công khai và cho phép nhúng.";
-$("openWebsiteExternalBtn")?.classList.remove("hidden");
+$("playerStatus").textContent="Đang thử tải video Facebook. Nếu Facebook báo không khả dụng trong khung này, hãy mở video trực tiếp bằng nút bên dưới.";
+const externalBtn=$("openWebsiteExternalBtn");
+if(externalBtn){externalBtn.textContent="↗ MỞ VIDEO TRÊN FACEBOOK";externalBtn.classList.remove("hidden");}
 }else if(data.type==="website"){
 $("websiteFrame").src=data.url;
 $("websiteFrame").classList.remove("hidden");
-$("openWebsiteExternalBtn")?.classList.remove("hidden");
-$("playerStatus").textContent="Đang thử mở website trong phòng. Nếu khung trống hoặc báo bị từ chối, hãy chọn MỞ WEBSITE BẰNG TRÌNH DUYỆT.";
+const externalBtn=$("openWebsiteExternalBtn");
+if(externalBtn){externalBtn.textContent="🌐 MỞ WEBSITE BẰNG TRÌNH DUYỆT";externalBtn.classList.remove("hidden");}
+$("playerStatus").textContent="Đang thử mở website trong phòng. Nếu khung trống hoặc báo bị từ chối, hãy mở bằng trình duyệt.";
 }
 }
 
@@ -4009,10 +4020,10 @@ await setRoomVideo({type:"website",url,title:"Website"});
 };
 $("openWebsiteExternalBtn").onclick=()=>{
 const url=(currentVideo?.type==="website"||currentVideo?.type==="facebook")?currentVideo.url:"";
-if(!/^https?:\/\//i.test(url))return say("Không có website hợp lệ để mở.");
+if(!/^https?:\/\//i.test(url))return say("Không có link hợp lệ để mở.");
 const opened=window.open(url,"_blank","noopener,noreferrer");
 if(!opened)say("Trình duyệt đã chặn cửa sổ mới. Hãy cho phép mở tab hoặc sao chép link website.");
-else say("Đã yêu cầu mở website trong tab mới. Việc phát và đồng bộ bên ngoài KIỆT WATCH tùy website hỗ trợ.");
+else say(currentVideo?.type==="facebook"?"Đã mở link Facebook trong tab mới. Hãy đăng nhập Facebook nếu được yêu cầu.":"Đã mở website trong tab mới. Việc phát và đồng bộ bên ngoài KIỆT WATCH tùy website hỗ trợ.");
 };
 $("clearBtn").onclick=async()=>{
 if(!can("video"))return;
