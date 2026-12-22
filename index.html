@@ -1443,6 +1443,15 @@ a{color:#f2d58f}
 @media(prefers-reduced-motion:no-preference){.panel,.roomTop,.socialGrid>section{animation:kwRoyalReveal .35s ease both}@keyframes kwRoyalReveal{from{opacity:.86;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
 
+#kwRoomSettings{margin:7px 0;border:1px solid #d7ad58;background:linear-gradient(145deg,#132c40,#091a29);color:#f5e4b5}
+#kwRoomSettings>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;font-size:12px;font-weight:900;color:#ffe3a0;padding:2px}
+#kwRoomSettings>summary::-webkit-details-marker{display:none}
+#kwRoomSettings>summary::after{content:"＋";font-size:16px;color:#ffd875}
+#kwRoomSettings[open]>summary::after{content:"－"}
+#kwRoomSettings>summary span{font-size:9px;font-weight:500;color:#b9cfe0;text-align:right}
+#kwRoomSettingsBody{padding-top:8px}
+#kwRoomSettingsBody .kwRoomSettingsActions{display:flex;flex-wrap:wrap;gap:6px;margin:7px 0 2px}
+#kwRoomSettingsBody .kwRoomSettingsActions button{flex:1;min-width:115px;padding:8px}
 #kwVipRoomBar{margin:7px 0;padding:11px;border:1px solid #ffe08a;border-radius:12px;background:linear-gradient(120deg,#38270b,#171006);color:#ffe9a8;font-size:12px;font-weight:900;box-shadow:0 0 16px #e6b64b33}
 #kwVipRoomBar small{display:block;margin-top:4px;color:#e5c982;font-size:10px;font-weight:500}
 #kwVipPins{border:1px solid #d8ad50;background:linear-gradient(145deg,#241b0b,#0c1722)}
@@ -1538,9 +1547,18 @@ a{color:#f2d58f}
 <div id="roomPresence" aria-live="polite">🟢 Đang kết nối • 1 người</div><div id="networkStatus" class="networkOnline">🌐 Có mạng</div><button id="copyRoomLinkBtn" type="button">🔗 Chia sẻ phòng</button>
 <button id="leaveBtn">Rời phòng</button>
 </div>
+<details id="kwRoomSettings" class="panel">
+<summary>⚙️ CÀI ĐẶT PHÒNG <span>Tiện ích, sticker và tin nhắn ghim</span></summary>
+<div id="kwRoomSettingsBody">
 <section id="kwVipRoomBar" class="hidden" aria-live="polite">👑 KIỆT WATCH VIP ROOM
 <small>Toàn bộ thành viên trong phòng được dùng giao diện hoàng gia, huy hiệu VIP, sticker mở rộng và ghim tối đa 3 tin nhắn.</small></section>
 <section class="panel hidden" id="kwVipPins"><h3>📌 TIN NHẮN ĐƯỢC GHIM • VIP ROOM</h3><div id="kwVipPinsList" class="socialList">Đang tải...</div></section>
+<div class="chatExtras kwRoomSettingsActions">
+<button id="chatStickerBtn" type="button">✨ Gửi sticker</button>
+<button id="chatCancelReplyBtn" type="button">Hủy trả lời</button>
+</div>
+</div>
+</details>
 
 <section class="panel" id="roomInvitePanel"><h3>✉️ MỜI BẠN VÀO PHÒNG</h3><input id="roomInviteUid" placeholder="UID Supabase của bạn bè"><button id="sendRoomInviteBtn" type="button">GỬI LỜI MỜI VÀO PHÒNG</button></section>
 <section id="caroPanel">
@@ -1784,10 +1802,7 @@ a{color:#f2d58f}
 <input id="avatarInput" type="file" accept="image/*">
 </div>
 <div id="chatReplyHint" class="chatReplyHint hidden"></div>
-<div class="chatExtras">
-<button id="chatStickerBtn" type="button">✨ Gửi sticker</button>
-<button id="chatCancelReplyBtn" type="button">Hủy trả lời</button>
-</div>
+
 <div id="messages"></div>
 <div id="chatModTools" class="hidden" style="margin:6px 0"><button id="clearChatBtn" style="background:#ffd0d0;color:#401010;width:100%">🧹 XÓA TIN NHẮN TRONG PHÒNG</button></div>
 <div class="chatSend">
