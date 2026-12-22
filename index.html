@@ -2973,6 +2973,7 @@ if(!roomMembers.size){list.textContent="Chưa có danh sách thành viên.";retu
 for(const [id,memberName] of roomMembers){
 const row=document.createElement("div");
 row.className="memberRow";
+row.dataset.userId=id;
 const label=document.createElement("span");
 label.textContent=memberName+(id===localId?" (Bạn)":"");
 row.appendChild(label);
@@ -2992,6 +2993,7 @@ row.appendChild(btn);
 }
 list.appendChild(row);
 }
+if(typeof window.kwLoadMemberBadges==="function")window.kwLoadMemberBadges([...roomMembers.keys()]);
 }
 $("clearChatBtn").onclick=async()=>{
 if(!can("chat"))return say("Không có quyền quản lý chat.");
@@ -4242,7 +4244,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <script src="./kw-feed.js?v=8"></script>
 <script src="./kw-dm.js?v=1"></script>
 <script src="./kw-world.js?v=1"></script>
-<script src="./kw-commerce.js?v=5"></script>
+<script src="./kw-commerce.js?v=6"></script>
 
 <style id="kw-admin-rgb-fast-flash">
 /* ADMIN RGB: bold, fast, continuously cycling seven saturated colors */
