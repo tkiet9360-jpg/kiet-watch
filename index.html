@@ -1885,6 +1885,7 @@ header h1{font-size:20px}
 <button id="cameraBtn">📷 BẬT CAMERA</button>
 <button id="micBtn">🎙️ BẬT MICRO</button>
 <button id="screenBtn" style="background:linear-gradient(120deg,#b9a2ff,#8b79ed)">📱 CHIA SẺ MÀN HÌNH</button>
+<select id="kwScreenQuality" aria-label="Chất lượng chia sẻ màn hình"><option value="720">Live màn hình 720p</option><option value="1080" selected>Live màn hình 1080p</option></select>
 </div>
 <div class="mediaDeviceRow">
 <select id="cameraDeviceSelect" aria-label="Chọn camera"><option value="">Camera mặc định</option></select>
@@ -1925,7 +1926,7 @@ header h1{font-size:20px}
   <label class="kwPrivacyToggle"><input type="checkbox" id="kwNoiseSuppress" checked> Lọc tiếng ồn</label>
   <label class="kwPrivacyToggle"><input type="checkbox" id="kwEchoCancel" checked> Khử tiếng vọng</label>
   <label class="kwPrivacyToggle"><input type="checkbox" id="kwAutoGain" checked> Tự cân bằng âm lượng</label>
-  <button id="kwMicTest">🎧 Kiểm tra micro</button><div class="kwMeter"><i id="kwMicMeter"></i></div><div class="kwUpgradeStatus" id="kwMicStatus">Bật micro rồi nói để kiểm tra âm thanh.</div>
+  <button id="kwMicTest">🎧 Kiểm tra micro</button><button id="kwApplyMic">Áp dụng bộ lọc micro</button><div class="kwMeter"><i id="kwMicMeter"></i></div><div class="kwUpgradeStatus" id="kwMicStatus">Bật micro rồi nói để kiểm tra âm thanh.</div>
  </div>
  <div class="kwUpgradeCard"><h4>👥 PHÒNG GỌI NHÓM</h4>
   <button id="kwGridView">▦ Xem dạng lưới</button><button id="kwSpeakerView">🔊 Loa chính</button>
@@ -3019,12 +3020,26 @@ finally{peerRestarting.delete(id);}
 
 async function startScreenShare(){
 if(!navigator.mediaDevices?.getDisplayMedia){
-return say("Trình duyệt chưa hỗ trợ chia sẻ màn hình. Hãy thử Safari trên iOS 27.");
+return say("Trình duyệt/thiết bị này chưa hỗ trợ chia sẻ màn hình. Trên iPhone, hãy thử Safari và kiểm tra hỗ trợ iOS.");
 }
 try{
-const stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+/* Chế độ LIVE ưu tiên màn hình: tắt camera trước, không phát đồng thời camera + màn hình. */
+if(cameraOn)await stopCamera();
+const quality=Number(document.getElementById("kwScreenQuality")?.value||1080);
+let stream;
+try{
+stream=await navigator.mediaDevices.getDisplayMedia({
+video:{width:{ideal:quality===1080?1920:1280},height:{ideal:quality===1080?1080:720},frameRate:{ideal:30,max:30}},
+audio:false
+});
+}catch(firstError){
+console.warn("Không nhận được cấu hình LIVE nâng cao, thử mặc định:",firstError);
+stream=await navigator.mediaDevices.getDisplayMedia({video:true,audio:false});
+}
 const track=stream.getVideoTracks()[0];
 if(!track)throw new Error("Không nhận được hình ảnh màn hình.");
+try{track.contentHint="detail";}catch(_){}
+try{await track.applyConstraints({frameRate:{ideal:30,max:30}});}catch(e){console.warn("Thiết bị không nhận cấu hình khung hình LIVE:",e);}
 screenStream=stream;
 screenSharing=true;
 track.onended=()=>{if(screenSharing)stopScreenShare(true);};
@@ -3033,13 +3048,13 @@ await updatePeerTracks();
 updateCameraUI();
 await send("screen-state",{from:localId,name,active:true});
 setMemberLive(localId,true,name);
-say("📱 Đang chia sẻ màn hình cho các thành viên đã kết nối.");
+say("📱 Đang LIVE màn hình "+quality+"p. Camera không phát cùng lúc; micro vẫn hoạt động.");
 }catch(e){
 console.error("Screen share:",e);
 if(e.name==="NotAllowedError"||e.name==="AbortError"){
 say("Đã hủy hoặc chưa cấp quyền chia sẻ màn hình.");
 }else{
-say("Không thể chia sẻ màn hình: "+(e.message||"Hãy thử Safari trên iOS 27."));
+say("Không thể LIVE màn hình: "+(e.message||"Thiết bị hoặc trình duyệt không hỗ trợ."));
 }
 }
 }
@@ -4216,6 +4231,10 @@ $q("kwApplyCamera").onclick=async()=>{applyMirror();if(cameraOn){await stopCamer
 $q("kwCameraQuality").onchange=()=>{if($q("kwCameraSaver").checked)$q("kwCameraSaver").checked=false;};
 $q("kwCameraMirror").onchange=applyMirror;
 $q("kwCameraSaver").onchange=()=>{if($q("kwCameraSaver").checked)$q("kwCameraQuality").value="360";};
+$q("kwApplyMic").onclick=async()=>{
+ if(micOn){await stopMic();await startMic();}
+ proMsg("kwMicStatus","Đã áp dụng lọc tiếng ồn, khử tiếng vọng và tự cân bằng âm lượng theo thiết lập hiện tại.");
+};
 let kwMicTestTimer=null;
 $q("kwMicTest").onclick=async()=>{
  const status=$q("kwMicStatus"),meter=$q("kwMicMeter"),button=$q("kwMicTest");
