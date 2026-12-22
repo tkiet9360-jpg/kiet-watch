@@ -1475,6 +1475,7 @@ a{color:#f2d58f}
 #kwRoomSettingsBody .kwRoomSettingsActions button{flex:1;min-width:115px;padding:8px}
 #kwVipRoomBar{margin:7px 0;padding:11px;border:1px solid #ffe08a;border-radius:12px;background:linear-gradient(120deg,#38270b,#171006);color:#ffe9a8;font-size:12px;font-weight:900;box-shadow:0 0 16px #e6b64b33}
 #kwVipRoomBar small{display:block;margin-top:4px;color:#e5c982;font-size:10px;font-weight:500}
+#kwVipRoomState{margin-top:7px;font-size:10px;color:#fff0bd;font-weight:800}#kwVipOwnerTools{border:1px solid #d8ad50;background:linear-gradient(145deg,#241b0b,#0c1722)}#kwVipOwnerTools h3{color:#ffe09a}#kwVipOwnerTools button{width:100%;background:linear-gradient(120deg,#ffe9a0,#d49a32);color:#281a05}#kwVipRoomBar.kwVipEntrance{animation:kwVipRoomEntrance 1.1s ease-out}@keyframes kwVipRoomEntrance{0%{opacity:0;transform:translateY(12px) scale(.97);box-shadow:0 0 0 #e6b64b00}45%{box-shadow:0 0 30px #ffd45c99}100%{opacity:1;transform:none;box-shadow:0 0 16px #e6b64b33}}
 #kwVipPins{border:1px solid #d8ad50;background:linear-gradient(145deg,#241b0b,#0c1722)}
 #kwVipPins h3{color:#ffe09a}
 .kwVipPin{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:7px;margin:5px 0;border:1px solid #d8ad5066;border-radius:9px;background:#ffffff08;font-size:11px}
@@ -1730,7 +1731,8 @@ header h1{font-size:20px}
 <summary>⚙️ CÀI ĐẶT PHÒNG <span>Tiện ích, sticker và tin nhắn ghim</span></summary>
 <div id="kwRoomSettingsBody">
 <section id="kwVipRoomBar" class="hidden" aria-live="polite">👑 KIỆT WATCH VIP ROOM
-<small>Toàn bộ thành viên trong phòng được dùng giao diện hoàng gia, huy hiệu VIP, sticker mở rộng và ghim tối đa 3 tin nhắn.</small></section>
+<small>Hiệu ứng vào phòng • giao diện hoàng gia • huy hiệu VIP • sticker mở rộng • ghim tối đa 3 tin nhắn.</small><div id="kwVipRoomState" class="kwVipRoomState">🔓 Phòng đang mở</div></section>
+<section class="panel hidden" id="kwVipOwnerTools"><h3>👑 ĐIỀU KHIỂN CHỦ PHÒNG VIP</h3><p id="kwVipOwnerHint" class="socialHint">Chỉ chủ phòng mới thay đổi trạng thái khóa phòng.</p><button id="kwVipLockBtn" type="button">🔒 KHÓA PHÒNG</button></section>
 <section class="panel hidden" id="kwVipPins"><h3>📌 TIN NHẮN ĐƯỢC GHIM • VIP ROOM</h3><div id="kwVipPinsList" class="socialList">Đang tải...</div></section>
 <div class="chatExtras kwRoomSettingsActions">
 <button id="chatStickerBtn" type="button">✨ Gửi sticker</button>
@@ -2467,7 +2469,24 @@ return false;
 
 let pendingReply="";
 const chatReactions=new Map();
-let isVipRoom=false;
+let isVipRoom=false,isVipRoomOwner=false,isVipRoomLocked=false;
+async function refreshVipRoomControls(){
+ const tools=$("kwVipOwnerTools"),state=$("kwVipRoomState"),button=$("kwVipLockBtn");
+ if(!isVipRoom){tools?.classList.add("hidden");return;}
+ if(state)state.textContent=isVipRoomLocked?"🔒 Phòng đang khóa • Người mới không thể tham gia":"🔓 Phòng đang mở • Thành viên VIP có thể tham gia";
+ tools?.classList.toggle("hidden",!isVipRoomOwner);
+ if(button)button.textContent=isVipRoomLocked?"🔓 MỞ KHÓA PHÒNG":"🔒 KHÓA PHÒNG";
+}
+$("kwVipLockBtn").onclick=async()=>{
+ if(!isVipRoom||!isVipRoomOwner||!room)return say("Chỉ chủ phòng VIP mới được khóa/mở khóa.");
+ const next=!isVipRoomLocked,button=$("kwVipLockBtn");button.disabled=true;
+ try{
+  const {data,error}=await db.rpc("kw_room_set_lock",{p_code:room,p_locked:next});
+  if(error)throw error;if(!data?.ok)throw new Error("Máy chủ chưa xác nhận thay đổi.");
+  isVipRoomLocked=next;await refreshVipRoomControls();say(next?"🔒 Đã khóa phòng VIP. Người mới sẽ không thể vào.":"🔓 Đã mở khóa phòng VIP.");
+ }catch(e){say("Không đổi được trạng thái phòng: "+(e.message||e));}
+ finally{button.disabled=false;}
+};
 async function loadVipRoomPins(){
  const panel=$("kwVipPins"),list=$("kwVipPinsList");
  if(!panel||!list)return;
@@ -3572,6 +3591,8 @@ if(mode!=="created"){
 const {data:roomPerks,error:roomPerksError}=await db.rpc("kw_room_get_perks",{p_code:code});
 if(roomPerksError)throw roomPerksError;
 isVipRoom=!!roomPerks?.is_vip;
+isVipRoomOwner=!!roomPerks?.is_owner;
+isVipRoomLocked=!!roomPerks?.is_locked;
 document.body.classList.toggle("kwVipRoomActive",isVipRoom);
 room=code;
 admin=(userRole==="admin"||can("video"));
@@ -3584,7 +3605,8 @@ $("selfTile").classList.toggle("qtvTile",userRole==="admin"||userRole==="moderat
 $("roomCode").textContent=code;
 $("kwVipRoomBar").classList.toggle("hidden",!isVipRoom);
 $("kwVipPins").classList.toggle("hidden",!isVipRoom);
-if(isVipRoom)await loadVipRoomPins();
+$("kwVipOwnerTools").classList.toggle("hidden",!isVipRoom||!isVipRoomOwner);
+if(isVipRoom){$("kwVipRoomBar").classList.remove("kwVipEntrance");void $("kwVipRoomBar").offsetWidth;$("kwVipRoomBar").classList.add("kwVipEntrance");await refreshVipRoomControls();await loadVipRoomPins();}
 $("lobby").classList.add("hidden");
 $("roomSection").classList.remove("hidden");
 $("adminPanel").classList.toggle("hidden",!can("video"));
@@ -3782,7 +3804,8 @@ channel=null;
 if(roomHeartbeat){clearInterval(roomHeartbeat);roomHeartbeat=null;}
 if(room&&authUser){const leavingCode=room;const {error:leaveError}=await db.rpc("kw_room_leave",{p_code:leavingCode});if(leaveError)console.warn("Room leave:",leaveError.message);}
 room="";
-isVipRoom=false;
+isVipRoom=false;isVipRoomOwner=false;isVipRoomLocked=false;
+$("kwVipOwnerTools")?.classList.add("hidden");
 document.body.classList.remove("kwVipRoomActive");
 $("kwVipRoomBar")?.classList.add("hidden");
 $("kwVipPins")?.classList.add("hidden");
