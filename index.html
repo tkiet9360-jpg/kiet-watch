@@ -5008,5 +5008,23 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
  apply();
 })();
 </script>
+
+<script id="kw-remove-old-entertainment-panel">
+(()=>{
+ const removeOldPanel=()=>{
+  document.querySelectorAll("h1,h2,h3,h4,h5,summary,button,a").forEach(el=>{
+   const label=(el.textContent||"").replace(/\\s+/g," ").trim().toLocaleUpperCase("vi");
+   if(label.includes("PHÒNG GIẢI TRÍ")&&label.includes("GIAO DIỆN")){
+    const panel=el.closest(".featureCard,section.panel,section,details")||el;
+    panel.remove();
+   }
+  });
+ };
+ removeOldPanel();
+ const observer=new MutationObserver(removeOldPanel);
+ observer.observe(document.body,{childList:true,subtree:true});
+ setTimeout(()=>observer.disconnect(),15000);
+})();
+</script>
 </body>
 </html>
