@@ -84,7 +84,9 @@ begin
  delete from public.kw_room_members where room_id=v_room.id and last_seen_at<now()-interval '3 minutes';
  select count(*) into v_count from public.kw_room_members where room_id=v_room.id;
  if not exists(select 1 from public.kw_room_members where room_id=v_room.id and user_id=v_user)
-    and v_count>=v_room.max_members then raise exception 'Phòng đã đủ người ('||v_room.max_members||'/'||v_room.max_members||').'; end if;
+    and v_count>=v_room.max_members then
+   raise exception 'Phòng đã đủ người (%/%).', v_count, v_room.max_members;
+ end if;
  insert into public.kw_room_members(room_id,user_id,last_seen_at)
  values(v_room.id,v_user,now())
  on conflict(room_id,user_id) do update set last_seen_at=now();
