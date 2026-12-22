@@ -3126,7 +3126,7 @@ if(!overlay){
 const style=document.createElement("style");style.id="kwAdminEntranceStyle";
 style.textContent=\`
 #kwAdminEntrance{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse at center,#8b5b1633 0,transparent 48%,#030303aa 100%);pointer-events:none;overflow:hidden;animation:kwAdminFlash 4.6s ease forwards}
-#kwAdminEntrance .kwDragonFlight{position:absolute;top:5%;left:-115%;width:min(92vw,980px);height:auto;overflow:visible;filter:drop-shadow(0 0 9px #ffb52e) drop-shadow(0 0 22px #ffcf55);animation:kwDragonFly 3.5s cubic-bezier(.2,.65,.35,1) both}
+#kwAdminEntrance .kwDragonFlight{position:absolute;top:3%;left:-115%;width:max-content;font-family:system-ui,sans-serif;font-size:clamp(110px,24vw,230px);line-height:1;filter:sepia(1) saturate(5) hue-rotate(350deg) brightness(1.35) drop-shadow(0 0 12px #ffb52e) drop-shadow(0 0 30px #ffcf55);animation:kwDragonFly 3.5s cubic-bezier(.2,.65,.35,1) both;white-space:nowrap}
 #kwAdminEntrance .kwDragonFlight path,#kwAdminEntrance .kwDragonFlight ellipse{fill:none;stroke:#ffd36a;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
 #kwAdminEntrance .kwDragonFlight .kwDragonDetail{stroke:#fff0b3;stroke-width:3}
 #kwAdminEntrance .kwDragonFlight .kwDragonGold{stroke:#d98a19;stroke-width:13}
@@ -3143,7 +3143,7 @@ style.textContent=\`
 \`;
 document.head.appendChild(style);
 overlay=document.createElement("div");overlay.id="kwAdminEntrance";
-overlay.innerHTML='<svg class="kwDragonFlight" viewBox="0 0 900 360" role="presentation" aria-hidden="true"><path class="kwDragonGold" d="M80 220 C170 40 280 55 350 160 S510 300 610 170 S735 55 820 110"/><path d="M80 220 C170 40 280 55 350 160 S510 300 610 170 S735 55 820 110"/><path class="kwDragonDetail" d="M120 180 Q170 95 230 104 M270 100 Q315 110 340 160 M390 210 Q455 275 510 255 M560 235 Q625 175 650 125 M700 95 Q755 70 800 105"/><path d="M790 100 Q835 62 860 86 L842 120 Q868 139 843 159 L810 143 Q790 166 766 145 L780 119 Z"/><path d="M805 91 Q815 57 840 50 M825 94 Q854 70 878 75 M778 116 Q752 96 744 75 M785 140 Q755 160 738 154"/><path class="kwDragonDetail" d="M810 115 L827 117 M835 135 L847 130 M800 143 Q818 157 834 144"/><path d="M770 106 Q735 85 715 95 M775 148 Q748 180 720 176 M180 95 Q155 45 125 55 M195 88 Q190 45 175 28"/><path class="kwDragonDetail" d="M145 190 Q175 155 208 154 M300 120 Q325 145 328 175 M475 245 Q500 260 528 248 M640 150 Q667 124 690 120"/><ellipse cx="827" cy="112" rx="5" ry="7" fill="#fff2b3" stroke="#fff2b3"/></svg><div class="kwAdminCard"><div class="kwAdminCrown">👑</div><strong>ADMIN ĐÃ GIÁNG LÂM</strong><small id="kwAdminEntranceName">QUẢN TRỊ HỆ THỐNG</small></div>';
+overlay.innerHTML='<div class="kwDragonFlight" aria-hidden="true">🐉</div><div class="kwAdminCard"><div class="kwAdminCrown">👑</div><strong>ADMIN ĐÃ GIÁNG LÂM</strong><small id="kwAdminEntranceName">QUẢN TRỊ HỆ THỐNG</small></div>;
 document.body.appendChild(overlay);
 }
 const label=overlay.querySelector("#kwAdminEntranceName");
