@@ -37,7 +37,7 @@ async function start(){
  <div id="kwcStatus" class="kwc-muted" style="margin:8px 0">Đang tải cửa hàng…</div>
  <div id="kwcProducts" class="kwc-grid"></div>
  <div id="kwcPayment" class="kwc-payment kwc-hidden"></div>
- <h3>🧾 Đơn hàng của tao</h3><div id="kwcMyOrders" class="kwc-muted">Đang tải…</div>
+ <h3>🎖️ Quyền lợi đã mua</h3><div id="kwcEntitlements" class="kwc-muted">Đang tải…</div><h3>🧾 Đơn hàng của tao</h3><div id="kwcMyOrders" class="kwc-muted">Đang tải…</div>
  <section id="kwcAdmin" class="kwc-hidden" style="border-top:1px solid #80652a;margin-top:14px;padding-top:12px">
   <h3>🛡️ Quản lý thương mại QTV</h3>
   <p class="kwc-muted">Cấu hình tài khoản nhận chuyển khoản. Chỉ nhập tài khoản ngân hàng của KIỆT WATCH.</p>
@@ -67,6 +67,7 @@ async function start(){
   if(p.error){msg("Chưa cài dữ liệu cửa hàng. QTV cần chạy file SQL thương mại trong Supabase.");$("kwcProducts").innerHTML="";return;}
   products=p.data||[];
   $("kwcProducts").innerHTML=products.map(x=>`<article class="kwc-product"><strong>${esc(x.title)}</strong><p>${esc(x.description)}</p><b>${money(x.price_vnd)}</b><button type="button" data-buy="${esc(x.slug)}">Mua ngay</button></article>`).join("")||"Chưa có sản phẩm.";
+  $("kwcEntitlements").innerHTML=(r.data||[]).map(x=>`<div class="kwc-order"><b>${esc(x.title)}</b> • ${esc(x.category)}<br>${x.expires_at?"Hết hạn: "+new Date(x.expires_at).toLocaleString("vi-VN"):"Vĩnh viễn"}</div>`).join("")||"Chưa có quyền lợi đã kích hoạt.";
   $("kwcMyOrders").innerHTML=(o.data||[]).map(x=>`<div class="kwc-order"><b>${esc(x.order_code)}</b> • ${money(x.total_vnd)}<br>${esc(statusLabel(x.status))} • ${new Date(x.created_at).toLocaleString("vi-VN")}<br><span class="kwc-muted">${esc(x.transfer_content)}</span>${x.status==="pending"?`<br><button class="kwc-secondary" data-pay="${esc(x.id)}">Xem hướng dẫn chuyển khoản</button>`:""}</div>`).join("")||"Chưa có đơn hàng.";
   const isAdmin=role.data?.role==="admin";
   $("kwcAdmin").classList.toggle("kwc-hidden",!isAdmin);
