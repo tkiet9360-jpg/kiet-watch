@@ -188,7 +188,8 @@ begin
     st:=jsonb_set(st,'{lastPlayer}','null'::jsonb);
     st:=jsonb_set(st,'{lastCombo}','null'::jsonb);
     st:=jsonb_set(st,'{passes}','0'::jsonb);
-    st:=jsonb_set(st,'{winner}','null'::jsonb);\n    st:=jsonb_set(st,'{firstLead}','false'::jsonb);
+    st:=jsonb_set(st,'{winner}','null'::jsonb);
+    st:=jsonb_set(st,'{firstLead}','false'::jsonb);
 
   elsif p_action in ('play','pass') then
     if mypos is null then raise exception 'Ban chua tham gia ban Tien Len.'; end if;
@@ -238,7 +239,8 @@ begin
       ps:=jsonb_set(ps,array[mypos::text,'hand'],hand,false);
       st:=jsonb_set(st,'{players}',ps);
       st:=jsonb_set(st,'{pile}',coalesce(st->'pile','[]'::jsonb)||jsonb_build_array(jsonb_build_object('player',pid,'name',ps->mypos->>'name','cards',chosen)));
-      st:=jsonb_set(st,'{lastPlayer}',to_jsonb(pid));\n      st:=jsonb_set(st,'{firstLead}','true'::jsonb);
+      st:=jsonb_set(st,'{lastPlayer}',to_jsonb(pid));
+      st:=jsonb_set(st,'{firstLead}','true'::jsonb);
       st:=jsonb_set(st,'{lastCombo}',jsonb_build_object('cards',chosen,'combo',combo));
       st:=jsonb_set(st,'{passes}','0'::jsonb);
       if jsonb_array_length(hand)=0 then st:=jsonb_set(st,'{winner}',to_jsonb(pid)); end if;
