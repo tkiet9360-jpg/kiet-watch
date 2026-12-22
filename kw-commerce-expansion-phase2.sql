@@ -68,7 +68,10 @@ returns trigger language plpgsql security definer set search_path=public
 as $$
 declare v_points integer;
 begin
- if new.status='paid' and (tg_op='INSERT' or old.status is distinct from 'paid') then
+ if new.status='paid'
+    and coalesce(new.buyer_note,'')<>'POINTS_REDEMPTION'
+    and coalesce(new.buyer_note,'') not like 'GIFT_FROM:%'
+    and (tg_op='INSERT' or old.status is distinct from 'paid') then
   v_points:=greatest(1,floor(new.total_vnd/1000.0)::integer);
   insert into public.kw_commerce_points_ledger(user_id,points,reason,source_ref)
   values(new.user_id,v_points,'Điểm từ đơn hàng '||new.order_code,'order:'||new.id::text)
