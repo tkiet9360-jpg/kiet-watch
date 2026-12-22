@@ -104,7 +104,8 @@ begin
  if auth.uid() is null then raise exception 'Vui lòng đăng nhập.'; end if;
  select r.* into v_room
  from public.kw_rooms r join public.kw_room_members m on m.room_id=r.id and m.user_id=auth.uid()
- where r.room_code=upper(trim(p_code)) and r.status='open';
+ where r.room_code=upper(trim(p_code)) and r.status='open'
+ for update of r;
  if not found then raise exception 'Bạn chưa ở trong phòng này.'; end if;
  if v_room.room_type<>'vip' then raise exception 'Ghim tin nhắn chỉ dành cho phòng VIP.'; end if;
  if coalesce(trim(p_message_id),'')='' then raise exception 'Thiếu mã tin nhắn.'; end if;
@@ -136,6 +137,11 @@ begin
 end;
 $$;
 
+revoke all on function public.kw_room_join(text) from public,anon;
+revoke all on function public.kw_room_get_perks(text) from public,anon;
+revoke all on function public.kw_room_get_pins(text) from public,anon;
+revoke all on function public.kw_room_pin_message(text,text,text,text) from public,anon;
+revoke all on function public.kw_room_unpin_message(text,uuid) from public,anon;
 grant execute on function public.kw_room_join(text) to authenticated;
 grant execute on function public.kw_room_get_perks(text) to authenticated;
 grant execute on function public.kw_room_get_pins(text) to authenticated;
