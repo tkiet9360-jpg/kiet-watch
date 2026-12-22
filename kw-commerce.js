@@ -40,7 +40,10 @@ async function start(){
  <h3>🎖️ Quyền lợi đã mua</h3><div id="kwcEntitlements" class="kwc-muted">Đang tải…</div><h3>🧾 Đơn hàng của tao</h3><div id="kwcMyOrders" class="kwc-muted">Đang tải…</div>
  <section id="kwcAdmin" class="kwc-hidden" style="border-top:1px solid #80652a;margin-top:14px;padding-top:12px">
   <h3>🛡️ Quản lý thương mại QTV</h3>
-  <p class="kwc-muted">Cấu hình tài khoản nhận chuyển khoản. Chỉ nhập tài khoản ngân hàng của KIỆT WATCH.</p>
+  <p class="kwc-muted">Chế độ thử nghiệm: QTV có thể tự cấp toàn bộ sản phẩm/quyền lợi cửa hàng cho tài khoản ADMIN, không cần thanh toán.</p>
+  <button id="kwcGrantTest" type="button">🧪 Kích hoạt toàn bộ quyền lợi thử nghiệm cho QTV</button>
+  <p class="kwc-muted">Gói thử nghiệm chỉ cấp một lần, không tạo giao dịch ngân hàng và không thu tiền.</p>
+  <p class="kwc-muted">Cấu hình QR/ngân hàng có thể thực hiện sau.</p>
   <div class="kwc-row"><input id="kwcBankCode" placeholder="Mã ngân hàng VietQR, ví dụ MB"><input id="kwcBankName" placeholder="Tên ngân hàng"></div>
   <div class="kwc-row"><input id="kwcAccountNo" placeholder="Số tài khoản nhận tiền"><input id="kwcAccountName" placeholder="Tên chủ tài khoản"></div>
   <button id="kwcSaveBank" type="button">Lưu thông tin ngân hàng</button>
@@ -105,6 +108,14 @@ async function start(){
   if(cancel){cancel.disabled=true;const {error}=await db.rpc("kw_commerce_admin_cancel_order",{p_order_id:cancel.dataset.cancel});msg(error?error.message:"Đã hủy đơn.");await refresh();return;}
  });
  $("kwcRefresh").onclick=refresh;
+ $("kwcGrantTest").onclick=async()=>{
+  const button=$("kwcGrantTest");button.disabled=true;msg("Đang cấp quyền lợi thử nghiệm cho QTV…");
+  const {data,error}=await db.rpc("kw_commerce_admin_grant_test_entitlements");
+  button.disabled=false;
+  if(error){msg("Chưa cấp được quyền lợi thử nghiệm: "+error.message);return;}
+  msg(data?.already_granted?"QTV đã có bộ quyền lợi thử nghiệm.":"Đã kích hoạt toàn bộ quyền lợi thử nghiệm cho QTV.");
+  await refresh();
+ };
  $("kwcSaveBank").onclick=async()=>{
   const {error}=await db.rpc("kw_commerce_admin_update_bank",{p_bank_code:$("kwcBankCode").value,p_bank_name:$("kwcBankName").value,p_account_number:$("kwcAccountNo").value,p_account_name:$("kwcAccountName").value});
   msg(error?error.message:"Đã lưu cấu hình ngân hàng.");if(!error)await refresh();
