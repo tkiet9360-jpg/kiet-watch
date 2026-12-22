@@ -3120,6 +3120,34 @@ async function kwSyncGames(game){
 
 setInterval(()=>{if(caroStartedAt){const t=$("caroTimer");if(t)t.textContent="⏱ Thời gian: "+formatGameTime(Date.now()-caroStartedAt);}if(bship.startedAt){const t=$("bshipTimer");if(t)t.textContent="⏱ Thời gian: "+formatGameTime(Date.now()-bship.startedAt);}},1000);
 
+function showAdminEntrance(adminName){
+if(userRole!=="admin"&&userRole!=="moderator"&&adminName!=="__verified_admin__"){}
+let overlay=document.getElementById("kwAdminEntrance");
+if(!overlay){
+const style=document.createElement("style");
+style.id="kwAdminEntranceStyle";
+style.textContent=`
+#kwAdminEntrance{position:fixed;inset:0;z-index:1000000;display:flex;align-items:center;justify-content:center;padding:22px;background:radial-gradient(circle at center,#9a650b55 0, #050505df 68%);pointer-events:none;animation:kwAdminFlash 3.4s ease forwards}
+#kwAdminEntrance .kwAdminCard{position:relative;text-align:center;padding:25px 22px;max-width:420px;width:100%;border:1px solid #ffe9a0;border-radius:22px;background:linear-gradient(145deg,#211605f5,#080706f5);box-shadow:0 0 18px #ffcf55,0 0 55px #d9951c88,inset 0 0 25px #ffcf5522;animation:kwAdminRise .8s cubic-bezier(.2,.8,.2,1) both}
+#kwAdminEntrance .kwAdminCrown{font-size:58px;filter:drop-shadow(0 0 14px #ffd45c);animation:kwCrownFloat 1.2s ease-in-out infinite alternate}
+#kwAdminEntrance strong{display:block;margin-top:8px;color:#ffe7a0;font-size:clamp(20px,6vw,30px);letter-spacing:1.4px;text-shadow:0 0 10px #ffb52e,0 0 24px #ffb52e}
+#kwAdminEntrance small{display:block;margin-top:9px;color:#fff2c8;font-size:13px;letter-spacing:1px}
+@keyframes kwAdminFlash{0%{opacity:0}12%{opacity:1}75%{opacity:1}100%{opacity:0}}
+@keyframes kwAdminRise{from{opacity:0;transform:translateY(35px) scale(.78)}to{opacity:1;transform:translateY(0) scale(1)}}
+@keyframes kwCrownFloat{to{transform:translateY(-8px) rotate(-4deg)}}
+@media(prefers-reduced-motion:reduce){#kwAdminEntrance,#kwAdminEntrance .kwAdminCard,#kwAdminEntrance .kwAdminCrown{animation:none!important}}
+`;
+document.head.appendChild(style);
+overlay=document.createElement("div");overlay.id="kwAdminEntrance";
+overlay.innerHTML='<div class="kwAdminCard"><div class="kwAdminCrown">👑</div><strong>ADMIN ĐÃ GIÁNG LÂM</strong><small id="kwAdminEntranceName">QUẢN TRỊ HỆ THỐNG</small></div>';
+document.body.appendChild(overlay);
+}
+const label=overlay.querySelector("#kwAdminEntranceName");
+if(label)label.textContent=adminName&&adminName!=="__verified_admin__"?String(adminName).slice(0,40).toUpperCase():"QUẢN TRỊ HỆ THỐNG";
+overlay.style.display="flex";
+clearTimeout(window.kwAdminEntranceTimer);
+window.kwAdminEntranceTimer=setTimeout(()=>{if(overlay)overlay.remove();const st=document.getElementById("kwAdminEntranceStyle");if(st)st.remove();},3500);
+}
 async function connectRoom(code,isAdmin){
 prepareMemberSounds();
 if(!authUser){lobbySay("Hãy đăng nhập trước.");return;}
@@ -3195,7 +3223,7 @@ const isNew=!roomMembers.has(payload.id);
 roomMembers.set(payload.id,payload.name||"Người xem");
 if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
-if(isNew){playMemberSound("join");if(payload.role==="admin"||payload.role==="moderator")say("👑 QTV "+(payload.name||"Quản trị viên")+" đã tham gia phòng.");else say("👋 "+(payload.name||"Thành viên")+" đã vào phòng.");}
+if(isNew){playMemberSound("join");if(payload.role==="admin"){showAdminEntrance(payload.name||"Quản trị viên");say("👑 Admin "+(payload.name||"Quản trị viên")+" đã giáng lâm!");}else if(payload.role==="moderator")say("🛡️ QTV "+(payload.name||"Quản trị viên")+" đã tham gia phòng.");else say("👋 "+(payload.name||"Thành viên")+" đã vào phòng.");}
 createPeer(payload.id,payload.name,payload.role||peerRoles[payload.id]||"member");
 if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role||peerRoles[payload.id]);
 })
@@ -3284,6 +3312,7 @@ renderMembers();
 renderGameHistory();
 unreadChat=0;updateUnread();
 await send("member-hello",{id:localId,name,screenSharing,role:userRole});
+if(userRole==="admin")showAdminEntrance("__verified_admin__");
 /* Yêu cầu danh sách nhiều lần để tránh bỏ lỡ broadcast lúc hai máy vừa vào phòng */
 await send("member-list-request",{from:localId});
 setTimeout(()=>{if(channel)send("member-list-request",{from:localId});},900);
