@@ -1442,6 +1442,20 @@ a{color:#f2d58f}
 :focus-visible{outline:2px solid #ffe7a6!important;outline-offset:2px}
 @media(prefers-reduced-motion:no-preference){.panel,.roomTop,.socialGrid>section{animation:kwRoyalReveal .35s ease both}@keyframes kwRoyalReveal{from{opacity:.86;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}}
 @media(prefers-reduced-motion:reduce){button{transition:none!important}}
+
+#kwVipRoomBar{margin:7px 0;padding:11px;border:1px solid #ffe08a;border-radius:12px;background:linear-gradient(120deg,#38270b,#171006);color:#ffe9a8;font-size:12px;font-weight:900;box-shadow:0 0 16px #e6b64b33}
+#kwVipRoomBar small{display:block;margin-top:4px;color:#e5c982;font-size:10px;font-weight:500}
+#kwVipPins{border:1px solid #d8ad50;background:linear-gradient(145deg,#241b0b,#0c1722)}
+#kwVipPins h3{color:#ffe09a}
+.kwVipPin{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:7px;margin:5px 0;border:1px solid #d8ad5066;border-radius:9px;background:#ffffff08;font-size:11px}
+.kwVipPinText{min-width:0;overflow-wrap:anywhere}
+.kwVipPin small{display:block;color:#d9bd7b;font-size:9px;margin-bottom:3px}
+.kwVipPin button,.kwPinMessageBtn{padding:4px 7px;font-size:9px;background:#4b3512;color:#ffe8a8;border:1px solid #d7ad58}
+.kwVipRoomActive #roomCode{color:#ffe08a;text-shadow:0 0 8px #e8b84b}
+.kwVipRoomActive #chatPanel{border-color:#e4bd60;box-shadow:0 0 16px #d6a43b33,inset 0 0 18px #d9a84412}
+.kwVipRoomActive .message.vipRoomMessage{border:1px solid #d8ad5077;background:linear-gradient(120deg,#39290f88,#ffffff10)}
+.kwVipRoomActive .vipRoomSender{color:#ffe08a}
+.kwVipRoomActive .vipRoomMember{color:#ffe08a;font-size:9px;font-weight:900;margin-left:5px}
 </style>
 </head>
 <body>
@@ -1524,6 +1538,9 @@ a{color:#f2d58f}
 <div id="roomPresence" aria-live="polite">🟢 Đang kết nối • 1 người</div><div id="networkStatus" class="networkOnline">🌐 Có mạng</div><button id="copyRoomLinkBtn" type="button">🔗 Chia sẻ phòng</button>
 <button id="leaveBtn">Rời phòng</button>
 </div>
+<section id="kwVipRoomBar" class="hidden" aria-live="polite">👑 KIỆT WATCH VIP ROOM
+<small>Toàn bộ thành viên trong phòng được dùng giao diện hoàng gia, huy hiệu VIP, sticker mở rộng và ghim tối đa 3 tin nhắn.</small></section>
+<section class="panel hidden" id="kwVipPins"><h3>📌 TIN NHẮN ĐƯỢC GHIM • VIP ROOM</h3><div id="kwVipPinsList" class="socialList">Đang tải...</div></section>
 
 <section class="panel" id="roomInvitePanel"><h3>✉️ MỜI BẠN VÀO PHÒNG</h3><input id="roomInviteUid" placeholder="UID Supabase của bạn bè"><button id="sendRoomInviteBtn" type="button">GỬI LỜI MỜI VÀO PHÒNG</button></section>
 <section id="caroPanel">
@@ -2263,6 +2280,28 @@ return false;
 
 let pendingReply="";
 const chatReactions=new Map();
+let isVipRoom=false;
+async function loadVipRoomPins(){
+ const panel=$("kwVipPins"),list=$("kwVipPinsList");
+ if(!panel||!list)return;
+ if(!isVipRoom||!room){panel.classList.add("hidden");return;}
+ const {data,error}=await db.rpc("kw_room_get_pins",{p_code:room});
+ if(error){list.textContent="Không tải được tin ghim: "+error.message;return;}
+ list.innerHTML="";
+ const pins=Array.isArray(data)?data:[];
+ if(!pins.length){list.textContent="Chưa có tin nhắn được ghim.";panel.classList.remove("hidden");return;}
+ pins.forEach(pin=>{
+  const row=document.createElement("article");row.className="kwVipPin";
+  const content=document.createElement("div");content.className="kwVipPinText";
+  const sender=document.createElement("small");sender.textContent="👑 "+(pin.sender_name||"Thành viên");
+  const message=document.createElement("div");message.textContent=pin.message_text||"";
+  content.append(sender,message);
+  const unpin=document.createElement("button");unpin.type="button";unpin.textContent="BỎ GHIM";
+  unpin.onclick=async()=>{unpin.disabled=true;const {error:err}=await db.rpc("kw_room_unpin_message",{p_code:room,p_pin_id:pin.id});if(err){unpin.disabled=false;say("Không bỏ ghim được: "+err.message);return;}await loadVipRoomPins();};
+  row.append(content,unpin);list.appendChild(row);
+ });
+ panel.classList.remove("hidden");
+}
 function applyChatReaction(messageId,reaction){
  if(!messageId||!reaction)return;
  const el=document.querySelector('[data-message-id="'+CSS.escape(messageId)+'"]');
@@ -2282,7 +2321,7 @@ function setReply(sender){
 }
 $("chatCancelReplyBtn").onclick=()=>setReply("");
 $("chatStickerBtn").onclick=()=>{
- const stickers=["🎉","🥰","😂","❤️","🔥","👏","🌴","✨","🐉","🎬"];
+ const stickers=isVipRoom?["🎉","🥰","😂","❤️","🔥","👏","🌴","✨","🐉","🎬","👑","💎","🏆","🌟","🪄","🦄","🪽","💫","🥂","🎇"]:["🎉","🥰","😂","❤️","🔥","👏","🌴","✨","🐉","🎬"];
  const sticker=stickers[Math.floor(Math.random()*stickers.length)];
  $("chatInput").value=($("chatInput").value+" "+sticker).trim();$("chatInput").focus();
 };
@@ -2291,7 +2330,7 @@ const messageList=$("messages");
 const wasNearBottom=messageList.scrollHeight-messageList.scrollTop-messageList.clientHeight<48;
 const shouldAutoScroll=!!mine||wasNearBottom;
 const el=document.createElement("div");
-el.className="message"+(mine?" mine":"")+(role==="admin"||role==="moderator"?" qtvMessage":"")+(mine?"":" newMessage");
+el.className="message"+(mine?" mine":"")+(role==="admin"||role==="moderator"?" qtvMessage":"")+(mine?"":" newMessage")+(isVipRoom?" vipRoomMessage":"");
 el.dataset.messageId=messageId||("msg-"+Date.now()+"-"+Math.random().toString(36).slice(2,8));
 const img=document.createElement("img");
 img.className="avatar";
@@ -2301,6 +2340,7 @@ const body=document.createElement("div");
 body.className="messageBody";
 const senderEl=document.createElement("small");
 senderEl.textContent=sender;if(role==="admin"||role==="moderator")senderEl.classList.add("qtvSender");
+if(isVipRoom){senderEl.classList.add("vipRoomSender");senderEl.textContent+="  👑 VIP ROOM";}
 const messageEl=document.createElement("div");
 if(typeof message==="string"&&message.startsWith("KWVOICE|")){
  const parts=message.split("|");
@@ -2315,6 +2355,11 @@ body.appendChild(messageEl);
 const actions=document.createElement("div");actions.className="messageActions";
 const reply=document.createElement("button");reply.type="button";reply.textContent="↩ Trả lời";reply.onclick=()=>setReply(sender);actions.appendChild(reply);
 ["❤️","😂","👍"].forEach(reaction=>{const b=document.createElement("button");b.type="button";b.textContent=reaction;b.onclick=()=>{applyChatReaction(el.dataset.messageId,reaction);send("chat-reaction",{messageId:el.dataset.messageId,reaction});};actions.appendChild(b);});
+if(isVipRoom&&typeof message==="string"&&!message.startsWith("KWVOICE|")){
+ const pin=document.createElement("button");pin.type="button";pin.className="kwPinMessageBtn";pin.textContent="📌 Ghim";
+ pin.onclick=async()=>{pin.disabled=true;const {error}=await db.rpc("kw_room_pin_message",{p_code:room,p_message_id:el.dataset.messageId,p_sender_name:sender,p_message_text:message.slice(0,500)});pin.disabled=false;if(error){say("Không ghim được: "+error.message);return;}await loadVipRoomPins();say("Đã ghim tin nhắn vào bảng VIP.");};
+ actions.appendChild(pin);
+}
 body.appendChild(actions);
 el.appendChild(img);
 el.appendChild(body);
@@ -2980,6 +3025,7 @@ row.className="memberRow";
 row.dataset.userId=id;
 const label=document.createElement("span");
 label.textContent=memberName+(id===localId?" (Bạn)":"");
+if(isVipRoom){const vipTag=document.createElement("b");vipTag.className="vipRoomMember";vipTag.textContent=" 👑 VIP";label.appendChild(vipTag);}
 row.appendChild(label);
 if(id!==localId&&can("members")){
 const btn=document.createElement("button");
@@ -3291,6 +3337,10 @@ if(mode!=="created"){
  const {data:roomAccess,error:roomAccessError}=await db.rpc(roomRpc,roomArgs);
  if(roomAccessError)throw roomAccessError;
 }
+const {data:roomPerks,error:roomPerksError}=await db.rpc("kw_room_get_perks",{p_code:code});
+if(roomPerksError)throw roomPerksError;
+isVipRoom=!!roomPerks?.is_vip;
+document.body.classList.toggle("kwVipRoomActive",isVipRoom);
 room=code;
 admin=(userRole==="admin"||can("video"));
 avatarByName={};
@@ -3300,6 +3350,9 @@ localId=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2
 loadMyAvatar();
 $("selfTile").classList.toggle("qtvTile",userRole==="admin"||userRole==="moderator");
 $("roomCode").textContent=code;
+$("kwVipRoomBar").classList.toggle("hidden",!isVipRoom);
+$("kwVipPins").classList.toggle("hidden",!isVipRoom);
+if(isVipRoom)await loadVipRoomPins();
 $("lobby").classList.add("hidden");
 $("roomSection").classList.remove("hidden");
 $("adminPanel").classList.toggle("hidden",!can("video"));
@@ -3497,6 +3550,11 @@ channel=null;
 if(roomHeartbeat){clearInterval(roomHeartbeat);roomHeartbeat=null;}
 if(room&&authUser){const leavingCode=room;const {error:leaveError}=await db.rpc("kw_room_leave",{p_code:leavingCode});if(leaveError)console.warn("Room leave:",leaveError.message);}
 room="";
+isVipRoom=false;
+document.body.classList.remove("kwVipRoomActive");
+$("kwVipRoomBar")?.classList.add("hidden");
+$("kwVipPins")?.classList.add("hidden");
+if($("kwVipPinsList"))$("kwVipPinsList").innerHTML="";
 roomMembers.clear();
 renderRoomPresence();
 unreadChat=0;updateUnread();
