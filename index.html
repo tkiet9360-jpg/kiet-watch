@@ -2273,16 +2273,25 @@ async function loadAudit(){const el=$("auditList");if(userRole!=="admin")return;
 $("saveProfileBtn").onclick=saveSocialProfile;$("sendFriendBtn").onclick=sendFriendRequest;$("sendRoomInviteBtn").onclick=async()=>{const uid=$("roomInviteUid").value.trim();if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(uid))return say("UID bạn bè không hợp lệ.");await createUserNotification(uid,"room_invite","Lời mời vào phòng",name+" mời bạn vào KIỆT WATCH",{room_code:room});$("roomInviteUid").value="";say("Đã gửi lời mời nếu UID hợp lệ.");};$("refreshNotificationsBtn").onclick=loadNotifications;$("readNotificationsBtn").onclick=async()=>{if(!authUser)return;const {error}=await db.from("kw_notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",authUser.id).is("read_at",null);if(error)lobbySay("Không đánh dấu được thông báo: "+error.message);else loadNotifications();};$("refreshLeaderboardBtn").onclick=loadLeaderboard;$("refreshAuditBtn").onclick=loadAudit;$("enableBrowserNotificationsBtn").onclick=async()=>{if(!("Notification" in window))return lobbySay("Trình duyệt này không hỗ trợ thông báo.");try{const p=await Notification.requestPermission();lobbySay(p==="granted"?"Đã bật thông báo trình duyệt.":"Chưa cấp quyền thông báo.");}catch(e){lobbySay("Không bật được thông báo trên trình duyệt này.");}};
 
 async function finishLogin(user){
+ authUser=user;
+ document.body.classList.add("kwLoggedIn");
+ window.dispatchEvent(new CustomEvent("kw-auth-ready",{detail:user}));
+ // Lỗi bảng phân quyền không được phép chặn đăng nhập tài khoản hợp lệ.
+ try{await loadMyRole();}
+ catch(roleError){
+  console.error("Không tải được quyền tài khoản:",roleError);
+  userRole="member";
+  userPermissions={video:false,chat:false,members:false,room:false};
+  updatePermissionUI();
+ }
+ $("authPanel").classList.add("hidden");
+ $("lobby").classList.remove("hidden");
+ lobbySay("Đăng nhập thành công. Hãy tạo phòng hoặc tham gia phòng."+(userRole==="member"?" Một số quyền chưa tải được; hãy kiểm tra cấu hình phân quyền.":""));
+ try{await loadSocialProfile();}catch(profileError){console.warn("Không tải được hồ sơ:",profileError);}
+ $("auditPanel").classList.toggle("hidden",userRole!=="admin");
+ loadNotifications();loadFriends();loadLeaderboard();startGlobalPresence();startNotificationFeed();
+ if(userRole==="admin")loadAudit();
  startPublicRoomsRefresh();
-document.body.classList.add("kwLoggedIn");
-authUser=user;
-window.dispatchEvent(new CustomEvent("kw-auth-ready",{detail:user}));
-await loadMyRole();
-await loadSocialProfile();
-$("authPanel").classList.add("hidden");
-$("lobby").classList.remove("hidden");
-lobbySay("Đăng nhập thành công. Hãy tạo phòng hoặc tham gia phòng.");
-$("auditPanel").classList.toggle("hidden",userRole!=="admin");loadNotifications();loadFriends();loadLeaderboard();startGlobalPresence();startNotificationFeed();if(userRole==="admin")loadAudit();
 }
 async function doLogin(){
 const email=$("authEmail").value.trim();
