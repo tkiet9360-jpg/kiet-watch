@@ -206,8 +206,9 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
   const tierNames={member:"MEMBER",silver:"SILVER",gold:"GOLD",diamond:"DIAMOND"};
   $("kwcLoyaltyTier").textContent=tierNames[tier.data]||"MEMBER";
   $("kwcProducts").innerHTML=products.filter(x=>x.active).map(x=>`<article class="kwc-product"><strong>${esc(x.title)}</strong><p>${esc(x.description)}</p><b>${money(x.price_vnd)}</b><button type="button" data-buy="${esc(x.slug)}">Mua ngay</button></article>`).join("")||"Chưa có sản phẩm.";
-  applyPerks(r.data||[]);
-  const activeEntitlements=(r.data||[]).filter(x=>!x.revoked_at&&(!x.expires_at||new Date(x.expires_at).getTime()>Date.now()));
+  const ownEntitlements=(r.data||[]).filter(x=>x.user_id===currentUser.id);
+  applyPerks(ownEntitlements);
+  const activeEntitlements=ownEntitlements.filter(x=>!x.revoked_at&&(!x.expires_at||new Date(x.expires_at).getTime()>Date.now()));
   $("kwcEntitlements").innerHTML=activeEntitlements.map(x=>`<div class="kwc-order"><b>${esc(x.title)}</b> • ${esc(x.category)}<br>${x.expires_at?"Hết hạn: "+new Date(x.expires_at).toLocaleString("vi-VN"):"Vĩnh viễn"}</div>`).join("")||"Chưa có quyền lợi đã kích hoạt.";
   $("kwcMyOrders").innerHTML=(o.data||[]).map(x=>`<div class="kwc-order"><b>${esc(x.order_code)}</b> • ${money(x.total_vnd)}<br>${esc(statusLabel(x.status))} • ${new Date(x.created_at).toLocaleString("vi-VN")}<br><span class="kwc-muted">${esc(x.transfer_content)}</span>${x.status==="pending"?`<br><button class="kwc-secondary" data-pay="${esc(x.id)}">Xem hướng dẫn chuyển khoản</button>`:""}</div>`).join("")||"Chưa có đơn hàng.";
   const isAdmin=role.data?.role==="admin";
