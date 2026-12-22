@@ -28,6 +28,17 @@ async function start(){
  #kwCommerce .kwc-hidden{display:none!important}
  #kwCommerce .kwc-payment{border:1px dashed #d7b65d;border-radius:12px;padding:12px;margin:10px 0;background:#0004}
  #kwCommerce img{max-width:210px;width:100%;border-radius:8px;background:white}
+  #kwCommerce .kwc-active{border:1px solid #cda64b;background:linear-gradient(120deg,#4a3512,#17120a);border-radius:10px;padding:10px;margin:8px 0;color:#ffe9ad;font-size:12px}
+  #kwCommerce .kwc-perk{padding:5px 0;border-bottom:1px solid #ffffff18}
+  #profileAvatar.kwPerkFrame,#myAvatar.kwPerkFrame{border:3px solid #e8bd55!important;box-shadow:0 0 0 3px #e8bd5544,0 0 16px #ffd45c99!important}
+  body.kwPerkVip #profileMeta:after{content:"  •  VIP";display:inline-block;color:#ffe18a;font-weight:900}
+  body.kwPerkGold #profileMeta:after{content:"  •  VIP GOLD";display:inline-block;color:#ffe18a;font-weight:900;text-shadow:0 0 8px #ffd45c}
+  body.kwPerkBadge #profileMeta:before{content:"🏅 ";display:inline}
+  body.kwPerkGold #profileAvatar,body.kwPerkGold #myAvatar{border-color:#ffe18a!important;box-shadow:0 0 0 3px #dba83b66,0 0 18px #ffd45c!important}
+  body.kwPerkFrame #profileAvatar{border-radius:16px!important;outline:2px solid #ffe08a;outline-offset:2px}
+  #kwcPerkBadge{display:inline-block;margin:3px 0;padding:3px 8px;border:1px solid #e8bd55;border-radius:20px;background:#4b3512;color:#ffe7a6;font-size:10px;font-weight:900}
+  #selfTile.kwPerkVip{box-shadow:0 0 12px #e8bd5577}
+
  @media(max-width:480px){#kwCommerce{padding:10px}#kwCommerce .kwc-grid{grid-template-columns:1fr 1fr}}
  `;
  document.head.appendChild(style);
@@ -37,7 +48,7 @@ async function start(){
  <div id="kwcStatus" class="kwc-muted" style="margin:8px 0">Đang tải cửa hàng…</div>
  <div id="kwcProducts" class="kwc-grid"></div>
  <div id="kwcPayment" class="kwc-payment kwc-hidden"></div>
- <h3>🎖️ Quyền lợi đã mua</h3><div id="kwcEntitlements" class="kwc-muted">Đang tải…</div><h3>🧾 Đơn hàng của tao</h3><div id="kwcMyOrders" class="kwc-muted">Đang tải…</div>
+ <div id="kwcActivePerks" class="kwc-active kwc-hidden"></div> <h3>🎖️ Quyền lợi đã mua</h3><div id="kwcEntitlements" class="kwc-muted">Đang tải…</div><h3>🧾 Đơn hàng của tao</h3><div id="kwcMyOrders" class="kwc-muted">Đang tải…</div>
  <section id="kwcAdmin" class="kwc-hidden" style="border-top:1px solid #80652a;margin-top:14px;padding-top:12px">
   <h3>🛡️ Quản lý thương mại QTV</h3>
   <p class="kwc-muted">Chế độ thử nghiệm: QTV có thể tự cấp toàn bộ sản phẩm/quyền lợi cửa hàng cho tài khoản ADMIN, không cần thanh toán.</p>
@@ -55,6 +66,37 @@ async function start(){
  const $=id=>root.querySelector("#"+id);
  let currentUser=null,products=[],selected=null;
  function msg(t){$("kwcStatus").textContent=t;}
+ function applyPerks(rows){
+  const active=(rows||[]).filter(x=>!x.expires_at||new Date(x.expires_at).getTime()>Date.now());
+  const slugs=new Set(active.map(x=>x.product_slug));
+  const vip=slugs.has("vip-monthly")||slugs.has("vip-gold-monthly");
+  const gold=slugs.has("vip-gold-monthly");
+  const frame=slugs.has("avatar-frame-gold");
+  const badge=slugs.has("profile-badge-vip");
+  const boost=slugs.has("server-boost-monthly");
+  document.body.classList.toggle("kwPerkVip",vip);
+  document.body.classList.toggle("kwPerkGold",gold);
+  document.body.classList.toggle("kwPerkFrame",frame);
+  document.body.classList.toggle("kwPerkBadge",badge);
+  document.body.classList.toggle("kwPerkBoost",boost);
+  ["profileAvatar","myAvatar"].forEach(id=>{const el=document.getElementById(id);if(el)el.classList.toggle("kwPerkFrame",frame||gold);});
+  const tile=document.getElementById("selfTile");if(tile)tile.classList.toggle("kwPerkVip",vip||gold);
+  const meta=document.getElementById("profileMeta");
+  if(meta){
+   let tag=document.getElementById("kwcPerkBadge");
+   if(!tag){tag=document.createElement("span");tag.id="kwcPerkBadge";meta.insertAdjacentElement("afterend",tag);}
+   tag.textContent=gold?"👑 VIP GOLD":vip?"⭐ VIP":badge?"🏅 HUY HIỆU VIP":frame?"✨ KHUNG HOÀNG GIA":"";
+   tag.classList.toggle("kwc-hidden",!(vip||badge||frame));
+  }
+  const status=$("kwcActivePerks"),labels=[];
+  if(vip)labels.push(gold?"VIP Gold: nhận diện và viền hồ sơ cao cấp đang hoạt động":"VIP: nhận diện thành viên VIP đang hoạt động");
+  if(frame)labels.push("Khung hồ sơ Hoàng Gia đang áp dụng");
+  if(badge)labels.push("Huy hiệu VIP đang hiển thị trên hồ sơ");
+  if(boost)labels.push("Server Boost còn hiệu lực; phần tăng giới hạn máy chủ cần tích hợp riêng");
+  status.innerHTML=labels.length?("<b>✅ QUYỀN LỢI ĐANG HOẠT ĐỘNG</b>"+labels.map(x=>'<div class="kwc-perk">• '+esc(x)+'</div>').join("")):"";
+  status.classList.toggle("kwc-hidden",!labels.length);
+ }
+
  async function refresh(){
   const {data:{user},error}=await db.auth.getUser();
   currentUser=user||null;
@@ -70,6 +112,7 @@ async function start(){
   if(p.error){msg("Chưa cài dữ liệu cửa hàng. QTV cần chạy file SQL thương mại trong Supabase.");$("kwcProducts").innerHTML="";return;}
   products=p.data||[];
   $("kwcProducts").innerHTML=products.map(x=>`<article class="kwc-product"><strong>${esc(x.title)}</strong><p>${esc(x.description)}</p><b>${money(x.price_vnd)}</b><button type="button" data-buy="${esc(x.slug)}">Mua ngay</button></article>`).join("")||"Chưa có sản phẩm.";
+  applyPerks(r.data||[]);
   $("kwcEntitlements").innerHTML=(r.data||[]).map(x=>`<div class="kwc-order"><b>${esc(x.title)}</b> • ${esc(x.category)}<br>${x.expires_at?"Hết hạn: "+new Date(x.expires_at).toLocaleString("vi-VN"):"Vĩnh viễn"}</div>`).join("")||"Chưa có quyền lợi đã kích hoạt.";
   $("kwcMyOrders").innerHTML=(o.data||[]).map(x=>`<div class="kwc-order"><b>${esc(x.order_code)}</b> • ${money(x.total_vnd)}<br>${esc(statusLabel(x.status))} • ${new Date(x.created_at).toLocaleString("vi-VN")}<br><span class="kwc-muted">${esc(x.transfer_content)}</span>${x.status==="pending"?`<br><button class="kwc-secondary" data-pay="${esc(x.id)}">Xem hướng dẫn chuyển khoản</button>`:""}</div>`).join("")||"Chưa có đơn hàng.";
   const isAdmin=role.data?.role==="admin";
