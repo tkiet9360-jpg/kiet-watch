@@ -3591,7 +3591,7 @@ if(mode!=="created"){
 const {data:roomPerks,error:roomPerksError}=await db.rpc("kw_room_get_perks",{p_code:code});
 if(roomPerksError)throw roomPerksError;
 isVipRoom=!!roomPerks?.is_vip;
-isVipRoomOwner=!!roomPerks?.is_owner;
+isVipRoomOwner=!!roomPerks?.is_owner||userRole==="admin";
 isVipRoomLocked=!!roomPerks?.is_locked;
 document.body.classList.toggle("kwVipRoomActive",isVipRoom);
 room=code;
