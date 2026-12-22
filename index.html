@@ -1487,6 +1487,59 @@ a{color:#f2d58f}
 .kwVipRoomActive .vipRoomSender{color:#ffe08a}
 .kwVipRoomActive .vipRoomMember{color:#ffe08a;font-size:9px;font-weight:900;margin-left:5px}
 </style>
+
+<style id="kwCompactSettings">
+/* Giao diện cài đặt gọn hơn, ưu tiên màn hình iPhone */
+#kwLobbySettings,#kwAdminSettings,#kwRoomSettings,#kwStoreSettings,#kwProSettings{
+  padding:7px!important;margin:7px 0!important;border-radius:10px!important
+}
+#kwLobbySettings>summary,#kwAdminSettings>summary,#kwRoomSettings>summary,
+#kwStoreSettings>summary,#kwProSettings>summary{
+  gap:5px!important;font-size:11px!important;line-height:1.25!important;
+  min-height:25px!important
+}
+#kwLobbySettings>summary span,#kwAdminSettings>summary span,
+#kwRoomSettings>summary span,#kwStoreSettings>summary span,#kwProSettings>summary span{
+  font-size:9px!important;line-height:1.2!important
+}
+#kwLobbySettingsBody,#kwAdminSettingsBody,#kwRoomSettingsBody{padding-top:6px!important}
+#kwLobbySettings h3,#kwAdminSettings h3,#kwRoomSettings h3,#kwStoreSettings h3,#kwProSettings h3{
+  font-size:11px!important;line-height:1.25!important;margin:3px 0 6px!important
+}
+#kwLobbySettings h4,#kwAdminSettings h4,#kwRoomSettings h4,#kwStoreSettings h4,#kwProSettings h4{
+  font-size:10px!important;line-height:1.25!important;margin:0 0 5px!important
+}
+#kwLobbySettings p,#kwAdminSettings p,#kwRoomSettings p,#kwStoreSettings p,#kwProSettings p,
+#kwLobbySettings small,#kwAdminSettings small,#kwRoomSettings small,#kwStoreSettings small,#kwProSettings small{
+  font-size:9px!important;line-height:1.35!important
+}
+#kwLobbySettings button,#kwAdminSettings button,#kwRoomSettings button,#kwStoreSettings button,#kwProSettings button{
+  min-height:29px!important;padding:5px 7px!important;margin:2px!important;
+  font-size:9px!important;line-height:1.2!important;border-radius:7px!important
+}
+#kwLobbySettings input,#kwLobbySettings select,#kwLobbySettings textarea,
+#kwAdminSettings input,#kwAdminSettings select,#kwAdminSettings textarea,
+#kwRoomSettings input,#kwRoomSettings select,#kwRoomSettings textarea,
+#kwStoreSettings input,#kwStoreSettings select,#kwStoreSettings textarea,
+#kwProSettings input,#kwProSettings select,#kwProSettings textarea{
+  min-height:29px!important;padding:5px 7px!important;margin:3px 0 5px!important;
+  font-size:10px!important;border-radius:7px!important
+}
+#kwProSettings .kwProGrid,#kwProSettings .kwUltraGrid,#kwProSettings .kwUpgradeGrid{gap:6px!important}
+#kwProSettings .kwProCard,#kwProSettings .kwUltraCard,#kwProSettings .kwUpgradeCard{
+  padding:7px!important;border-radius:8px!important
+}
+#kwProSettings .kwProList,#kwProSettings .kwUltraList{font-size:9px!important}
+#kwProSettings .kwProScene{max-height:150px}
+@media(max-width:520px){
+  #kwLobbySettings>summary,#kwAdminSettings>summary,#kwRoomSettings>summary,
+  #kwStoreSettings>summary,#kwProSettings>summary{font-size:10px!important}
+  #kwLobbySettings>summary span,#kwAdminSettings>summary span,
+  #kwRoomSettings>summary span,#kwStoreSettings>summary span,#kwProSettings>summary span{
+    max-width:45%;text-align:right
+  }
+}
+</style>
 </head>
 <body>
 <header>
