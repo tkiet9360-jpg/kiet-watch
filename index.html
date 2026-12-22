@@ -2055,7 +2055,7 @@ indicator.title=active?"Micro đang thu giọng nói":(indicator.classList.conta
 function stopSpeechMeter(key){
 const meter=speechMeters.get(key);
 if(!meter)return;
-if(meter.frame)cancelAnimationFrame(meter.frame);
+if(meter.timer)clearTimeout(meter.timer);
 try{
 meter.source.disconnect();
 meter.analyser.disconnect();
@@ -2083,11 +2083,13 @@ analyser.fftSize=1024;
 analyser.smoothingTimeConstant=0.65;
 source.connect(analyser);
 const data=new Uint8Array(analyser.fftSize);
-const state={source,analyser,frame:0};
+const state={source,analyser,timer:0};
 speechMeters.set(key,state);
 
+/* Đo mức nói khoảng 8 lần/giây thay vì 60 lần/giây để giảm tải CPU và pin. */
 const tick=()=>{
 if(!speechMeters.has(key))return;
+if(!document.hidden){
 analyser.getByteTimeDomainData(data);
 let sum=0;
 for(let i=0;i<data.length;i++){
@@ -2096,9 +2098,10 @@ sum+=value*value;
 }
 const rms=Math.sqrt(sum/data.length);
 setMicIndicator(target,rms>SPEECH_THRESHOLD);
-state.frame=requestAnimationFrame(tick);
+}
+state.timer=setTimeout(tick,document.hidden?500:125);
 };
-state.frame=requestAnimationFrame(tick);
+state.timer=setTimeout(tick,125);
 }catch(e){
 console.warn("Không phân tích được âm thanh:",e);
 setMicIndicator(target,false);
