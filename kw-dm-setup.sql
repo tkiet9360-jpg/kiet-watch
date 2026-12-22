@@ -25,7 +25,7 @@ alter table public.kw_dm_participants enable row level security;
 alter table public.kw_dm_messages enable row level security;
 create or replace function public.kw_is_dm_participant(p_conversation_id uuid,p_user_id uuid)
 returns boolean language sql stable security definer set search_path=public
-as $ select exists(select 1 from public.kw_dm_participants where conversation_id=p_conversation_id and user_id=p_user_id) $;
+as $$ select exists(select 1 from public.kw_dm_participants where conversation_id=p_conversation_id and user_id=p_user_id) $$;
 grant execute on function public.kw_is_dm_participant(uuid,uuid) to authenticated;
 drop policy if exists kw_dm_conversations_read on public.kw_dm_conversations;
 create policy kw_dm_conversations_read on public.kw_dm_conversations for select to authenticated
