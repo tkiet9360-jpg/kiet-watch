@@ -1846,6 +1846,7 @@ const KW_VAPID_PUBLIC_KEY="BHSZyXRJce03TuF_nhfgjXL8v1U7rnhtkZS92i0ynOpzYcEFe1zCy
 const TURN_WORKER_URL="https://kiet-watch-turn.tkiet9360.workers.dev/";
 
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+window.kwDb=db;
 const $=id=>document.getElementById(id);
 
 let channel=null,globalPresenceChannel=null,notificationChannel=null,room="",name="",admin=false,currentVideo=null,currentType="",lastSync=0,myAvatar="",avatarByName={},avatarById={},peerRoles={};
@@ -4241,6 +4242,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <script src="./kw-feed.js?v=8"></script>
 <script src="./kw-dm.js?v=1"></script>
 <script src="./kw-world.js?v=1"></script>
+<script src="./kw-commerce.js?v=1"></script>
 
 <style id="kw-admin-rgb-fast-flash">
 /* ADMIN RGB: bold, fast, continuously cycling seven saturated colors */
