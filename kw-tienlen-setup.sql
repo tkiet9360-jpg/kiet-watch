@@ -98,6 +98,8 @@ declare
   rank_counts jsonb;
   i int;
   j int;
+  r int;
+  s int;
   tmp jsonb;
   result_state jsonb;
 begin
