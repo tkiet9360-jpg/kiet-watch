@@ -259,6 +259,33 @@ main{padding:4px}
 .caroCell.x{color:#d52d2d}.caroCell.o{color:#1765bd}
 .caroCell:disabled{opacity:1}
 
+/* TIEN LEN - ROYAL BLACK & GOLD */
+#tienlenPanel{margin:9px 0;padding:12px;border:1px solid #d9ad4d;border-radius:15px;background:radial-gradient(ellipse at top,#49330f 0,#15100a 48%,#080808 100%);color:#ffedbd;box-shadow:0 0 18px #d49a2930,inset 0 0 22px #f6c65a12}
+#tienlenPanel h3{margin:1px 0 6px;color:#ffe09a;font-size:16px;text-shadow:0 0 10px #d89b37}
+.tlIntro,.tlRules{font-size:10px;color:#d9c28e;line-height:1.5;margin:5px 0 8px}
+.tlTools{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+#tienlenPanel button{border:1px solid #e5bd60;border-radius:9px;background:linear-gradient(135deg,#6e4b13,#241805);color:#fff0bf;font-weight:800;font-size:11px;padding:8px 10px;box-shadow:inset 0 1px #ffffff20}
+#tienlenPanel button:disabled{opacity:.38;filter:grayscale(.6)}
+#tlStatus{font-size:11px;color:#ffe5a4;padding:7px 9px;border:1px solid #b98a3d66;border-radius:9px;background:#080706aa}
+.tlPlayers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:8px 0}
+.tlPlayer{padding:7px;border:1px solid #9d762e66;border-radius:9px;background:#ffffff08;font-size:10px;min-width:0}
+.tlPlayer.active{border-color:#ffdc78;box-shadow:0 0 12px #e8b84b55;background:#61430e55}
+.tlPlayer strong{display:block;color:#ffe4a1;overflow-wrap:anywhere}
+.tlTable{padding:9px;border:1px solid #9d762e88;border-radius:11px;background:linear-gradient(145deg,#19130a,#080808);min-height:88px}
+.tlTableTitle,.tlHandTitle{font-size:11px;font-weight:900;color:#eac66e;margin:1px 0 7px}
+.tlPile{display:flex;flex-wrap:wrap;gap:5px;min-height:49px;align-items:center;font-size:10px;color:#bfa66e}
+.tlPileGroup{display:flex;gap:3px;align-items:center;padding:4px 6px;border:1px solid #d6ad55;border-radius:8px;background:#ffffff08}
+.tlCard{display:inline-flex;align-items:center;justify-content:center;flex-direction:column;width:34px;height:48px;border-radius:6px;background:linear-gradient(145deg,#fffdf4,#e7d8b6);color:#241b12;border:1px solid #d2b56e;font-size:12px;font-weight:900;box-shadow:0 2px 5px #0008}
+.tlCard.red{color:#b32020}.tlCard small{font-size:8px;font-weight:700}
+.tlCard.back{background:linear-gradient(145deg,#4b3510,#120d06);color:#f8d778}
+.tlHandTitle{display:flex;justify-content:space-between;margin-top:10px}
+.tlHand{display:flex;flex-wrap:wrap;justify-content:center;gap:5px;padding:8px 3px;border-radius:10px;background:#0007;min-height:61px}
+.tlHand .tlCard{width:clamp(29px,8.2vw,42px);height:clamp(43px,12vw,59px);font-size:clamp(11px,3vw,15px);padding:0}
+.tlHand .tlCard.selected{transform:translateY(-7px);border:2px solid #ffd45c;box-shadow:0 0 12px #ffd45c99}
+.tlMuted{font-size:10px;color:#9b8b68}
+.tlPlayTools button{flex:1;min-width:100px}
+@media(max-width:380px){.tlCard{width:30px;height:43px}.tlPlayers{gap:4px}}
+
 /* BAN TAU 2 NGUOI */
 #bshipPanel{margin:8px 0;background:rgba(8,25,43,.9);border:1px solid #ffbd6966;border-radius:13px;padding:10px}
 #bshipPanel h3{font-size:15px;margin:2px 0 7px}
@@ -1523,6 +1550,30 @@ a{color:#f2d58f}
 <div class="bshipBoardWrap"><div class="bshipBoardTitle">🎯 BÀN ĐỐI THỦ</div><div id="bshipTarget" class="bshipBoard"></div></div>
 </div>
 <div class="bshipLegend">■ Tàu của bạn　 🔴 Trúng tàu　 • Trượt</div>
+</section>
+<section id="tienlenPanel">
+<h3>♠️ TIẾN LÊN MIỀN NAM • ONLINE</h3>
+<div class="tlIntro">Chơi cùng thành viên trong phòng này • 2–4 người • mỗi người nhận 13 lá.</div>
+<div class="tlTools">
+ <button type="button" id="tlJoin">＋ Tham gia</button>
+ <button type="button" id="tlStart" disabled>👑 Bắt đầu</button>
+ <button type="button" id="tlLeave" disabled>Rời bàn</button>
+ <button type="button" id="tlRefresh">↻ Làm mới</button>
+</div>
+<div id="tlStatus" aria-live="polite">Đăng nhập và vào phòng để chơi Tiến Lên.</div>
+<div id="tlPlayers" class="tlPlayers"></div>
+<div class="tlTable">
+ <div class="tlTableTitle">♛ BÀN ĐÁNH • LÁ ĐÃ RA</div>
+ <div id="tlPile" class="tlPile">Chưa có lá nào được đánh.</div>
+</div>
+<div class="tlHandTitle">🂠 BÀI TRÊN TAY <span id="tlHandCount">0 lá</span></div>
+<div id="tlHand" class="tlHand"><span class="tlMuted">Tham gia bàn để nhận bài.</span></div>
+<div class="tlTools tlPlayTools">
+ <button type="button" id="tlPlay" disabled>Đánh bài đã chọn</button>
+ <button type="button" id="tlPass" disabled>♧ Bỏ lượt</button>
+ <button type="button" id="tlClear" disabled>Bỏ chọn</button>
+</div>
+<div class="tlRules">Luật cơ bản: lẻ, đôi, ba, tứ quý, sảnh và đôi thông. 3 bích mở màn. Tứ quý / đôi thông có thể chặt 2 theo quy tắc đang cài.</div>
 </section>
 <section id="gameHistoryPanel" class="panel"><h3>🏆 THÀNH TÍCH PHÒNG</h3><div id="gameHistory">Chưa có kết quả trận đấu.</div></section>
 <div id="roomLayout">
@@ -3085,6 +3136,80 @@ $("bshipReset").onclick=async()=>{
 };
 renderBship();
 
+// KIET WATCH TIEN LEN - isolated server-authoritative room game
+let tlState=null;
+const tlSelected=new Set();
+const tlSuit=["♠","♥","♣","♦"];
+function tlRank(r){return ({11:"J",12:"Q",13:"K",14:"A",15:"2"})[Number(r)]||String(r);}
+function tlCardLabel(card){return tlRank(card.r)+tlSuit[Number(card.s)||0];}
+function tlCardNode(card,selectable=false,selected=false){
+ const el=document.createElement("button");el.type="button";el.className="tlCard"+((Number(card.s)===1||Number(card.s)===3)?" red":"")+(selected?" selected":"");
+ el.innerHTML="<span>"+tlRank(card.r)+"</span><small>"+tlSuit[Number(card.s)||0]+"</small>";
+ if(!selectable)el.disabled=true;
+ return el;
+}
+function tlPlayerName(id){return (tlState?.players||[]).find(p=>p.id===id)?.name||"Người chơi";}
+function tlRender(){
+ const x=tlState||{},players=Array.isArray(x.players)?x.players:[];
+ const mine=players.find(p=>p.id===authUser?.id);
+ const host=x.host===authUser?.id,started=!!x.started,finished=!!x.winner;
+ const myTurn=started&&x.turn===authUser?.id&&!finished;
+ $("tlJoin").disabled=!authUser||!room||!!mine||started||players.length>=4;
+ $("tlLeave").disabled=!mine||started;
+ $("tlStart").disabled=!host||started||players.length<2;
+ $("tlRefresh").disabled=!authUser||!room;
+ $("tlPlay").disabled=!myTurn||tlSelected.size===0;
+ $("tlPass").disabled=!myTurn||!x.lastPlayer||x.lastPlayer===authUser?.id;
+ $("tlClear").disabled=tlSelected.size===0;
+ $("tlHandCount").textContent=(x.myHand||[]).length+" lá";
+ let status="Đang chờ người chơi tham gia.";
+ if(!authUser||!room)status="Đăng nhập và vào phòng KIỆT WATCH trước.";
+ else if(finished)status="🏆 "+tlPlayerName(x.winner)+" đã thắng ván này!";
+ else if(!started)status=(host?"👑 Mày là chủ bàn. ":"")+"Đã có "+players.length+"/4 người. Cần 2–4 người; chủ bàn nhấn Bắt đầu.";
+ else status=myTurn?"✨ ĐẾN LƯỢT CỦA MÀY!": "Đang tới lượt: "+tlPlayerName(x.turn)+".";
+ $("tlStatus").textContent=status;
+ const pbox=$("tlPlayers");pbox.innerHTML="";
+ for(let i=0;i<4;i++){const p=players[i];const el=document.createElement("div");el.className="tlPlayer"+(p&&p.id===x.turn&&started&&!finished?" active":"");if(p){const strong=document.createElement("strong");strong.textContent=(p.id===x.host?"👑 ":"")+(p.name||"Người chơi");const detail=document.createElement("span");detail.textContent=(p.id===authUser?.id?" • Mày":"")+" • "+(started?(p.cardsLeft+" lá"):"Đã ngồi");el.append(strong,detail);}else el.textContent="Ghế trống";pbox.appendChild(el);}
+ const pile=$("tlPile");pile.innerHTML="";
+ const groups=Array.isArray(x.pile)?x.pile:[];
+ if(!groups.length)pile.textContent="Chưa có lá nào được đánh.";
+ else groups.slice(-8).forEach(g=>{const group=document.createElement("div");group.className="tlPileGroup";const who=document.createElement("small");who.textContent=(g.name||"Người chơi")+": ";group.appendChild(who);(g.cards||[]).forEach(card=>group.appendChild(tlCardNode(card,false)));pile.appendChild(group);});
+ const hand=$("tlHand");hand.innerHTML="";const cards=Array.isArray(x.myHand)?x.myHand:[];
+ cards.sort((a,b)=>Number(a.r)-Number(b.r)||Number(a.s)-Number(b.s));
+ for(const card of cards){const key=String(card.r)+":"+String(card.s);const selected=tlSelected.has(key);const btn=tlCardNode(card,true,selected);btn.onclick=()=>{if(tlSelected.has(key))tlSelected.delete(key);else tlSelected.add(key);tlRender();};hand.appendChild(btn);}
+ if(!cards.length)hand.textContent=started?"Không còn lá bài.":"Tham gia bàn để nhận bài.";
+ for(const key of [...tlSelected])if(!cards.some(c=>String(c.r)+":"+String(c.s)===key))tlSelected.delete(key);
+ $("tlPlay").disabled=!myTurn||tlSelected.size===0;
+ $("tlClear").disabled=tlSelected.size===0;
+}
+async function tlAction(action,payload={}){
+ if(!authUser||!room){say("Đăng nhập và vào phòng trước khi chơi Tiến Lên.");return null;}
+ try{
+  const {data,error}=await db.rpc("kw_tienlen_action",{p_room:String(room).toUpperCase(),p_action:action,p_payload:payload});
+  if(error)throw error;
+  if(data?.state){tlState=data.state;tlRender();}
+  if(channel)await send("tienlen-changed",{action});
+  return data;
+ }catch(e){say("Tiến Lên: "+(e.message||"Không thực hiện được."));return null;}
+}
+async function tlRefresh(silent=false){
+ if(!authUser||!room)return;
+ try{const {data,error}=await db.rpc("kw_tienlen_action",{p_room:String(room).toUpperCase(),p_action:"state",p_payload:{}});if(error)throw error;tlState=data?.state||null;tlRender();}
+ catch(e){if(!silent)say("Không tải được bàn Tiến Lên: "+(e.message||"Lỗi máy chủ"));}
+}
+$("tlJoin").onclick=async()=>{const result=await tlAction("join",{name:name||$("userName")?.value||"Người chơi"});if(result)tlSelected.clear();};
+$("tlLeave").onclick=async()=>{const result=await tlAction("leave",{});if(result)tlSelected.clear();};
+$("tlStart").onclick=()=>tlAction("start",{});
+$("tlRefresh").onclick=()=>tlRefresh(false);
+$("tlClear").onclick=()=>{tlSelected.clear();tlRender();};
+$("tlPlay").onclick=async()=>{
+ const cards=(tlState?.myHand||[]).filter(c=>tlSelected.has(String(c.r)+":"+String(c.s)));
+ if(!cards.length)return;
+ const result=await tlAction("play",{cards});if(result)tlSelected.clear();
+};
+$("tlPass").onclick=()=>tlAction("pass",{});
+tlRender();
+
 // SERVER-AUTHORITATIVE GAME BRIDGE: state and moves are validated in Supabase RPC.
 function kwGameTime(v){if(!v)return 0;const n=typeof v==="number"?v:Date.parse(v);return Number.isFinite(n)?(n<1e12?n*1000:n):0;}
 function kwApplyCaroState(st){
@@ -3249,6 +3374,7 @@ if(existed&&payload.id!==localId)playMemberSound("leave");
 .on("broadcast",{event:"caro-reset"},()=>{})
 .on("broadcast",{event:"bship-state"},()=>{})
 .on("broadcast",{event:"kw-game-changed"},({payload})=>{if(payload?.game==="caro"||payload?.game==="bship")kwSyncGames(payload.game);})
+.on("broadcast",{event:"tienlen-changed"},()=>{tlRefresh(true);})
 .on("broadcast",{event:"kw-tournament"},({payload})=>{if(typeof kwHandleTournament==="function")kwHandleTournament(payload);})
 .on("broadcast",{event:"bship-reset"},()=>kwSyncGames("bship"))
 .on("broadcast",{event:"video"},({payload})=>{
@@ -3299,6 +3425,7 @@ if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role);
 .subscribe(async state=>{
 if(state==="SUBSCRIBED"){
 await kwSyncGames();
+await tlRefresh(true);
 say(userRole==="admin"?"Bạn là Admin hệ thống.":can("video")?"Bạn có quyền quản lý video.":"Đã kết nối phòng.");
 await send("profile",{id:localId,name,avatar:myAvatar,role:userRole});
 roomMembers.set(localId,name);
