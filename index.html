@@ -2865,6 +2865,10 @@ pc._videoSender=vt.sender;
 pc._audioSender=at.sender;
 const item=makeTile(id,label,role||peerRoles[id]||"member");
 const remoteStream=new MediaStream();
+/* Âm thanh nhận được dùng stream riêng, không trộn track video vào audio element.
+   Điều này giúp Safari/iPhone xử lý tiếng nói từ từng thành viên ổn định hơn. */
+const remoteAudioStream=new MediaStream();
+item.remoteAudioStream=remoteAudioStream;
 item.video.autoplay=true;
 item.video.playsInline=true;
 item.video.setAttribute("playsinline","");
@@ -2879,7 +2883,7 @@ item.audio.playsInline=true;
 item.audio.setAttribute("playsinline","");
 item.audio.setAttribute("aria-hidden","true");
 item.audio.style.cssText="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;bottom:-10px";
-item.audio.srcObject=remoteStream;
+item.audio.srcObject=remoteAudioStream;
 item.audio.volume=1;
 document.body.appendChild(item.audio);
 item.tile.title="Chạm vào ô thành viên để bật nghe micro trên iPhone";
@@ -2894,10 +2898,11 @@ if(!remoteStream.getTracks().some(t=>t.id===track.id))remoteStream.addTrack(trac
 }
 }
 item.video.srcObject=remoteStream;
-if(item.audio&&item.audio.srcObject!==remoteStream)item.audio.srcObject=remoteStream;
 
 if(incoming.kind==="audio"){
-setMicAvailability(item,true,"Micro thành viên đã kết nối");
+if(!remoteAudioStream.getTracks().some(t=>t.id===incoming.id))remoteAudioStream.addTrack(incoming);
+if(item.audio&&item.audio.srcObject!==remoteAudioStream)item.audio.srcObject=remoteAudioStream;
+setMicAvailability(item,true,"Đã nhận luồng micro • Đang phát âm thanh");
 startSpeechMeter("remote:"+id,remoteStream,item);
 incoming.onmute=()=>setMicAvailability(item,true,"Âm thanh thành viên đang gián đoạn");
 incoming.onunmute=()=>{
