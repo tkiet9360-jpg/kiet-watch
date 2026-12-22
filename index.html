@@ -4847,5 +4847,36 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 
+
+<style id="kw-qtv-message-tight-frame">
+/* Khung vàng QTV chỉ ôm sát nội dung tin nhắn */
+#chatPanel #messages .message.qtvMessage{
+ display:inline-flex!important;
+ align-self:flex-start!important;
+ width:fit-content!important;
+ max-width:min(100%,520px)!important;
+ min-width:0!important;
+ padding:8px 10px!important;
+ margin:3px 0!important;
+ border:1.5px solid #e7bd55!important;
+ border-radius:9px!important;
+ background:rgba(94,65,18,.20)!important;
+ box-shadow:0 0 5px rgba(231,189,85,.22)!important;
+}
+#chatPanel #messages .message.qtvMessage .messageBody{
+ flex:0 1 auto!important;
+ width:auto!important;
+ min-width:0!important;
+}
+#chatPanel #messages .message.qtvMessage .messageBody>div{
+ width:auto!important;
+ max-width:100%!important;
+ overflow-wrap:anywhere!important;
+}
+#chatPanel #messages .message.qtvMessage .messageActions{
+ width:auto!important;
+}
+</style>
+
 </body>
 </html>
