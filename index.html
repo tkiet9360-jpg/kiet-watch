@@ -4036,7 +4036,7 @@ if(e.key==="Enter"){e.preventDefault();sendChat();}
 };
 
 async function setRoomVideo(data){
-if(!can("video"))return say("Tài khoản không có quyền quản lý video.");
+if(!canControlRoomVideo())return say("Chỉ chủ phòng mới được điều chỉnh video.");
 showVideo(data);
 await send("video",{video:data});
 }
@@ -4075,13 +4075,13 @@ if(opened){
 }
 };
 $("clearBtn").onclick=async()=>{
-if(!can("video"))return;
+if(!canControlRoomVideo())return say("Chỉ chủ phòng mới được dừng video.");
 emptyPlayer("Đã dừng video.");
 await send("video",{action:"clear"});
 };
 
 $("uploadBtn").onclick=async()=>{
-if(!can("video"))return say("Tài khoản không có quyền quản lý video.");
+if(!canControlRoomVideo())return say("Chỉ chủ phòng mới được tải và phát video.");
 const file=$("uploadInput").files[0];
 if(!file)return say("Chọn video trước nhé.");
 if(!file.type.startsWith("video/"))return say("Hãy chọn tệp video.");
