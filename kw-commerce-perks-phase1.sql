@@ -98,3 +98,43 @@ grant execute on function public.kw_commerce_public_badges(uuid[]) to authentica
 grant execute on function public.kw_commerce_gift_item(uuid,text) to authenticated;
 
 commit;
+
+
+-- Extend an already-issued QTV test bundle with newly added catalog perks.
+-- Safe to run repeatedly; it only inserts products missing from the original test order.
+create or replace function public.kw_commerce_admin_grant_test_entitlements()
+returns jsonb language plpgsql security definer set search_path=public
+as $$
+declare
+ v_user uuid:=auth.uid();
+ v_order uuid;
+ v_product record;
+ v_added integer:=0;
+begin
+ if v_user is null or not public.kw_commerce_is_admin() then
+  raise exception 'Chỉ tài khoản ADMIN/QTV mới được cấp quyền lợi thử nghiệm.';
+ end if;
+ select id into v_order from public.kw_commerce_orders
+  where user_id=v_user and buyer_note='QTV_TEST_ALL_BENEFITS' and status='paid'
+  order by created_at desc limit 1;
+ if v_order is null then
+  raise exception 'Chưa tìm thấy bộ thử nghiệm QTV cũ. Hãy dùng nút cấp quyền thử nghiệm trong cửa hàng sau khi chạy lại file SQL thử nghiệm.';
+ end if;
+ for v_product in
+  select p.* from public.kw_commerce_products p
+  where p.active=true and not exists(
+   select 1 from public.kw_commerce_entitlements e
+   where e.order_id=v_order and e.product_id=p.id
+  )
+ loop
+  insert into public.kw_commerce_order_items(order_id,product_id,product_slug,title_snapshot,category_snapshot,quantity,unit_price_vnd,duration_days)
+  values(v_order,v_product.id,v_product.slug,v_product.title,v_product.category,1,v_product.price_vnd,v_product.duration_days);
+  insert into public.kw_commerce_entitlements(user_id,order_id,product_id,product_slug,title,category,starts_at,expires_at)
+  values(v_user,v_order,v_product.id,v_product.slug,v_product.title,v_product.category,now(),
+   case when v_product.duration_days is null then null else now()+make_interval(days=>v_product.duration_days) end);
+  v_added:=v_added+1;
+ end loop;
+ return jsonb_build_object('ok',true,'already_granted',v_added=0,'added',v_added);
+end;
+$$;
+grant execute on function public.kw_commerce_admin_grant_test_entitlements() to authenticated;
