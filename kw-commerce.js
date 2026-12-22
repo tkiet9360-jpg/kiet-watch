@@ -25,6 +25,13 @@ async function start(){
  #kwCommerce .kwc-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
  #kwCommerce .kwc-row>*{flex:1;min-width:120px}
  #kwCommerce .kwc-order{border:1px solid #6e592c;border-radius:10px;padding:10px;margin:8px 0;background:#ffffff08;font-size:12px}
+ #kwCommerce .kwc-admin-settings{border-top:1px solid #80652a;margin-top:14px;padding-top:10px}
+ #kwCommerce .kwc-admin-settings>summary{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;list-style:none;padding:10px;border:1px solid #a98538;border-radius:10px;background:linear-gradient(120deg,#3a2b10,#1b170d);color:#ffe39a;font-size:12px;font-weight:900}
+ #kwCommerce .kwc-admin-settings>summary::-webkit-details-marker{display:none}
+ #kwCommerce .kwc-admin-settings>summary:after{content:"＋";font-size:16px;color:#ffd875}
+ #kwCommerce .kwc-admin-settings[open]>summary:after{content:"－"}
+ #kwCommerce .kwc-admin-settings>summary span{font-size:10px;font-weight:500;color:#d8c18a;text-align:right}
+ #kwCommerce .kwc-admin-settings-body{padding:10px 2px 2px}
  #kwCommerce .kwc-hidden{display:none!important}
  #kwCommerce .kwc-payment{border:1px dashed #d7b65d;border-radius:12px;padding:12px;margin:10px 0;background:#0004}
  #kwCommerce img{max-width:210px;width:100%;border-radius:8px;background:white}
@@ -68,7 +75,7 @@ async function start(){
   <div id="kwcRedeemStatus" class="kwc-muted"></div>
  </section>
  <h3>🎁 Tặng vật phẩm cho thành viên</h3><p class="kwc-muted">VIP/VIP Gold còn hạn có thể tặng khung Hoàng Gia, huy hiệu VIP hoặc danh hiệu Hoàng Gia bằng UID tài khoản nhận.</p><div class="kwc-row"><input id="kwcGiftUid" placeholder="UID Supabase người nhận"><select id="kwcGiftProduct" aria-label="Vật phẩm muốn tặng"><option value="avatar-frame-gold">Khung hồ sơ Hoàng Gia</option><option value="profile-badge-vip">Huy hiệu VIP</option><option value="royal-title">Danh hiệu Hoàng Gia</option></select><button id="kwcSendGift" type="button">Gửi quà</button></div><div id="kwcGiftStatus" class="kwc-muted"></div><h3>🎖️ Quyền lợi đã mua</h3><div id="kwcEntitlements" class="kwc-muted">Đang tải…</div><h3>🧾 Đơn hàng của tao</h3><div id="kwcMyOrders" class="kwc-muted">Đang tải…</div>
- <section id="kwcAdmin" class="kwc-hidden" style="border-top:1px solid #80652a;margin-top:14px;padding-top:12px">
+ <details id="kwcAdmin" class="kwc-hidden kwc-admin-settings"><summary>⚙️ CÀI ĐẶT CỬA HÀNG <span>Quản trị thanh toán và đơn hàng</span></summary><div class="kwc-admin-settings-body">
   <h3>🛡️ Quản lý thương mại QTV</h3>
   <p class="kwc-muted">Chế độ thử nghiệm: QTV có thể tự cấp toàn bộ sản phẩm/quyền lợi cửa hàng cho tài khoản ADMIN, không cần thanh toán.</p>
   <button id="kwcGrantTest" type="button">🧪 Kích hoạt toàn bộ quyền lợi thử nghiệm cho QTV</button>
@@ -78,7 +85,7 @@ async function start(){
   <div class="kwc-row"><input id="kwcAccountNo" placeholder="Số tài khoản nhận tiền"><input id="kwcAccountName" placeholder="Tên chủ tài khoản"></div>
   <button id="kwcSaveBank" type="button">Lưu thông tin ngân hàng</button>
   <h3 style="margin-top:14px">📥 Đơn chờ xác nhận</h3><div id="kwcPending" class="kwc-muted">Đang tải…</div>
- </section>`;
+ </div></details>`;
  const main=document.querySelector("main");
  const auth=document.getElementById("authPanel");
  if(main&&auth)auth.insertAdjacentElement("afterend",root);else document.body.appendChild(root);
