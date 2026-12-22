@@ -1,11 +1,12 @@
--- KIET WATCH: PUBLIC OPEN ROOM DIRECTORY
--- Lists active rooms for signed-in users without exposing owner emails or private account data.
+-- KIET WATCH: PUBLIC ROOM DIRECTORY + AUTO CLEANUP
+-- Rooms with no active heartbeat for 3 minutes are closed automatically.
+-- Active members are kept alive by kw_room_touch() every 60 seconds.
 begin;
 
 create or replace function public.kw_room_list_public()
 returns jsonb
 language plpgsql
-stable
+volatile
 security definer
 set search_path=public
 as $$
@@ -15,6 +16,21 @@ begin
  if auth.uid() is null then
    raise exception 'Vui lòng đăng nhập.';
  end if;
+
+ -- Remove stale member sessions. A real member refreshes last_seen_at every 60 seconds.
+ delete from public.kw_room_members
+ where last_seen_at < now() - interval '3 minutes';
+
+ -- Close every open room that no longer has any active members.
+ update public.kw_rooms r
+ set status='closed', updated_at=now()
+ where r.status='open'
+   and not exists (
+     select 1
+     from public.kw_room_members m
+     where m.room_id=r.id
+       and m.last_seen_at >= now() - interval '3 minutes'
+   );
 
  select coalesce(
    jsonb_agg(
@@ -39,6 +55,7 @@ begin
      and rm.last_seen_at >= now()-interval '3 minutes'
  ) m on true
  where r.status='open'
+   and coalesce(m.member_count,0)>0
    and coalesce(m.member_count,0)<r.max_members;
 
  return v_rooms;
