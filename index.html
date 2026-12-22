@@ -4702,5 +4702,64 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
   to{--kw-tv-hue:360}
 }
 </style>
+<style id="kw-chat-upgrade-2026">
+#kwChatTyping{min-height:16px;margin:2px 4px 0;color:#9fe5ff;font-size:10px}
+#chatPanel #messages .message{font-size:13px;line-height:1.42;gap:7px;padding:8px 10px;border-radius:13px;max-width:92%}
+#chatPanel #messages .message small{font-size:10px}
+#chatPanel #messages .messageActions{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+#chatPanel #messages .messageActions button{font-size:10px;padding:4px 7px;min-height:25px}
+#chatPanel #messages .messageReactions{margin-top:5px;font-size:11px;color:#fff0a8}
+#chatPanel #messages .kwReplyQuote{padding:5px 8px;margin:3px 0 6px;border-left:3px solid #8de0ff;border-radius:5px;background:#061c30aa;color:#d7efff;font-size:11px}
+#chatPanel #messages img.kwChatPhoto{display:block;max-width:min(260px,68vw)!important;max-height:260px!important;object-fit:contain;cursor:zoom-in}
+#kwChatTyping .typingDots{display:inline-block;letter-spacing:2px;animation:kwTypingPulse 1s infinite}
+@keyframes kwTypingPulse{50%{opacity:.35}}
+#kwChatLightbox{position:fixed;inset:0;z-index:2147483600;background:#000e;display:flex;align-items:center;justify-content:center;padding:16px}
+#kwChatLightbox img{max-width:100%;max-height:88vh;object-fit:contain;border-radius:10px}
+#kwChatLightbox button{position:absolute;top:calc(env(safe-area-inset-top,0px) + 12px);right:12px}
+#kwChatReplyPreview{display:none;margin:5px 0;padding:7px 9px;border-left:3px solid #68d7ff;background:#0b3048;border-radius:7px;font-size:11px;color:#d9f4ff}
+#kwChatReplyPreview.show{display:block}
+</style>
+<script id="kw-chat-upgrade-runtime">
+(()=> {
+ const $=id=>document.getElementById(id),input=$("chatInput"),panel=$("chatPanel"),messages=$("messages");
+ if(!input||!panel||!messages)return;
+ const typing=document.createElement("div");typing.id="kwChatTyping";typing.setAttribute("aria-live","polite");panel.insertBefore(typing,input.parentElement);
+ const replyPreview=document.createElement("div");replyPreview.id="kwChatReplyPreview";panel.insertBefore(replyPreview,input.parentElement);
+ const lightbox=document.createElement("div");lightbox.id="kwChatLightbox";lightbox.className="hidden";lightbox.innerHTML='<button type="button" aria-label="Đóng ảnh">✕ Đóng</button><img alt="Ảnh chat phóng to">';document.body.appendChild(lightbox);
+ lightbox.addEventListener("click",e=>{if(e.target===lightbox||e.target.tagName==="BUTTON")lightbox.classList.add("hidden");});
+ const safeText=v=>String(v||"").replace(/\s+/g," ").slice(0,180),uid=()=>authUser?.id||localId||"";
+ let replyMeta=null,lastTyping=0,typingStop=null;const typingNames=new Map();
+ const renderTyping=()=>{const a=[...typingNames.values()];typing.textContent=a.length?a.slice(0,3).join(", ")+(a.length>3?" và người khác":"")+" đang nhập •••":"";};
+ const sendTyping=active=>{if(!channel)return;const now=Date.now();if(active&&now-lastTyping<1300)return;lastTyping=now;send("chat-typing",{id:uid(),name,active:!!active});};
+ input.addEventListener("input",()=>{sendTyping(true);clearTimeout(typingStop);typingStop=setTimeout(()=>sendTyping(false),1800);});
+ input.addEventListener("blur",()=>sendTyping(false));
+ const openImage=src=>{try{const u=new URL(src,location.href);if(!["http:","https:"].includes(u.protocol))return;lightbox.querySelector("img").src=u.href;lightbox.classList.remove("hidden");}catch(e){}};
+ const oldAddMessage=addMessage;
+ addMessage=function(sender,message,mine,avatar,role,messageId){
+  oldAddMessage(sender,message,mine,avatar,role,messageId);
+  const el=messages.querySelector('[data-message-id="'+CSS.escape(messageId||"")+'"]')||messages.lastElementChild;if(!el)return;
+  if(mine)el.dataset.ownerId=uid();
+  const actions=el.querySelector(".messageActions"),reply=actions?.querySelector("button");
+  if(reply)reply.onclick=()=>{replyMeta={sender,message:safeText(typeof message==="string"&&message.startsWith("KWVOICE|")?"Tin nhắn thoại":message),id:el.dataset.messageId};replyPreview.textContent="↩ Trả lời "+replyMeta.sender+": "+replyMeta.message;replyPreview.classList.add("show");input.focus();};
+  el.querySelectorAll(".messageBody img").forEach(img=>{img.classList.add("kwChatPhoto");img.onclick=()=>openImage(img.src);});
+  if(mine&&actions&&!actions.querySelector(".kwEditBtn")){
+   const edit=document.createElement("button");edit.type="button";edit.className="kwEditBtn";edit.textContent="✏️ Sửa";
+   edit.onclick=()=>{const target=el.querySelector(".messageBody>div"),old=target?.textContent||"";if(!old||old.startsWith("🎧"))return say("Tin nhắn thoại không thể chỉnh sửa.");const next=prompt("Sửa tin nhắn:",old);if(next===null)return;const value=next.trim().slice(0,500);if(!value)return say("Nội dung không được để trống.");send("chat-edit",{messageId:el.dataset.messageId,senderId:uid(),message:value});if(target)target.textContent=value;};
+   const recall=document.createElement("button");recall.type="button";recall.className="kwRecallBtn";recall.textContent="🗑️ Thu hồi";
+   recall.onclick=()=>{if(!confirm("Thu hồi tin nhắn này?"))return;send("chat-delete",{messageId:el.dataset.messageId,senderId:uid()});el.remove();};
+   actions.append(edit,recall);
+  }
+ };
+ const oldSendChat=sendChat;
+ sendChat=async function(){const raw=input.value.trim();if(!raw)return;if(replyMeta){input.value="↪ "+replyMeta.sender+": "+replyMeta.message+"\n"+raw;replyPreview.classList.remove("show");replyMeta=null;}sendTyping(false);await oldSendChat();};
+ const oldConnectRoom=connectRoom;
+ connectRoom=async function(code,asAdmin){
+  await oldConnectRoom(code,asAdmin);typingNames.clear();renderTyping();
+  if(channel)channel.on("broadcast",{event:"chat-typing"},({payload})=>{if(!payload||payload.id===uid())return;if(payload.active)typingNames.set(payload.id,payload.name||"Thành viên");else typingNames.delete(payload.id);renderTyping();if(payload.active)setTimeout(()=>{typingNames.delete(payload.id);renderTyping();},2600);})
+  .on("broadcast",{event:"chat-edit"},({payload})=>{if(!payload?.messageId||!payload.senderId)return;const el=messages.querySelector('[data-message-id="'+CSS.escape(payload.messageId)+'"]');if(!el||el.dataset.ownerId!==payload.senderId)return;const target=el.querySelector(".messageBody>div");if(target)target.textContent=payload.message||"";})
+  .on("broadcast",{event:"chat-delete"},({payload})=>{if(!payload?.messageId||!payload.senderId)return;const el=messages.querySelector('[data-message-id="'+CSS.escape(payload.messageId)+'"]');if(el&&el.dataset.ownerId===payload.senderId)el.remove();});
+ };
+})();
+</script>
 </body>
 </html>
