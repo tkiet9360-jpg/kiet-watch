@@ -4125,7 +4125,49 @@ $q("kwApplyCamera").onclick=async()=>{applyMirror();if(cameraOn){await stopCamer
 $q("kwCameraQuality").onchange=()=>{if($q("kwCameraSaver").checked)$q("kwCameraSaver").checked=false;};
 $q("kwCameraMirror").onchange=applyMirror;
 $q("kwCameraSaver").onchange=()=>{if($q("kwCameraSaver").checked)$q("kwCameraQuality").value="360";};
-$q("kwMicTest").onclick=async()=>{if(!micOn){proMsg("kwMicStatus","Đang bật micro để kiểm tra…");await startMic();}if(micOn){proMsg("kwMicStatus","Micro đang hoạt động. Nói thử; chỉ báo mức âm thanh, không ghi âm.");const meter=$q("kwMicMeter");let count=0;const check=()=>{if(!micOn||count++>90){if(meter)meter.style.width="0%";return;}const state=speechMeters.get("self");if(state){const data=new Uint8Array(state.analyser.fftSize);state.analyser.getByteTimeDomainData(data);let sum=0;for(const v of data){const x=(v-128)/128;sum+=x*x;}const rms=Math.sqrt(sum/data.length);if(meter)meter.style.width=Math.min(100,Math.round(rms*500))+"%";}requestAnimationFrame(check);};requestAnimationFrame(check);}};
+let kwMicTestTimer=null;
+$q("kwMicTest").onclick=async()=>{
+ const status=$q("kwMicStatus"),meter=$q("kwMicMeter"),button=$q("kwMicTest");
+ if(kwMicTestTimer){clearInterval(kwMicTestTimer);kwMicTestTimer=null;}
+ if(meter)meter.style.width="0%";
+ if(!micOn){
+  proMsg("kwMicStatus","Đang xin quyền truy cập micro…");
+  await startMic();
+ }
+ if(!micOn){
+  proMsg("kwMicStatus","Chưa bật được micro. Kiểm tra quyền micro của trình duyệt/iPhone rồi thử lại.");
+  return;
+ }
+ let state=speechMeters.get("self");
+ if(!state){
+  startSpeechMeter("self",micStream,$("selfTile"));
+  state=speechMeters.get("self");
+ }
+ if(!state?.analyser){
+  proMsg("kwMicStatus","Micro đã bật nhưng trình duyệt chưa khởi tạo được bộ đo âm thanh. Hãy tắt rồi bật micro lại.");
+  return;
+ }
+ proMsg("kwMicStatus","Đang kiểm tra trong 10 giây. Hãy nói gần micro; thanh sẽ nhảy theo âm lượng. Không ghi âm.");
+ button.textContent="⏹ DỪNG KIỂM TRA";
+ let remaining=100;
+ kwMicTestTimer=setInterval(()=>{
+  if(!micOn||remaining--<=0){
+   clearInterval(kwMicTestTimer);kwMicTestTimer=null;
+   if(meter)meter.style.width="0%";
+   button.textContent="🎧 Kiểm tra micro";
+   if(status)status.textContent=micOn?"Đã kết thúc kiểm tra. Bấm lại để đo lần nữa.":"Micro đang tắt.";
+   return;
+  }
+  const current=speechMeters.get("self");
+  if(!current?.analyser)return;
+  const data=new Uint8Array(current.analyser.fftSize);
+  current.analyser.getByteTimeDomainData(data);
+  let sum=0;
+  for(const v of data){const x=(v-128)/128;sum+=x*x;}
+  const rms=Math.sqrt(sum/data.length);
+  if(meter)meter.style.width=Math.min(100,Math.round(rms*900))+"%";
+ },100);
+};
 const originalSetMicIndicator=setMicIndicator;
 setMicIndicator=function(target,active){originalSetMicIndicator(target,active);const tile=target?.tile||target;if(tile?.classList){tile.classList.toggle("is-speaking",!!active);if(active){document.querySelectorAll("#cameraGrid .cameraTile.is-speaking").forEach(x=>{if(x!==tile)x.classList.remove("is-speaking");});}}};
 $q("kwGridView").onclick=()=>{$q("cameraGrid").classList.remove("speakerView");proMsg("kwGroupStatus","Đang xem tất cả thành viên dạng lưới.");};
