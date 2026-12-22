@@ -108,7 +108,7 @@ begin
   if p_action='join' then
     insert into public.kw_tienlen_games(room_code,state)
     values(p_room,jsonb_build_object(
-      'host',uid::text,'players','[]'::jsonb,'started',false,'turn',null,
+      'host',uid::text,'players','[]'::jsonb,'started',false,'firstLead',false,'turn',null,
       'pile','[]'::jsonb,'lastPlayer',null,'lastCombo',null,'passes',0,'winner',null
     )) on conflict(room_code) do nothing;
   end if;
@@ -186,7 +186,7 @@ begin
     st:=jsonb_set(st,'{lastPlayer}','null'::jsonb);
     st:=jsonb_set(st,'{lastCombo}','null'::jsonb);
     st:=jsonb_set(st,'{passes}','0'::jsonb);
-    st:=jsonb_set(st,'{winner}','null'::jsonb);
+    st:=jsonb_set(st,'{winner}','null'::jsonb);\n    st:=jsonb_set(st,'{firstLead}','false'::jsonb);
 
   elsif p_action in ('play','pass') then
     if mypos is null then raise exception 'Ban chua tham gia ban Tien Len.'; end if;
@@ -224,7 +224,7 @@ begin
         if not beats then raise exception 'Bo bai khong chat duoc luot truoc.'; end if;
       else
         -- First lead of the round must contain 3 of spades.
-        if jsonb_array_length(coalesce(st->'pile','[]'::jsonb))=0 and (st->'lastPlayer' is null or st->'lastPlayer'='null') then
+        if coalesce((st->>'firstLead')::boolean,false)=false then
           if not exists(select 1 from jsonb_array_elements(chosen) c where (c->>'r')::int=3 and (c->>'s')::int=0) then
             raise exception 'Luot dau tien phai danh la 3 bich.';
           end if;
@@ -236,7 +236,7 @@ begin
       ps:=jsonb_set(ps,array[mypos::text,'hand'],hand,false);
       st:=jsonb_set(st,'{players}',ps);
       st:=jsonb_set(st,'{pile}',coalesce(st->'pile','[]'::jsonb)||jsonb_build_array(jsonb_build_object('player',pid,'name',ps->mypos->>'name','cards',chosen)));
-      st:=jsonb_set(st,'{lastPlayer}',to_jsonb(pid));
+      st:=jsonb_set(st,'{lastPlayer}',to_jsonb(pid));\n      st:=jsonb_set(st,'{firstLead}','true'::jsonb);
       st:=jsonb_set(st,'{lastCombo}',jsonb_build_object('cards',chosen,'combo',combo));
       st:=jsonb_set(st,'{passes}','0'::jsonb);
       if jsonb_array_length(hand)=0 then st:=jsonb_set(st,'{winner}',to_jsonb(pid)); end if;
