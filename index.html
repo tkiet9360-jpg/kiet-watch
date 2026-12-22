@@ -41,7 +41,7 @@ label{font-size:11px;color:#bdeaff}
 #lobby button{width:100%}
 #roomLayout{display:grid;grid-template-columns:1.6fr 1fr;gap:7px;align-items:start}
 #playerWrap{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
-#videoPlayer,#youtubeFrame,#websiteFrame,#facebookPlayerHost{width:100%;height:100%;border:0;background:#000}#facebookPlayerHost{display:flex;align-items:center;justify-content:center;overflow:hidden}#facebookPlayerHost .fb-video{max-width:100%;width:100%}#facebookPlayerHost iframe{max-width:100%;}
+#videoPlayer,#youtubeFrame,#websiteFrame,#facebookPlayerHost{width:100%;height:100%;border:0;background:#000}#facebookPlayerHost{display:flex;align-items:center;justify-content:center;overflow:hidden}#facebookPlayerHost .fb-video{max-width:100%;width:100%}#facebookPlayerHost iframe{width:100%!important;max-width:100%!important;height:100%!important;max-height:100%!important;}#facebookPlayerHost .fb-video{width:100%;height:100%;}
 #videoPlayer{object-fit:contain}
 #emptyPlayer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:#bceaff;padding:10px}
 #emptyPlayer strong{font-size:32px}
@@ -2570,7 +2570,7 @@ player.className="fb-video";
 player.setAttribute("data-href",fbUrl);
 player.setAttribute("data-width","560");
 player.setAttribute("data-show-text","false");
-player.setAttribute("data-allowfullscreen","true");
+player.setAttribute("data-allowfullscreen","false");
 host.appendChild(player);
 host.classList.remove("hidden");
 $("playerStatus").textContent="Đang tải Facebook SDK và chuẩn bị trình phát…";
