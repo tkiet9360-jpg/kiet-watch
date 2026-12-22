@@ -2674,7 +2674,7 @@ stopSpeechMeter("remote:"+id);
 const item=tiles.get(id);
 if(item){
 item.video.srcObject=null;
-if(item.audio){item.audio.pause();item.audio.srcObject=null;item.audio=null;}
+if(item.audio){item.audio.pause();item.audio.srcObject=null;item.audio.remove();item.audio=null;}
 (item.memberWrap||item.tile).remove();
 tiles.delete(id);
 }
@@ -2715,12 +2715,17 @@ item.video.setAttribute("playsinline","");
 item.video.muted=true;
 item.video.volume=1;
 /* Tách âm thanh khỏi video để Safari/iPhone phát tiếng ổn định hơn. */
-item.audio=new Audio();
+item.audio=document.createElement("audio");
 item.audio.autoplay=true;
-item.audio.preload="none";
+item.audio.controls=false;
+item.audio.preload="auto";
 item.audio.playsInline=true;
+item.audio.setAttribute("playsinline","");
+item.audio.setAttribute("aria-hidden","true");
+item.audio.style.cssText="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;bottom:-10px";
 item.audio.srcObject=remoteStream;
 item.audio.volume=1;
+document.body.appendChild(item.audio);
 item.tile.title="Chạm vào ô thành viên để bật nghe micro trên iPhone";
 item.tile.onclick=()=>playRemoteTile(item);
 
@@ -2735,31 +2740,30 @@ if(!remoteStream.getTracks().some(t=>t.id===track.id))remoteStream.addTrack(trac
 item.video.srcObject=remoteStream;
 if(item.audio&&item.audio.srcObject!==remoteStream)item.audio.srcObject=remoteStream;
 
-/* PHÂN TÍCH ÂM THANH CỦA THÀNH VIÊN TỪ XA */
 if(incoming.kind==="audio"){
 setMicAvailability(item,true,"Micro thành viên đã kết nối");
 startSpeechMeter("remote:"+id,remoteStream,item);
 incoming.onmute=()=>setMicAvailability(item,true,"Âm thanh thành viên đang gián đoạn");
-incoming.onunmute=()=>setMicAvailability(item,true,"Micro thành viên đã kết nối");
+incoming.onunmute=()=>{
+setMicAvailability(item,true,"Micro thành viên đã kết nối");
+playRemoteTile(item);
+};
 incoming.onended=()=>{
 stopSpeechMeter("remote:"+id);
 setMicAvailability(item,false,"Micro thành viên đã ngắt");
 };
-}
-
-const refresh=()=>{
+}else if(incoming.kind==="video"){
+incoming.onunmute=()=>{
 const hasLiveVideo=remoteStream.getVideoTracks().some(t=>t.readyState==="live"&&!t.muted);
 item.placeholder.classList.toggle("hidden",hasLiveVideo);
 playRemoteTile(item);
 };
-incoming.onunmute=refresh;
-incoming.onmute=()=>{
-if(incoming.kind==="video")item.placeholder.classList.remove("hidden");
-};
-if(incoming.kind==="video"){
+incoming.onmute=()=>item.placeholder.classList.remove("hidden");
 incoming.onended=()=>item.placeholder.classList.remove("hidden");
 }
-refresh();
+const hasLiveVideo=remoteStream.getVideoTracks().some(t=>t.readyState==="live"&&!t.muted);
+item.placeholder.classList.toggle("hidden",hasLiveVideo);
+playRemoteTile(item);
 };
 
 pc.onicecandidate=e=>{
