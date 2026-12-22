@@ -23,15 +23,19 @@ create index if not exists kw_dm_messages_conversation_idx on public.kw_dm_messa
 alter table public.kw_dm_conversations enable row level security;
 alter table public.kw_dm_participants enable row level security;
 alter table public.kw_dm_messages enable row level security;
+create or replace function public.kw_is_dm_participant(p_conversation_id uuid,p_user_id uuid)
+returns boolean language sql stable security definer set search_path=public
+as $ select exists(select 1 from public.kw_dm_participants where conversation_id=p_conversation_id and user_id=p_user_id) $;
+grant execute on function public.kw_is_dm_participant(uuid,uuid) to authenticated;
 drop policy if exists kw_dm_conversations_read on public.kw_dm_conversations;
 create policy kw_dm_conversations_read on public.kw_dm_conversations for select to authenticated
-using (exists(select 1 from public.kw_dm_participants p where p.conversation_id=id and p.user_id=auth.uid()));
+using (public.kw_is_dm_participant(id,auth.uid()));
 drop policy if exists kw_dm_conversations_create on public.kw_dm_conversations;
 create policy kw_dm_conversations_create on public.kw_dm_conversations for insert to authenticated
 with check (created_by=auth.uid());
 drop policy if exists kw_dm_participants_read on public.kw_dm_participants;
 create policy kw_dm_participants_read on public.kw_dm_participants for select to authenticated
-using (exists(select 1 from public.kw_dm_participants me where me.conversation_id=kw_dm_participants.conversation_id and me.user_id=auth.uid()));
+using (public.kw_is_dm_participant(conversation_id,auth.uid()));
 drop policy if exists kw_dm_participants_add on public.kw_dm_participants;
 create policy kw_dm_participants_add on public.kw_dm_participants for insert to authenticated
 with check (
@@ -40,7 +44,7 @@ with check (
 );
 drop policy if exists kw_dm_messages_read on public.kw_dm_messages;
 create policy kw_dm_messages_read on public.kw_dm_messages for select to authenticated
-using (exists(select 1 from public.kw_dm_participants p where p.conversation_id=kw_dm_messages.conversation_id and p.user_id=auth.uid()));
+using (public.kw_is_dm_participant(conversation_id,auth.uid()));
 drop policy if exists kw_dm_messages_send on public.kw_dm_messages;
 create policy kw_dm_messages_send on public.kw_dm_messages for insert to authenticated
 with check (sender_id=auth.uid() and exists(select 1 from public.kw_dm_participants p where p.conversation_id=kw_dm_messages.conversation_id and p.user_id=auth.uid()));
