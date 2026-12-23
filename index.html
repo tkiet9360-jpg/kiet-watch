@@ -6072,5 +6072,49 @@ section#roomSection.hidden,
 }
 </style>
 
+
+<style id="kw-tv-no-empty-tail-v66">
+/* Keep the TV card exactly as tall as the player and its short status line. */
+#kwWatchTopRow{
+ display:grid!important;
+ grid-auto-rows:min-content!important;
+ align-items:start!important;
+ align-content:start!important;
+}
+#kwWatchVideoCard{
+ display:inline-flex!important;
+ flex-direction:column!important;
+ align-self:start!important;
+ justify-self:stretch!important;
+ height:max-content!important;
+ min-height:0!important;
+ max-height:max-content!important;
+ flex:0 0 auto!important;
+ gap:3px!important;
+ padding:5px!important;
+ margin:0!important;
+}
+#kwWatchVideoCard #playerWrap{
+ display:block!important;
+ flex:0 0 auto!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ aspect-ratio:16/9!important;
+ margin:0!important;
+}
+#kwWatchVideoCard #playerStatus{
+ flex:0 0 auto!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:30px!important;
+ margin:2px 0 0!important;
+ padding:2px!important;
+ line-height:1.15!important;
+}
+#kwWatchVideoCard #openWebsiteExternalBtn{flex:0 0 auto!important}
+#kwWatchTopRow{height:max-content!important;min-height:0!important;max-height:none!important}
+</style>
+
 </body>
 </html>
