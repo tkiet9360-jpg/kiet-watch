@@ -5547,6 +5547,7 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
   const layout=document.getElementById("roomLayout");
   const room=document.getElementById("roomSection");
   const original=layout?.querySelector(":scope > section:first-child");
+  const otherSections=[...layout.children].filter(el=>el!==original);
   const player= document.getElementById("playerWrap");
   const status=document.getElementById("playerStatus");
   const external=document.getElementById("openWebsiteExternalBtn");
@@ -5580,6 +5581,7 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
   // Advanced controls remain available without crowding the viewing area.
   advanced.appendChild(camera);
   layout.appendChild(advanced);
+  otherSections.forEach(el=>{if(el.isConnected===false||el.parentElement!==layout)layout.appendChild(el);});
   const feature=document.getElementById("kwFeatureHub");
   if(feature){let fd=document.getElementById("kwWatchFeatureDetails");if(!fd){fd=document.createElement("details");fd.id="kwWatchFeatureDetails";fd.innerHTML="<summary>✨ Tiện ích phòng</summary>";}fd.appendChild(feature);layout.appendChild(fd);}
   // Preserve other original room tools in a separate foldout rather than deleting them.
