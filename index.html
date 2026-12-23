@@ -7406,6 +7406,19 @@ footer{color:#c8b995!important}
  box-shadow:0 0 24px #e5c77f55!important;
 }
 #cameraGrid .cameraTile.expanded video{z-index:1!important}
+
+/* Expanded camera: show the complete avatar image without cropping */
+#cameraGrid .cameraTile.expanded .camPlaceholder:not(.hidden){
+ position:absolute!important;inset:0!important;z-index:5!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;height:100%!important;background:#000!important;
+}
+#cameraGrid .cameraTile.expanded .camPlaceholder:not(.hidden) .camAvatarImg{
+ display:block!important;width:100%!important;height:100%!important;
+ max-width:100%!important;max-height:100%!important;
+ object-fit:contain!important;object-position:center!important;
+ border:0!important;border-radius:0!important;box-shadow:none!important;
+}
 </style>
 
 </body>
