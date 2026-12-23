@@ -5940,5 +5940,35 @@ section#roomSection.hidden,
 }
 </style>
 
+
+<style id="kw-chat-ultra-compact-v63">
+/* Force the message history itself to stay short; do not let flex stretch it. */
+#kwWatchChatCard{height:auto!important;min-height:0!important;max-height:none!important;align-self:start!important;display:flex!important;flex-direction:column!important;gap:5px!important}
+#kwWatchChatCard #messages{
+ flex:0 0 82px!important;
+ height:82px!important;
+ min-height:64px!important;
+ max-height:82px!important;
+ overflow-y:auto!important;
+ box-sizing:border-box!important;
+ padding:4px!important;
+ margin:0!important;
+}
+#kwWatchChatCard #messages .message{padding:3px 6px!important;margin:1px 0!important;font-size:10px!important;line-height:1.15!important}
+#kwWatchChatCard #messages .message small{font-size:8px!important}
+#kwWatchChatCard .chatSend{flex:0 0 auto!important;margin-top:2px!important}
+#kwWatchChatCard #chatModTools{flex:0 0 auto!important;margin:2px 0!important}
+#kwWatchChatCard #chatModTools button{min-height:32px!important;padding:5px 7px!important;font-size:10px!important;line-height:1.1!important}
+#kwWatchChatCard .chatSend #chatInput{height:34px!important;min-height:34px!important}
+#kwWatchChatCard .chatSend #sendBtn,#kwWatchChatCard .chatSend #emojiBtn{min-height:32px!important;height:32px!important}
+#kwWatchChatCard #voiceRecordBtn{min-height:32px!important;height:32px!important;padding:4px 7px!important;font-size:10px!important}
+#kwWatchChatCard #emojiPicker,#kwWatchChatCard #notice{flex:0 0 auto!important}
+@media(max-width:680px){
+ #kwWatchChatCard #messages{flex-basis:72px!important;height:72px!important;min-height:58px!important;max-height:72px!important}
+ #kwWatchChatCard #chatModTools button{min-height:29px!important;font-size:9px!important}
+ #kwWatchChatCard .chatSend #chatInput{height:31px!important;min-height:31px!important;font-size:11px!important}
+}
+</style>
+
 </body>
 </html>
