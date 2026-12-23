@@ -7156,3 +7156,33 @@ footer{color:#c8b995!important}
 
 </body>
 </html>
+
+
+<style id="kw-noel-camera-compact-v4">
+/* Smaller camera tiles; keep the camera panel in its current position */
+#kwWatchMembersCard #cameraGrid{
+ display:grid!important;
+ grid-template-columns:repeat(auto-fill,minmax(0,76px))!important;
+ justify-content:start!important;
+ align-content:start!important;
+ gap:6px!important;
+}
+#kwWatchMembersCard .cameraMemberWrap{
+ width:76px!important;
+ max-width:76px!important;
+ min-width:0!important;
+}
+#kwWatchMembersCard .cameraTile{
+ width:76px!important;
+ max-width:76px!important;
+ min-width:0!important;
+ height:auto!important;
+ min-height:0!important;
+ aspect-ratio:4/5!important;
+}
+#kwWatchMembersCard .cameraTile video{width:100%!important;height:100%!important;object-fit:cover!important}
+@media(max-width:760px){
+ #kwWatchMembersCard #cameraGrid{grid-template-columns:repeat(auto-fill,minmax(0,64px))!important;gap:5px!important}
+ #kwWatchMembersCard .cameraMemberWrap,#kwWatchMembersCard .cameraTile{width:64px!important;max-width:64px!important}
+}
+</style>
