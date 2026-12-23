@@ -5854,5 +5854,43 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
 })();
 </script>
 
+
+<style id="kw-room-hidden-state-fix-v61">
+/* Critical: the room must never render while its hidden state is active. */
+#roomSection.hidden,
+section#roomSection.hidden,
+#roomSection[hidden]{
+ display:none!important;
+ visibility:hidden!important;
+ pointer-events:none!important;
+}
+#roomSection:not(.hidden):not([hidden]){
+ display:block!important;
+ visibility:visible!important;
+ pointer-events:auto!important;
+}
+#roomSection #kwWholeRoomShell{width:100%!important;max-width:1200px!important;margin:0 auto!important;box-sizing:border-box!important}
+</style>
+<script id="kw-room-hidden-state-runtime-v61">
+(()=>{
+ const syncRoomVisibility=()=>{
+  const room=document.getElementById("roomSection");
+  if(!room)return;
+  const hidden=room.classList.contains("hidden")||room.hasAttribute("hidden");
+  room.style.setProperty("display",hidden?"none":"block","important");
+  room.style.setProperty("visibility",hidden?"hidden":"visible","important");
+  room.style.setProperty("pointer-events",hidden?"none":"auto","important");
+ };
+ const room=document.getElementById("roomSection");
+ if(room){
+  new MutationObserver(syncRoomVisibility).observe(room,{attributes:true,attributeFilter:["class","hidden"]});
+  syncRoomVisibility();
+ }
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",syncRoomVisibility,{once:true});
+ setTimeout(syncRoomVisibility,500);
+ setTimeout(syncRoomVisibility,1600);
+})();
+</script>
+
 </body>
 </html>
