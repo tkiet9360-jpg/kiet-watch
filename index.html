@@ -7568,8 +7568,6 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
 .kwDistantVillage i:after{content:"";position:absolute;left:42%;top:38%;width:16%;height:24%;background:#ffd47b;box-shadow:-20px 0 0 -3px #ffd47b,20px 0 0 -3px #ffd47b;filter:drop-shadow(0 0 8px #ffc45e)}
 .kwSnowHills{position:absolute;left:-8%;right:-8%;bottom:3%;height:24%;border-radius:50% 50% 0 0;background:linear-gradient(180deg,#f4ffff 0%,#d8f2f1 48%,#9fcbd1 100%);box-shadow:0 -14px 45px #e7ffff66}
 .kwGrandTree{position:absolute;bottom:12%;width:clamp(125px,19vw,230px);height:clamp(270px,48vh,470px);filter:drop-shadow(18px 18px 12px #061a35aa);transform-style:preserve-3d}
-.kwGrandTreeLeft{left:2%;transform:perspective(800px) rotateY(12deg)}
-.kwGrandTreeRight{right:2%;transform:perspective(800px) rotateY(-12deg) scale(.92)}
 .kwGrandTree i{position:absolute;left:50%;width:0;height:0;transform:translateX(-50%);border-left:clamp(54px,8vw,105px) solid transparent;border-right:clamp(54px,8vw,105px) solid transparent;border-bottom:clamp(105px,17vh,170px) solid #08764f;filter:drop-shadow(9px 8px 0 #03432f)}
 .kwGrandTree i:nth-of-type(1){top:4%;border-left-width:24%;border-right-width:24%;border-bottom-color:#28a56d}
 .kwGrandTree i:nth-of-type(2){top:19%;border-left-width:34%;border-right-width:34%;border-bottom-color:#16885a}
@@ -7597,10 +7595,11 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
 .kwSnowDrifts{position:absolute;left:-5%;right:-5%;bottom:-7%;height:15%;background:linear-gradient(180deg,#f5ffff,#c4e5e8);border-radius:50% 50% 0 0;box-shadow:0 -12px 38px #eaffff88}
 .kwSnowParticles{position:absolute;inset:-20%;opacity:.55;background-image:radial-gradient(#fff 1px,transparent 2px),radial-gradient(#fff 1px,transparent 2px);background-size:83px 91px,137px 121px;background-position:0 0,42px 50px;animation:kwSnowFall 18s linear infinite}
 @keyframes kwSnowFall{to{background-position:35px 180px,90px 240px}}
-@media(max-width:600px){.kwGrandTreeLeft{left:-22%;transform:scale(.72);transform-origin:bottom left}.kwGrandTreeRight{right:-22%;transform:scale(.72);transform-origin:bottom right}.kwLampLeft{left:13%}.kwLampRight{right:13%}.kwGiftStackLeft{left:5%}.kwGiftStackRight{right:5%}.kwDistantVillage{bottom:12%;height:20%}.kwFestoon{top:9%}}
+@media(max-width:600px){.kwLampLeft{left:13%}.kwLampRight{right:13%}.kwGiftStackLeft{left:5%}.kwGiftStackRight{right:5%}.kwDistantVillage{bottom:12%;height:20%}.kwFestoon{top:9%}}
 @media(prefers-reduced-motion:reduce){.kwSnowParticles{animation:none}}
 
 /* One oversized centerpiece Christmas tree */
+#kwLobbyChristmasDecor .kwGrandTreeLeft,#kwLobbyChristmasDecor .kwGrandTreeRight{display:none!important;visibility:hidden!important}
 .kwGrandTreeLeft,.kwGrandTreeRight{display:none!important}
 .kwGrandTreeCenter{
   display:block!important;left:50%!important;right:auto!important;
