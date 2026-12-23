@@ -5824,5 +5824,35 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
 })();
 </script>
 
+
+<style id="kw-whole-room-frame-v60">
+#roomSection{width:100%!important;max-width:100%!important;box-sizing:border-box!important;padding:8px!important;overflow:visible!important}
+#kwWholeRoomShell{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important;max-width:1200px!important;min-width:0!important;margin:0 auto!important;padding:12px!important;box-sizing:border-box!important;border:2px solid #d8b65e!important;border-radius:22px!important;background:linear-gradient(145deg,rgba(2,47,35,.98),rgba(4,22,34,.98))!important;box-shadow:0 0 0 3px rgba(255,220,125,.12),0 14px 36px #0008!important;overflow:hidden!important}
+#kwWholeRoomShell>.roomTop{width:100%!important;margin:0!important;box-sizing:border-box!important}
+#kwWholeRoomShell>#kwRoomSettings,#kwWholeRoomShell>#roomInvitePanel,#kwWholeRoomShell>#caroPanel,#kwWholeRoomShell>#bshipPanel,#kwWholeRoomShell>#tienlenPanel,#kwWholeRoomShell>#gameHistoryPanel,#kwWholeRoomShell>#roomLayout{width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+#kwWholeRoomShell>#roomLayout{padding:0!important;border:0!important;background:transparent!important;box-shadow:none!important}
+#kwWholeRoomShell #kwWatchRoomShell{width:100%!important;max-width:100%!important;margin:0!important}
+@media(max-width:680px){#roomSection{padding:4px!important}#kwWholeRoomShell{padding:7px!important;gap:7px!important;border-radius:15px!important}}
+</style>
+<script id="kw-whole-room-frame-runtime-v60">
+(()=>{
+ const wrapRoom=()=>{
+  const room=document.getElementById("roomSection");
+  if(!room)return;
+  let shell=document.getElementById("kwWholeRoomShell");
+  if(!shell){
+   shell=document.createElement("div");
+   shell.id="kwWholeRoomShell";
+   shell.setAttribute("aria-label","Toàn bộ phòng KIỆT WATCH");
+   room.insertBefore(shell,room.firstChild);
+  }
+  [...room.children].forEach(el=>{if(el!==shell)shell.appendChild(el);});
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",wrapRoom,{once:true});else wrapRoom();
+ setTimeout(wrapRoom,650);
+ setTimeout(wrapRoom,1800);
+})();
+</script>
+
 </body>
 </html>
