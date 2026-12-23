@@ -12,7 +12,7 @@
 <meta name="description" content="KIỆT WATCH – xem video cùng bạn bè, trò chuyện, chơi game và kết nối cộng đồng.">
 <meta name="color-scheme" content="dark">
 <title>KIỆT WATCH</title>
-<script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.24.0.js"></script>
+<script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.24.10.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
@@ -2460,7 +2460,7 @@ function agoraPlayRemote(uid){
 }
 const agoraIdentityByMember=new Map();
 async function agoraSubscribeUser(user,mediaType){
- if(!agoraClient||!agoraJoined)return;
+ if(!agoraClient)return;
  const uid=String(user.uid);
  try{
   const track=await agoraClient.subscribe(user,mediaType);
@@ -2501,7 +2501,7 @@ async function agoraJoinRoom(){
   const memberId=agoraUidToMember.get(String(user.uid));
   const item=memberId?tiles.get(memberId):null;
   if(mediaType==="video"&&item){if(item.agoraVideoMount)item.agoraVideoMount.replaceChildren();item.placeholder.classList.remove("hidden");}
-  if(mediaType==="audio"&&memberId){stopSpeechMeter("remote:"+memberId);if(item)setMicAvailability(item,false,"Micro thành viên đang tắt");}
+  if(mediaType==="audio"&&memberId){stopSpeechMeter("remote:"+memberId);if(item){item.agoraAudioTrack=null;setMicAvailability(item,false,"Micro thành viên đang tắt");}}
  });
  agoraClient.on("user-left",user=>agoraRemoveRemote(user.uid));
  agoraClient.on("connection-state-change",(current,previous,reason)=>{
@@ -4420,8 +4420,11 @@ renderMembers();
 /* Peer sẽ được tạo sau khi rtcReady nạp cấu hình ICE. */
 /* Media transport is Agora; Supabase only carries room presence and app events. */
 })
-.on("broadcast",{event:"member-list-request"},({payload})=>{
-if(payload&&payload.from!==localId)send("member-sync",{id:localId,name,screenSharing,role:userRole});
+.on("broadcast",{event:"member-list-request"},async({payload})=>{
+if(payload&&payload.from!==localId){
+ await send("member-sync",{id:localId,name,screenSharing,role:userRole});
+ if(agoraJoined&&agoraUid!=null)await send("agora-identity",{id:localId,uid:String(agoraUid),name,role:userRole,avatar:myAvatar});
+}
 })
 .on("broadcast",{event:"bship-state-request"},()=>{kwSyncGames("bship");})
 .on("broadcast",{event:"member-left"},({payload})=>{
