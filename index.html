@@ -6703,5 +6703,44 @@ section#roomSection.hidden,
  #kwWatchMembersCard .cameraTile span{font-size:8px!important;padding:2px 4px!important}
 }
 </style>
+
+<style id="kw-camera-layout-v80">
+/* Force genuinely small square camera tiles on every screen */
+#kwWatchMembersCard #cameraGrid,
+#kwWatchMembersCard .cameraMemberWrap,
+#kwWatchMembersCard .cameraTile{
+  box-sizing:border-box!important;
+}
+#kwWatchMembersCard #cameraGrid{
+  display:flex!important;flex-flow:row wrap!important;align-items:flex-start!important;
+  justify-content:flex-start!important;gap:6px!important;height:auto!important;min-height:0!important;
+}
+#kwWatchMembersCard .cameraMemberWrap{
+  display:block!important;flex:0 0 62px!important;width:62px!important;
+  min-width:62px!important;max-width:62px!important;height:auto!important;
+  min-height:0!important;padding:0!important;margin:0!important;
+}
+#kwWatchMembersCard .cameraTile{
+  display:block!important;position:relative!important;flex:none!important;
+  width:62px!important;min-width:62px!important;max-width:62px!important;
+  height:62px!important;min-height:62px!important;max-height:62px!important;
+  aspect-ratio:1/1!important;overflow:hidden!important;
+}
+#kwWatchMembersCard .cameraTile video,
+#kwWatchMembersCard .cameraTile .camAvatarImg,
+#kwWatchMembersCard .cameraTile .camPlaceholder{
+  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
+  min-height:0!important;max-height:100%!important;object-fit:cover!important;
+}
+@media(max-width:720px){
+  #kwWatchMembersCard .cameraMemberWrap{
+    flex:0 0 54px!important;width:54px!important;min-width:54px!important;max-width:54px!important;
+  }
+  #kwWatchMembersCard .cameraTile{
+    width:54px!important;min-width:54px!important;max-width:54px!important;
+    height:54px!important;min-height:54px!important;max-height:54px!important;
+  }
+}
+</style>
 </body>
 </html>
