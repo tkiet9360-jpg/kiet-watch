@@ -7671,5 +7671,42 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
  #kwWatchRoomShell:after{top:6px!important;font-size:8px!important;letter-spacing:1.4px!important}
 }
 </style>
+
+<style id="kw-watchroom-santa-decor-v1">
+/* Christmas Santa decoration inside the watch room only */
+#kwWatchRoomShell{
+ position:relative!important;
+ padding-top:58px!important;
+}
+#kwWatchRoomShell:before{
+ content:"🎅  ÔNG GIÀ NOEL ĐANG GHÉ THĂM  🎁";
+ position:absolute!important;
+ z-index:5!important;
+ top:9px!important;
+ left:12px!important;
+ right:12px!important;
+ min-height:36px!important;
+ display:flex!important;
+ align-items:center!important;
+ justify-content:center!important;
+ box-sizing:border-box!important;
+ padding:7px 10px!important;
+ border:1px solid #f5d98a!important;
+ border-radius:12px!important;
+ background:linear-gradient(100deg,#761b2b,#c52d3e 48%,#761b2b)!important;
+ color:#fff2d2!important;
+ font-size:clamp(10px,2.8vw,14px)!important;
+ font-weight:1000!important;
+ letter-spacing:.7px!important;
+ text-align:center!important;
+ text-shadow:0 2px 3px #4b1018!important;
+ box-shadow:0 3px 12px #0005,inset 0 1px #ffffff55!important;
+ pointer-events:none!important;
+}
+@media(max-width:680px){
+ #kwWatchRoomShell{padding-top:53px!important}
+ #kwWatchRoomShell:before{top:7px!important;left:8px!important;right:8px!important;min-height:34px!important;letter-spacing:.2px!important}
+}
+</style>
 </body>
 </html>
