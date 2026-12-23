@@ -3609,15 +3609,8 @@ return;
 
 try{
 let stream;
-try{
-stream=await navigator.mediaDevices.getUserMedia({
-audio:{...($("micDeviceSelect")?.value?{deviceId:{exact:$("micDeviceSelect").value}}:{}),echoCancellation:$("kwEchoCancel")?.checked!==false,noiseSuppression:$("kwNoiseSuppress")?.checked!==false,autoGainControl:$("kwAutoGain")?.checked!==false,sampleRate:{ideal:48000},channelCount:{ideal:1},latency:{ideal:0.02}},
-video:false
-});
-}catch(firstError){
-console.warn("Micro cấu hình nâng cao lỗi, thử cấu hình cơ bản:",firstError);
+/* Cấu hình thu âm tối giản, tương thích hơn với Safari iPhone. */
 stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
-}
 const track=stream.getAudioTracks()[0];
 if(!track)throw new Error("Không nhận được âm thanh từ micro.");
 track.enabled=true;
