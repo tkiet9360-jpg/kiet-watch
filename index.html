@@ -7186,3 +7186,45 @@ footer{color:#c8b995!important}
  #kwWatchMembersCard .cameraMemberWrap,#kwWatchMembersCard .cameraTile{width:64px!important;max-width:64px!important}
 }
 </style>
+
+
+<style id="kw-noel-camera-square-edge-v5">
+/* Square camera tiles, flush to the panel's left edge; no panel repositioning */
+#kwWatchMembersCard{padding-left:8px!important;padding-right:8px!important}
+#kwWatchMembersCard #cameraGrid{
+ display:grid!important;
+ grid-template-columns:repeat(auto-fill,64px)!important;
+ justify-content:start!important;
+ justify-items:start!important;
+ align-content:start!important;
+ gap:5px!important;
+ padding:0!important;
+ margin-left:0!important;
+ margin-right:0!important;
+}
+#kwWatchMembersCard .cameraMemberWrap{
+ width:64px!important;
+ max-width:64px!important;
+ min-width:64px!important;
+ padding-bottom:15px!important;
+ margin:0!important;
+}
+#kwWatchMembersCard .cameraTile{
+ width:64px!important;
+ max-width:64px!important;
+ min-width:64px!important;
+ height:64px!important;
+ min-height:64px!important;
+ max-height:64px!important;
+ aspect-ratio:1/1!important;
+ border-radius:8px!important;
+}
+#kwWatchMembersCard .cameraTile video{
+ width:100%!important;height:100%!important;object-fit:cover!important;
+}
+@media(min-width:761px){
+ #kwWatchMembersCard #cameraGrid{grid-template-columns:repeat(auto-fill,76px)!important}
+ #kwWatchMembersCard .cameraMemberWrap{width:76px!important;max-width:76px!important;min-width:76px!important}
+ #kwWatchMembersCard .cameraTile{width:76px!important;max-width:76px!important;min-width:76px!important;height:76px!important;min-height:76px!important;max-height:76px!important}
+}
+</style>
