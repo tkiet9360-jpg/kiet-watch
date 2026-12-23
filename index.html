@@ -3405,9 +3405,11 @@ else liveMembers.delete(id);
 const item=tiles.get(id);
 if(item){
 item.tile.classList.toggle("is-live",!!active);
+item.caption.dataset.baseName=memberName||roomMembers.get(id)||"Người xem";
 item.caption.textContent=active
-?(memberName||roomMembers.get(id)||"Người xem")+" • ĐANG LIVE"
-:(memberName||roomMembers.get(id)||"Người xem");
+?(item.caption.dataset.baseName)+" • ĐANG LIVE"
+:(item.caption.dataset.baseName);
+kwUpdateCameraTitle(id);
 }
 if(id===localId){
 $("selfTile")?.classList.toggle("is-live",!!active);
@@ -3454,6 +3456,8 @@ if(expanded)toggleTileExpand(expanded,expanded.querySelector(".tileExpand"));
 }
 });
 
+function kwUpdateCameraTitle(id){const item=tiles.get(id);if(!item?.caption)return;const base=item.caption.dataset.baseName||roomMembers.get(id)||item.caption.textContent.split(" · ")[0]||"Người xem";item.caption.dataset.baseName=base;const uid=id===localId?authUser?.id:kwAuthUidByMember.get(id);const title=uid?kwMemberTitles.get(uid):null;const live=item.tile.classList.contains("is-live");item.caption.textContent=base+(title?.title?" · "+title.title:"")+(live?" • ĐANG LIVE":"");}
+
 function makeTile(id,label,role){
 if(tiles.has(id))return tiles.get(id);
 const tile=document.createElement("div");
@@ -3483,7 +3487,7 @@ expandBtn.className="tileExpand";
 expandBtn.type="button";
 expandBtn.textContent="⛶ Phóng to";
 const caption=document.createElement("span");
-caption.textContent=label||"Người xem";if(role==="admin"||role==="moderator")caption.classList.add("qtvName");
+caption.textContent=label||"Người xem";caption.dataset.baseName=label||"Người xem";if(role==="admin"||role==="moderator")caption.classList.add("qtvName");
 const memberWrap=document.createElement("div");
 memberWrap.className="cameraMemberWrap";
 tile.append(placeholder,video,liveBadge,qtvBadge,expandBtn,caption);
@@ -3493,6 +3497,7 @@ const item={tile,memberWrap,video,placeholder,caption,liveBadge,qtvBadge,micIndi
 setTileAvatar(item,avatarById[id]||avatarByName[label]||"");
 expandBtn.onclick=()=>toggleTileExpand(tile,expandBtn);
 tiles.set(id,item);
+kwUpdateCameraTitle(id);
 if(liveMembers.has(id))setMemberLive(id,true,liveMembers.get(id));
 updateCameraUI();
 return item;
@@ -4562,6 +4567,7 @@ agoraUidToMember.set(uid,memberId);
 agoraIdentityByMember.set(memberId,{name:payload.name||"Thành viên",role:payload.role||"member",avatar:payload.avatar||""});
 roomMembers.set(memberId,payload.name||"Thành viên");
 if(payload.authUid)kwAuthUidByMember.set(memberId,payload.authUid);
+kwUpdateCameraTitle(memberId);
 if(payload.role)peerRoles[memberId]=payload.role;
 if(payload.avatar)avatarById[memberId]=payload.avatar;
 renderMembers();agoraPlayRemote(uid);
