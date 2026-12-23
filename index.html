@@ -2404,7 +2404,7 @@ const peerOfferStarting=new Set();
    làm gián đoạn meter micro của người đang nói trên iPhone/Safari. */
 const speechAudioContexts=new Map();
 const speechMeters=new Map();
-const SPEECH_THRESHOLD=0.012;
+const SPEECH_THRESHOLD=0.005;
 
 function getSpeechAudioContext(key="self"){
 try{
@@ -3584,8 +3584,14 @@ if(!navigator.mediaDevices?.getUserMedia)return say("Trình duyệt không hỗ 
 micBusy=true;
 updateCameraUI();
 
-/* Kích hoạt AudioContext từ thao tác chạm nút trên iPhone */
-getSpeechAudioContext();
+/* Kích hoạt và chờ AudioContext ngay trong thao tác chạm micro trên Safari iPhone.
+   Nếu context còn suspended, bộ đo giọng nói sẽ không đọc được tín hiệu. */
+const micSpeechContext=getSpeechAudioContext("self");
+if(micSpeechContext&&micSpeechContext.state==="suspended"){
+  try{await micSpeechContext.resume();}catch(audioResumeError){
+    console.warn("Safari chưa resume được bộ đo micro:",audioResumeError);
+  }
+}
 
 /* Nếu track micro cũ còn sống, bật lại track đó thay vì tháo/gắn sender mới. */
 const reusableMicTrack=micStream?.getAudioTracks?.().find(t=>t.readyState==="live");
