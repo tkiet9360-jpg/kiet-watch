@@ -7835,14 +7835,23 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
 (()=>{
  const addSanta=()=>{
   const shell=document.getElementById("kwWatchRoomShell");
-  if(!shell||shell.querySelector(".kwSantaFigure"))return;
-  const santa=document.createElement("div");
-  santa.className="kwSantaFigure";
-  santa.setAttribute("aria-label","Ông già Noel trang trí trong phòng xem phim");
-  santa.innerHTML='<div class="santaHat"></div><div class="santaHatBand"></div><div class="santaFace"></div><div class="santaEyes"></div><div class="santaNose"></div><div class="santaBeard"></div><div class="santaArm left"></div><div class="santaArm right"></div><div class="santaBody"></div><div class="santaBelt"></div><div class="santaCuff"></div><div class="santaBoots"></div><div class="santaGift">🎁</div><div class="santaCaption">MERRY CHRISTMAS</div>';
-  shell.prepend(santa);
+  if(!shell)return;
+  let santa=shell.querySelector(":scope > .kwSantaFigure");
+  if(!santa){
+   santa=document.createElement("div");
+   santa.className="kwSantaFigure";
+   santa.setAttribute("aria-label","Ông già Noel trang trí trong phòng xem phim");
+   santa.innerHTML='<div class="santaHat"></div><div class="santaHatBand"></div><div class="santaFace"></div><div class="santaEyes"></div><div class="santaNose"></div><div class="santaBeard"></div><div class="santaArm left"></div><div class="santaArm right"></div><div class="santaBody"></div><div class="santaBelt"></div><div class="santaCuff"></div><div class="santaBoots"></div><div class="santaGift">🎁</div><div class="santaCaption">MERRY CHRISTMAS</div>';
+   shell.insertBefore(santa,shell.firstChild);
+  }
+  santa.style.display="block";
  };
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addSanta,{once:true});else addSanta();
+ const boot=()=>{
+  addSanta();
+  const observer=new MutationObserver(()=>addSanta());
+  observer.observe(document.body,{childList:true,subtree:true});
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
  setTimeout(addSanta,500);setTimeout(addSanta,1500);setTimeout(addSanta,3000);
 })();
 </script>
