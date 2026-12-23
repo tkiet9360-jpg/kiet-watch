@@ -2231,7 +2231,7 @@ footer{color:#b7d9c9!important}
   <label class="kwPrivacyToggle"><input type="checkbox" id="kwNoiseSuppress" checked> Lọc tiếng ồn</label>
   <label class="kwPrivacyToggle"><input type="checkbox" id="kwEchoCancel" checked> Khử tiếng vọng</label>
   <label class="kwPrivacyToggle"><input type="checkbox" id="kwAutoGain" checked> Tự cân bằng âm lượng</label>
-  <button type="button" id="kwMicTest" onclick="document.getElementById('kwMicStatus').textContent='Đã nhận thao tác chạm nút kiểm tra micro.'">🎧 Kiểm tra micro</button><button id="kwApplyMic">Áp dụng bộ lọc micro</button><div class="kwMeter"><i id="kwMicMeter"></i></div><div class="kwUpgradeStatus" id="kwMicStatus">Bật micro rồi nói để kiểm tra âm thanh.</div>
+  <button type="button" id="kwMicTest">🎧 Kiểm tra micro</button><button id="kwApplyMic">Áp dụng bộ lọc micro</button><div class="kwMeter"><i id="kwMicMeter"></i></div><div class="kwUpgradeStatus" id="kwMicStatus">Bật micro rồi nói để kiểm tra âm thanh.</div>
  </div>
  <div class="kwUpgradeCard"><h4>👥 PHÒNG GỌI NHÓM</h4>
   <button id="kwGridView">▦ Xem dạng lưới</button><button id="kwSpeakerView">🔊 Loa chính</button>
@@ -3679,6 +3679,7 @@ else await startMic();
 }
 $("cameraBtn").onclick=toggleCamera;
 $("micBtn").onclick=toggleMic;
+window.kwMicControl={start:()=>startMic(),stop:()=>stopMic(),getStream:()=>micStream,isOn:()=>micOn};
 $("screenBtn").onclick=toggleScreenShare;
 $("flipCameraBtn").onclick=async()=>{cameraFacingMode=cameraFacingMode==="user"?"environment":"user";$("cameraDeviceSelect").value="";if(cameraOn){await stopCamera();await startCamera();}else say(cameraFacingMode==="user"?"Camera trước sẽ được dùng khi bật camera.":"Camera sau sẽ được dùng khi bật camera.");};
 $("cameraDeviceSelect").onchange=async()=>{if(cameraOn){await stopCamera();await startCamera();}};
@@ -8088,5 +8089,71 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
   border:0!important;
 }
 </style>
+
+<script id="kw-mic-independent-diagnostic-v2">
+(()=>{
+ const button=document.getElementById("kwMicTest");
+ const status=document.getElementById("kwMicStatus");
+ const meter=document.getElementById("kwMicMeter");
+ if(!button||!status||!meter)return;
+ let timer=null,ctx=null,stream=null,source=null,analyser=null,gain=null;
+ const cleanup=()=>{
+  if(timer){clearInterval(timer);timer=null;}
+  try{source?.disconnect();analyser?.disconnect();gain?.disconnect();}catch(e){}
+  try{if(ctx&&ctx.state!=="closed")ctx.close();}catch(e){}
+  ctx=null;source=null;analyser=null;gain=null;
+  if(stream&&stream!==window.kwMicControl?.getStream())stream.getTracks().forEach(t=>t.stop());
+  stream=null;
+  button.textContent="🎧 Kiểm tra micro";
+ };
+ button.onclick=async()=>{
+  if(timer){cleanup();meter.style.width="0%";status.textContent="Đã dừng kiểm tra micro.";return;}
+  button.disabled=true;
+  status.textContent="Đang khởi động bộ kiểm tra micro…";
+  meter.style.width="0%";
+  try{
+   const control=window.kwMicControl;
+   if(!control)throw new Error("Phần điều khiển micro của ứng dụng chưa khởi chạy. Hãy tải lại trang rồi thử.");
+   if(!control.isOn())await control.start();
+   stream=control.getStream();
+   if(!stream)throw new Error("Ứng dụng chưa nhận được luồng micro.");
+   const tracks=stream.getAudioTracks().filter(t=>t.readyState==="live"&&t.enabled);
+   if(!tracks.length)throw new Error("Không có track micro đang hoạt động. Hãy bật micro chính rồi thử lại.");
+   const AudioContextClass=window.AudioContext||window.webkitAudioContext;
+   if(!AudioContextClass)throw new Error("Safari không hỗ trợ AudioContext trên thiết bị này.");
+   ctx=new AudioContextClass();
+   if(ctx.state==="suspended")await ctx.resume();
+   source=ctx.createMediaStreamSource(new MediaStream(tracks));
+   analyser=ctx.createAnalyser();
+   analyser.fftSize=2048;
+   analyser.smoothingTimeConstant=0;
+   gain=ctx.createGain();gain.gain.value=0;
+   source.connect(analyser);analyser.connect(gain);gain.connect(ctx.destination);
+   const data=new Float32Array(analyser.fftSize);
+   const track=tracks[0];
+   let remaining=100;
+   status.textContent="Đang kiểm tra 10 giây. Hãy nói liên tục; thanh đo sẽ phản hồi.";
+   button.textContent="⏹ DỪNG KIỂM TRA";
+   timer=setInterval(()=>{
+    try{
+     analyser.getFloatTimeDomainData(data);
+     let sum=0;for(let i=0;i<data.length;i++)sum+=data[i]*data[i];
+     const rms=Math.sqrt(sum/data.length);
+     meter.style.width=Math.min(100,Math.round(rms*1800))+"%";
+     status.textContent="Mức tín hiệu: "+rms.toFixed(5)+" • Track: "+track.readyState+" • Bật: "+track.enabled+" • Tạm ngắt: "+track.muted+" • AudioContext: "+ctx.state;
+     remaining--;
+     if(remaining<=0){
+      const finalText="Đã đo xong • Mức cuối: "+rms.toFixed(5)+" • Track: "+track.readyState+" • AudioContext: "+ctx.state;
+      cleanup();status.textContent=finalText;
+     }
+    }catch(e){cleanup();status.textContent="Lỗi bộ đo: "+(e.message||String(e));}
+   },100);
+  }catch(e){
+   cleanup();status.textContent="Không kiểm tra được micro: "+(e.message||String(e));
+  }finally{button.disabled=false;}
+ };
+})();
+</script>
+
 </body>
 </html>
