@@ -6601,5 +6601,35 @@ section#roomSection.hidden,
 }
 </style>
 
+
+<style id="kw-camera-size-v73">
+/* Camera tiles: compact medium size, never stretch to fill the whole member panel */
+#kwWatchMembersCard #cameraGrid{
+ display:grid!important;
+ grid-template-columns:repeat(auto-fill,minmax(96px,124px))!important;
+ justify-content:start!important;
+ align-items:start!important;
+ gap:8px!important;
+}
+#kwWatchMembersCard .cameraMemberWrap{
+ width:100%!important;max-width:124px!important;min-width:0!important;
+}
+#kwWatchMembersCard .cameraTile{
+ width:100%!important;max-width:124px!important;
+ aspect-ratio:4/3!important;min-height:0!important;height:auto!important;
+ max-height:none!important;
+}
+#kwWatchMembersCard .cameraTile video,
+#kwWatchMembersCard .cameraTile .camAvatarImg{width:100%!important;height:100%!important;object-fit:cover!important}
+@media(max-width:720px){
+ #kwWatchMembersCard #cameraGrid{
+  grid-template-columns:repeat(auto-fill,minmax(82px,104px))!important;
+  justify-content:start!important;gap:7px!important;
+ }
+ #kwWatchMembersCard .cameraMemberWrap,
+ #kwWatchMembersCard .cameraTile{max-width:104px!important}
+ #kwWatchMembersCard .cameraTile{aspect-ratio:4/3!important;min-height:0!important}
+}
+</style>
 </body>
 </html>
