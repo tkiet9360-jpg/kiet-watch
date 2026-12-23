@@ -6116,5 +6116,66 @@ section#roomSection.hidden,
 #kwWatchTopRow{height:max-content!important;min-height:0!important;max-height:none!important}
 </style>
 
+
+<style id="kw-tv-flex-no-stretch-v67">
+/* Use flex instead of grid so the tall chat column cannot stretch the TV column. */
+#kwWatchRoomShell #kwWatchTopRow{
+ display:flex!important;
+ flex-flow:row nowrap!important;
+ align-items:flex-start!important;
+ align-content:flex-start!important;
+ justify-content:space-between!important;
+ gap:8px!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+}
+#kwWatchRoomShell #kwWatchVideoCard{
+ display:flex!important;
+ flex:1 1 56%!important;
+ width:56%!important;
+ max-width:56%!important;
+ height:fit-content!important;
+ min-height:0!important;
+ max-height:none!important;
+ align-self:flex-start!important;
+ justify-content:flex-start!important;
+ overflow:visible!important;
+}
+#kwWatchRoomShell #kwWatchChatCard{
+ display:flex!important;
+ flex:1 1 44%!important;
+ width:44%!important;
+ max-width:44%!important;
+ height:fit-content!important;
+ min-height:0!important;
+ align-self:flex-start!important;
+}
+#kwWatchRoomShell #kwWatchVideoCard #playerWrap{
+ width:100%!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:none!important;
+ aspect-ratio:16/9!important;
+ flex:0 0 auto!important;
+}
+#kwWatchRoomShell #kwWatchVideoCard #playerStatus{
+ display:block!important;
+ height:auto!important;
+ min-height:0!important;
+ max-height:28px!important;
+ flex:0 0 auto!important;
+ margin:3px 0 0!important;
+ padding:1px 2px!important;
+ overflow:hidden!important;
+}
+@media(max-width:680px){
+ #kwWatchRoomShell #kwWatchTopRow{display:flex!important;flex-flow:row nowrap!important;align-items:flex-start!important;gap:5px!important}
+ #kwWatchRoomShell #kwWatchVideoCard{flex:1 1 53%!important;width:53%!important;max-width:53%!important;padding:5px!important}
+ #kwWatchRoomShell #kwWatchChatCard{flex:1 1 47%!important;width:47%!important;max-width:47%!important;padding:5px!important}
+ #kwWatchRoomShell #kwWatchVideoCard #playerWrap{aspect-ratio:4/3!important;min-height:0!important}
+}
+</style>
+
 </body>
 </html>
