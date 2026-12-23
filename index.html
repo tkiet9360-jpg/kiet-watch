@@ -3738,19 +3738,51 @@ function renderGameHistory(){const el=$("gameHistory");if(!el)return;let rows=[]
 function recordGameResult(game,result,key){if(!result||!room)return;const guard="kw-result-"+room+"-"+key;try{if(localStorage.getItem(guard))return;localStorage.setItem(guard,"1");let rows=JSON.parse(localStorage.getItem("kw-game-history-"+room)||"[]");rows.push({game,result,time:new Date().toLocaleString("vi-VN")});localStorage.setItem("kw-game-history-"+room,JSON.stringify(rows.slice(-30)));renderGameHistory();if(authUser&&(game==="Caro"?["X","O"].includes(caroMark):!!bshipSide)){const outcome=result==="Hòa"?"draw":(result.includes(name)?"win":(game==="Caro"&&result.includes(caroMark)?"win":"loss"));db.from("kw_game_results").insert({user_id:authUser.id,display_name:name||$("profileNameInput").value||"Người xem",game,outcome,room_code:room}).then(({error})=>{if(error)console.warn("Chưa lưu bảng xếp hạng:",error.message);else loadLeaderboard();});}}catch(e){console.warn("Không lưu được lịch sử trận",e);}}
 function renderMembers(){
 const list=$("memberList");
-if(!list)return;
-list.innerHTML="";
+const directory=$("kwMemberDirectory");
+const count=$("kwMemberCount");
 renderRoomPresence();
-if(!roomMembers.size){list.textContent="Chưa có danh sách thành viên.";return;}
+if(count)count.textContent=String(roomMembers.size)+" thành viên";
+if(directory)directory.innerHTML="";
+if(list)list.innerHTML="";
+if(!roomMembers.size){
+if(list)list.textContent="Chưa có danh sách thành viên.";
+if(directory)directory.innerHTML='<div class="kwMemberEmpty">Chưa có thành viên trong phòng.</div>';
+return;
+}
 for(const [id,memberName] of roomMembers){
+const role=id===localId?userRole:(peerRoles[id]||"member");
+const roleText=role==="admin"?"ADMIN":(role==="moderator"?"QTV":"THÀNH VIÊN");
+const isSelf=id===localId;
+const isLive=liveMembers.has(id);
+const avatar=avatarById[id]||(isSelf?myAvatar:"");
+if(directory){
+const card=document.createElement("article");
+card.className="kwMemberCard"+(role==="admin"?" is-admin":role==="moderator"?" is-mod":"");
+card.dataset.userId=id;
+const face=document.createElement("div");face.className="kwMemberAvatar";
+if(avatar){const img=document.createElement("img");img.src=avatar;img.alt="Ảnh đại diện "+memberName;face.appendChild(img);}
+else{face.textContent="👤";}
+const info=document.createElement("div");info.className="kwMemberInfo";
+const top=document.createElement("div");top.className="kwMemberName";
+const nameEl=document.createElement("strong");nameEl.textContent=memberName+(isSelf?" (Bạn)":"");top.appendChild(nameEl);
+const roleEl=document.createElement("span");roleEl.className="kwMemberRole "+(role==="admin"?"admin":role==="moderator"?"mod":"");roleEl.textContent=roleText;top.appendChild(roleEl);
+const state=document.createElement("div");state.className="kwMemberState";
+const online=document.createElement("span");online.className="kwMemberOnline";online.textContent="● Đang trong phòng";state.appendChild(online);
+if(isLive){const live=document.createElement("span");live.className="kwMemberLive";live.textContent="● LIVE";state.appendChild(live);}
+info.append(top,state);
+card.append(face,info);
+if(isSelf){const you=document.createElement("span");you.className="kwMemberYou";you.textContent="BẠN";card.appendChild(you);}
+directory.appendChild(card);
+}
+if(list){
 const row=document.createElement("div");
 row.className="memberRow";
 row.dataset.userId=id;
 const label=document.createElement("span");
-label.textContent=memberName+(id===localId?" (Bạn)":"");
+label.textContent=memberName+(isSelf?" (Bạn)":"");
 if(isVipRoom){const vipTag=document.createElement("b");vipTag.className="vipRoomMember";vipTag.textContent=" 👑 VIP";label.appendChild(vipTag);}
 row.appendChild(label);
-if(id!==localId&&can("members")){
+if(!isSelf&&can("members")){
 const btn=document.createElement("button");
 btn.type="button";
 btn.textContent="MỜI RA";
@@ -3765,6 +3797,7 @@ else{btn.disabled=false;btn.textContent="MỜI RA";}
 row.appendChild(btn);
 }
 list.appendChild(row);
+}
 }
 if(typeof window.kwLoadMemberBadges==="function")window.kwLoadMemberBadges([...roomMembers.keys()]);
 }
@@ -5739,6 +5772,9 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
   let video=document.getElementById("kwWatchVideoCard");
   if(!video){video=document.createElement("section");video.id="kwWatchVideoCard";}
   let members=document.getElementById("kwWatchMembersCard");
+  let directory=document.getElementById("kwMemberDirectory");
+  if(!directory){directory=document.createElement("div");directory.id="kwMemberDirectory";directory.innerHTML='<div class="kwMemberDirectoryHead"><strong>👥 Danh sách thành viên</strong><span id="kwMemberCount">0 thành viên</span></div>';}
+  else if(!directory.querySelector("#kwMemberCount")){directory.innerHTML='<div class="kwMemberDirectoryHead"><strong>👥 Danh sách thành viên</strong><span id="kwMemberCount">0 thành viên</span></div>';}
   if(!members){members=document.createElement("section");members.id="kwWatchMembersCard";members.innerHTML="<h3>🎄 THÀNH VIÊN TRONG PHÒNG</h3>";}
   let row=document.getElementById("kwWatchMembersRow");
   if(!row){row=document.createElement("div");row.id="kwWatchMembersRow";}
@@ -5753,6 +5789,7 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
   // V92: stack the viewing room vertically on mobile and keep controls beside member cameras.
   top.appendChild(video);
   members.appendChild(grid);
+  members.appendChild(directory);
   ["cameraBtn","micBtn","screenBtn"].forEach(id=>{const el=document.getElementById(id);if(el)controls.appendChild(el);});
   row.appendChild(members);
   row.appendChild(controls);
@@ -7309,6 +7346,31 @@ footer{color:#c8b995!important}
     width:calc(100% + 7px)!important;
   }
 }
+
+
+/* KIET WATCH — MEMBER DIRECTORY POLISH */
+#kwWatchMembersCard{align-items:stretch!important;gap:10px!important}
+#kwWatchMembersCard>h3{width:100%!important;margin:2px 0 0!important;text-align:left!important;font-size:clamp(14px,2vw,17px)!important}
+#kwMemberDirectory{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,225px),1fr))!important;gap:8px!important;width:100%!important;margin-top:3px!important}
+.kwMemberDirectoryHead{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 2px 5px;border-bottom:1px solid #d8b86c55;color:#f4d997;font-size:11px}
+.kwMemberDirectoryHead span{font-size:10px;color:#d9c9a9;font-weight:700}
+.kwMemberCard{display:flex;align-items:center;gap:9px;min-width:0;padding:9px;border:1px solid #a88b5b88;border-radius:12px;background:linear-gradient(145deg,#35202a,#17151b 75%,#10201e);box-shadow:0 5px 13px #0005,inset 0 1px #fff1}
+.kwMemberCard.is-admin{border-color:#e5c779;box-shadow:0 0 0 1px #e5c77933,0 5px 13px #0006}
+.kwMemberCard.is-mod{border-color:#8dc9df}
+.kwMemberAvatar{width:43px;height:43px;min-width:43px;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:50%;border:2px solid #d8b86c;background:linear-gradient(145deg,#365568,#172638);font-size:22px}
+.kwMemberAvatar img{width:100%;height:100%;object-fit:cover}
+.kwMemberInfo{flex:1;min-width:0}
+.kwMemberName{display:flex;align-items:center;flex-wrap:wrap;gap:5px}
+.kwMemberName strong{font-size:12px;color:#fff0d0;overflow-wrap:anywhere}
+.kwMemberRole{display:inline-flex;padding:3px 6px;border-radius:20px;background:#31404b;color:#dceaf2;font-size:8px;font-weight:900;letter-spacing:.35px}
+.kwMemberRole.admin{background:linear-gradient(120deg,#f3d98e,#a87526);color:#38250b}
+.kwMemberRole.mod{background:#214c62;color:#bdeaff;border:1px solid #6db8d4}
+.kwMemberState{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px;font-size:9px}
+.kwMemberOnline{color:#9ce6b5}.kwMemberLive{color:#ff9a9f;font-weight:900}
+.kwMemberYou{font-size:8px;font-weight:900;letter-spacing:.4px;color:#f4d997;border:1px solid #b99452;border-radius:6px;padding:4px}
+.kwMemberEmpty{grid-column:1/-1;padding:12px;text-align:center;border:1px dashed #b9945266;border-radius:10px;color:#cdbf9e;font-size:11px}
+#kwWatchMembersCard #cameraGrid{margin-bottom:2px!important}
+@media(max-width:480px){#kwMemberDirectory{grid-template-columns:minmax(0,1fr)!important}.kwMemberCard{padding:8px}.kwMemberAvatar{width:40px;height:40px;min-width:40px}}
 </style>
 
 </body>
