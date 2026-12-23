@@ -1923,14 +1923,17 @@ footer{color:#b7d9c9!important}
 </head>
 <body>
 <div id="kwLobbyChristmasDecor" aria-hidden="true">
-  <div class="kwSnowGlow"></div>
-  <div class="kw3dTree kwTreeLeft"><i class="kwTreeStar">★</i><b></b><b></b><b></b><em></em></div>
-  <div class="kw3dTree kwTreeRight"><i class="kwTreeStar">★</i><b></b><b></b><b></b><em></em></div>
-  <div class="kw3dTree kwTreeFarLeft"><i class="kwTreeStar">★</i><b></b><b></b><b></b><em></em></div>
-  <div class="kw3dTree kwTreeFarRight"><i class="kwTreeStar">★</i><b></b><b></b><b></b><em></em></div>
-  <div class="kwGift kwGiftOne"></div><div class="kwGift kwGiftTwo"></div>
-  <div class="kwGift kwGiftThree"></div>
-  <div class="kwSnowGround"></div>
+  <div class="kwWinterSky"></div>
+  <div class="kwDistantVillage"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="kwSnowHills"></div>
+  <div class="kwGrandTree kwGrandTreeLeft"><span class="kwTreeTopper">✦</span><i></i><i></i><i></i><i></i><b></b><em></em></div>
+  <div class="kwGrandTree kwGrandTreeRight"><span class="kwTreeTopper">✦</span><i></i><i></i><i></i><i></i><b></b><em></em></div>
+  <div class="kwLamp kwLampLeft"><i></i><b></b></div><div class="kwLamp kwLampRight"><i></i><b></b></div>
+  <div class="kwFestoon kwFestoonLeft"></div><div class="kwFestoon kwFestoonRight"></div>
+  <div class="kwGiftStack kwGiftStackLeft"><i></i><b></b></div>
+  <div class="kwGiftStack kwGiftStackRight"><i></i><b></b></div>
+  <div class="kwSnowDrifts"></div>
+  <div class="kwSnowParticles"></div>
 </div>
 <header>
 <h1>🎄 KIỆT WATCH 🎄</h1>
@@ -7554,39 +7557,49 @@ footer{color:#c8b995!important}
 
 
 <style id="kw-lobby-3d-christmas">
-/* Christmas plaza scenery: decorative background only, never intercepts taps. */
-#kwLobbyChristmasDecor{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;
- background:radial-gradient(ellipse at 50% 78%,#1b6b68 0%,#10485a 38%,#09283f 75%,#061a30 100%)}
+/* CSS-only winter plaza, decorative layer behind lobby content. */
+#kwLobbyChristmasDecor{display:none;position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0;isolation:isolate;background:linear-gradient(180deg,#071a3b 0%,#123b60 48%,#286b79 76%,#d9f3f0 100%)}
 body:has(#lobby:not(.hidden)) #kwLobbyChristmasDecor{display:block}
-body:has(#lobby:not(.hidden))>header,
-body:has(#lobby:not(.hidden))>main{position:relative;z-index:1}
-#kwLobbyChristmasDecor:before{content:"";position:absolute;inset:0;background:
- radial-gradient(circle at 13% 18%,#fff9 0 1px,transparent 2px),
- radial-gradient(circle at 75% 13%,#fff8 0 1px,transparent 2px),
- radial-gradient(circle at 42% 35%,#fff9 0 1px,transparent 2px),
- radial-gradient(circle at 88% 42%,#fff8 0 1px,transparent 2px);
- background-size:130px 110px,170px 140px,190px 160px,150px 130px;opacity:.65}
-.kwSnowGlow{position:absolute;left:50%;bottom:7%;width:min(70vw,680px);height:110px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(ellipse,#d9ffff55,transparent 70%);filter:blur(12px)}
-.kw3dTree{position:absolute;bottom:7%;width:clamp(76px,13vw,150px);height:clamp(170px,32vh,330px);filter:drop-shadow(12px 14px 10px #00121c99);transform:perspective(500px) rotateY(-9deg)}
-.kw3dTree b{position:absolute;left:50%;width:0;height:0;transform:translateX(-50%);border-left:clamp(34px,6vw,76px) solid transparent;border-right:clamp(34px,6vw,76px) solid transparent;border-bottom:clamp(72px,13vh,130px) solid #08724e;filter:drop-shadow(7px 5px 0 #03432f);border-radius:8px}
-.kw3dTree b:nth-of-type(1){top:12%;border-left-width:25%;border-right-width:25%;border-bottom-color:#159b68}
-.kw3dTree b:nth-of-type(2){top:31%;border-left-width:38%;border-right-width:38%;border-bottom-color:#087a50}
-.kw3dTree b:nth-of-type(3){top:52%;border-left-width:49%;border-right-width:49%;border-bottom-color:#07583f}
-.kw3dTree em{position:absolute;bottom:0;left:43%;width:14%;height:18%;background:linear-gradient(90deg,#633318,#b8793e,#633318);box-shadow:5px 0 0 #3c2419}
-.kwTreeStar{position:absolute;top:0;left:50%;transform:translateX(-50%);font-style:normal;font-size:clamp(20px,3vw,34px);color:#ffe58a;text-shadow:0 0 8px #fff2a3,0 0 22px #ffb82e}
-.kw3dTree:after{content:"";position:absolute;left:50%;top:37%;width:9px;height:9px;border-radius:50%;background:#ffdf70;box-shadow:-23px 31px #f66b70,22px 50px #8be5ff,-7px 78px #ffdf70,29px 95px #f66b70,-31px 116px #8be5ff;filter:drop-shadow(0 0 5px #fff)}
-.kwTreeLeft{left:2%;transform:perspective(500px) rotateY(13deg) scale(.92)}
-.kwTreeRight{right:2%;transform:perspective(500px) rotateY(-13deg) scale(.92)}
-.kwTreeFarLeft{left:18%;bottom:5%;transform:perspective(500px) rotateY(18deg) scale(.55);opacity:.8}
-.kwTreeFarRight{right:18%;bottom:5%;transform:perspective(500px) rotateY(-18deg) scale(.55);opacity:.8}
-.kwGift{position:absolute;bottom:7%;width:clamp(25px,4vw,48px);height:clamp(22px,3vw,38px);border:2px solid #f9d77a;border-radius:4px;background:linear-gradient(135deg,#d83c48,#8e142b);box-shadow:8px 9px 10px #00131c88}
-.kwGift:before{content:"";position:absolute;left:43%;top:0;width:14%;height:100%;background:#f5d77a}
-.kwGift:after{content:"";position:absolute;left:20%;top:-9px;width:60%;height:10px;border:3px solid #f5d77a;border-radius:50%}
-.kwGiftOne{left:12%}.kwGiftTwo{right:12%;background:linear-gradient(135deg,#2477b9,#123d79);transform:scale(1.2)}.kwGiftThree{right:24%;bottom:5%;transform:scale(.7)}
-.kwSnowGround{position:absolute;left:-5%;right:-5%;bottom:-38px;height:90px;border-radius:50% 50% 0 0;background:linear-gradient(#efffff,#b9e8ee 60%,#7bb8c6);box-shadow:0 -10px 35px #d8ffff55}
-@media(max-width:600px){.kwTreeFarLeft{left:8%}.kwTreeFarRight{right:8%}.kwTreeLeft{left:-10%}.kwTreeRight{right:-10%}.kwGiftOne{left:5%}.kwGiftTwo{right:5%}}
-@media(prefers-reduced-motion:no-preference){#kwLobbyChristmasDecor:before{animation:kwSnowDrift 16s linear infinite alternate}}
-@keyframes kwSnowDrift{from{background-position:0 0,20px 10px,0 0,10px 20px}to{background-position:30px 45px,-25px 30px,35px 15px,-20px 40px}}
+body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position:relative;z-index:1}
+.kwWinterSky{position:absolute;inset:0;background:radial-gradient(ellipse at 50% 25%,#6a9ab0aa 0,transparent 46%),radial-gradient(circle at 15% 18%,#fff 0 1px,transparent 2px),radial-gradient(circle at 78% 13%,#fff 0 1px,transparent 2px),radial-gradient(circle at 44% 9%,#fff 0 1px,transparent 2px);background-size:auto,130px 120px,170px 150px,210px 170px}
+.kwDistantVillage{position:absolute;left:0;right:0;bottom:13%;height:26%;display:flex;align-items:flex-end;justify-content:space-around;opacity:.9}
+.kwDistantVillage i{position:relative;width:clamp(48px,8vw,110px);height:45%;background:linear-gradient(90deg,#263d59,#54768a 48%,#1c3552);border:1px solid #b7d8df66;box-shadow:inset 0 12px #ffffff0b,0 12px 24px #061a35aa}
+.kwDistantVillage i:nth-child(2),.kwDistantVillage i:nth-child(4){height:62%}
+.kwDistantVillage i:before{content:"";position:absolute;left:-10%;top:-25%;width:120%;height:35%;background:linear-gradient(145deg,#fff,#b9d9e4 55%,#668ba0);clip-path:polygon(50% 0,100% 100%,0 100%);filter:drop-shadow(0 4px 3px #061a35)}
+.kwDistantVillage i:after{content:"";position:absolute;left:42%;top:38%;width:16%;height:24%;background:#ffd47b;box-shadow:-20px 0 0 -3px #ffd47b,20px 0 0 -3px #ffd47b;filter:drop-shadow(0 0 8px #ffc45e)}
+.kwSnowHills{position:absolute;left:-8%;right:-8%;bottom:3%;height:24%;border-radius:50% 50% 0 0;background:linear-gradient(180deg,#f4ffff 0%,#d8f2f1 48%,#9fcbd1 100%);box-shadow:0 -14px 45px #e7ffff66}
+.kwGrandTree{position:absolute;bottom:12%;width:clamp(125px,19vw,230px);height:clamp(270px,48vh,470px);filter:drop-shadow(18px 18px 12px #061a35aa);transform-style:preserve-3d}
+.kwGrandTreeLeft{left:2%;transform:perspective(800px) rotateY(12deg)}
+.kwGrandTreeRight{right:2%;transform:perspective(800px) rotateY(-12deg) scale(.92)}
+.kwGrandTree i{position:absolute;left:50%;width:0;height:0;transform:translateX(-50%);border-left:clamp(54px,8vw,105px) solid transparent;border-right:clamp(54px,8vw,105px) solid transparent;border-bottom:clamp(105px,17vh,170px) solid #08764f;filter:drop-shadow(9px 8px 0 #03432f)}
+.kwGrandTree i:nth-of-type(1){top:4%;border-left-width:24%;border-right-width:24%;border-bottom-color:#28a56d}
+.kwGrandTree i:nth-of-type(2){top:19%;border-left-width:34%;border-right-width:34%;border-bottom-color:#16885a}
+.kwGrandTree i:nth-of-type(3){top:37%;border-left-width:43%;border-right-width:43%;border-bottom-color:#08734c}
+.kwGrandTree i:nth-of-type(4){top:56%;border-left-width:52%;border-right-width:52%;border-bottom-color:#07583e}
+.kwGrandTree b{position:absolute;bottom:0;left:43%;width:14%;height:19%;background:linear-gradient(90deg,#55301e,#b77b45 45%,#63351f);box-shadow:8px 0 0 #3e281f}
+.kwGrandTree em{position:absolute;left:50%;top:26%;width:5px;height:55%;background:#ffdf87;transform:rotate(-22deg);box-shadow:0 0 5px #ffe6a2}
+.kwGrandTree em:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 22px,#ffda75 23px 27px)}
+.kwTreeTopper{position:absolute;z-index:2;top:-2%;left:50%;transform:translateX(-50%);font-size:clamp(28px,4vw,48px);color:#ffe59a;text-shadow:0 0 8px #fff,0 0 24px #ffbf45}
+.kwGrandTree:after{content:"";position:absolute;left:50%;top:27%;width:10px;height:10px;border-radius:50%;background:#ffdf77;box-shadow:-35px 40px #f16a75,31px 65px #8ce8ff,-10px 102px #ffe28a,42px 137px #f16a75,-48px 168px #8ce8ff,10px 202px #ffdf77;filter:drop-shadow(0 0 7px #fff)}
+.kwLamp{position:absolute;bottom:13%;width:42px;height:clamp(115px,20vh,190px);filter:drop-shadow(8px 8px 6px #071a35aa)}
+.kwLampLeft{left:23%}.kwLampRight{right:23%}
+.kwLamp:before{content:"";position:absolute;left:19px;bottom:0;width:7px;height:82%;background:linear-gradient(90deg,#25384a,#a9c5c9,#26394b);border-radius:4px}
+.kwLamp i{position:absolute;left:7px;top:0;width:30px;height:37px;border:3px solid #d6bd82;border-radius:10px 10px 5px 5px;background:radial-gradient(circle,#fff4b2 0,#ffd46d 28%,#a65d34 78%);box-shadow:0 0 20px 9px #ffcf6a77}
+.kwLamp b{position:absolute;bottom:0;left:8px;width:29px;height:7px;border-radius:50%;background:#1d3447}
+.kwFestoon{position:absolute;top:13%;width:24%;height:90px;border-bottom:2px solid #d4b878;opacity:.9}
+.kwFestoonLeft{left:0;border-radius:0 0 65% 0}.kwFestoonRight{right:0;border-radius:0 0 0 65%}
+.kwFestoon:after{content:"";position:absolute;left:10%;right:10%;bottom:-4px;height:12px;background:radial-gradient(circle,#ffe38b 0 3px,transparent 4px);background-size:34px 12px;filter:drop-shadow(0 0 5px #ffd36d)}
+.kwGiftStack{position:absolute;bottom:9%;width:clamp(70px,10vw,125px);height:65px;filter:drop-shadow(9px 10px 7px #061a3588)}
+.kwGiftStackLeft{left:13%}.kwGiftStackRight{right:13%}
+.kwGiftStack i,.kwGiftStack b{position:absolute;bottom:0;width:48%;height:47px;border:2px solid #f7d88c;border-radius:4px;background:linear-gradient(135deg,#e84d5b,#8e1834);box-shadow:inset -8px -5px 0 #5d142c55}
+.kwGiftStack i{left:0}.kwGiftStack b{right:0;height:35px;background:linear-gradient(135deg,#3188b7,#16436e)}
+.kwGiftStack:before{content:"";position:absolute;z-index:2;left:22%;bottom:0;width:9px;height:100%;background:#f7d88c;box-shadow:39px 12px 0 #f7d88c}
+.kwGiftStack:after{content:"";position:absolute;z-index:3;left:13%;bottom:43px;width:22px;height:13px;border:3px solid #f7d88c;border-radius:50%;box-shadow:34px 0 0 -1px #f7d88c}
+.kwSnowDrifts{position:absolute;left:-5%;right:-5%;bottom:-7%;height:15%;background:linear-gradient(180deg,#f5ffff,#c4e5e8);border-radius:50% 50% 0 0;box-shadow:0 -12px 38px #eaffff88}
+.kwSnowParticles{position:absolute;inset:-20%;opacity:.55;background-image:radial-gradient(#fff 1px,transparent 2px),radial-gradient(#fff 1px,transparent 2px);background-size:83px 91px,137px 121px;background-position:0 0,42px 50px;animation:kwSnowFall 18s linear infinite}
+@keyframes kwSnowFall{to{background-position:35px 180px,90px 240px}}
+@media(max-width:600px){.kwGrandTreeLeft{left:-22%;transform:scale(.72);transform-origin:bottom left}.kwGrandTreeRight{right:-22%;transform:scale(.72);transform-origin:bottom right}.kwLampLeft{left:13%}.kwLampRight{right:13%}.kwGiftStackLeft{left:5%}.kwGiftStackRight{right:5%}.kwDistantVillage{bottom:12%;height:20%}.kwFestoon{top:9%}}
+@media(prefers-reduced-motion:reduce){.kwSnowParticles{animation:none}}
 </style>
 </body>
 </html>
