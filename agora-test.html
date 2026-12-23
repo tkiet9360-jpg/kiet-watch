@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#073d2e">
+<title>KIỆT WATCH · Agora RTC Test</title>
+<style>
+:root{color-scheme:dark;--bg:#061b17;--panel:#0d2b24;--line:#245548;--gold:#e7c77a;--muted:#a9c3b9;--good:#49d49a;--bad:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#164638 0,#061b17 52%);color:#f4fbf7;font:16px system-ui,-apple-system,sans-serif;padding:18px 14px 40px}
+main{max-width:900px;margin:auto}.top{display:flex;align-items:center;gap:12px;margin:6px 0 18px}.logo{width:46px;height:46px;border-radius:14px;background:linear-gradient(145deg,#e9d18b,#987333);display:grid;place-items:center;color:#18251e;font-weight:900}.top h1{font-size:20px;margin:0}.top p{margin:3px 0 0;color:var(--muted);font-size:13px}
+.card{background:rgba(13,43,36,.96);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 12px 35px #0003}
+h2{font-size:17px;margin:0 0 12px;color:var(--gold)}.hint{font-size:13px;color:var(--muted);line-height:1.55}
+label{display:block;font-size:13px;color:#c6ddd3;margin:12px 0 6px}
+input{width:100%;border:1px solid #376a5a;background:#061d18;color:white;border-radius:11px;padding:13px;font-size:16px;outline:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.grid .wide{grid-column:1/-1}
+button{border:0;border-radius:12px;padding:13px 15px;font-weight:750;font-size:15px;cursor:pointer;background:linear-gradient(135deg,#e8d18e,#bd984c);color:#14251e}
+button.secondary{background:#173e33;color:#e8f4ee;border:1px solid #376a5a}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.status{padding:11px 13px;border-radius:11px;background:#071e18;border:1px solid #2b5749;color:#c6ddd3;font-size:13px;line-height:1.5;white-space:pre-wrap}
+.status.good{border-color:#328764;color:#9ef0c8}.status.bad{border-color:#995454;color:#ffc0c0}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}.tile{min-width:0;background:#061d18;border:1px solid #2b5749;border-radius:14px;overflow:hidden}.tile h3{font-size:13px;padding:9px 11px;margin:0;color:#d9e9e1}.video{aspect-ratio:16/9;background:#020b09;position:relative}.video>div{width:100%;height:100%;min-height:130px}.video video{width:100%!important;height:100%!important;object-fit:cover}.empty{display:grid;place-items:center;height:100%;min-height:130px;color:#91aa9f;font-size:13px}
+.small{font-size:12px;color:var(--muted);margin-top:10px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.grid .wide{grid-column:auto}.card{padding:13px}.actions button{flex:1}}
+</style>
+<script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.24.10.js"></script>
+</head>
+<body>
+<main>
+<header class="top"><div class="logo">KW</div><div><h1>KIỆT WATCH · Agora RTC</h1><p>Trang thử nghiệm riêng · Agora Web SDK 4.x</p></div></header>
+<section class="card">
+<h2>1. Thông tin kết nối</h2>
+<p class="hint">Mỗi thiết bị nhập Token riêng được tạo đúng với UID của thiết bị đó. Token chỉ được giữ trong bộ nhớ trang này, không lưu vào tài khoản hay gửi về máy chủ KIỆT WATCH.</p>
+<div class="grid">
+<div class="wide"><label for="appId">Agora App ID</label><input id="appId" value="c1a3c33388c14ecc9d9db3cd25562604" autocomplete="off"></div>
+<div><label for="channel">Channel</label><input id="channel" value="kietwatch" autocomplete="off"></div>
+<div><label for="uid">RTC UID</label><input id="uid" value="1001" inputmode="numeric" autocomplete="off"></div>
+<div class="wide"><label for="token">RTC Temp Token</label><input id="token" type="password" placeholder="Dán Token của UID này vào đây" autocomplete="off"></div>
+</div>
+<div class="actions"><button id="join">VÀO PHÒNG</button><button id="leave" class="secondary" disabled>RỜI PHÒNG</button></div>
+<div id="status" class="status" role="status" aria-live="polite" style="margin-top:12px">Chưa kết nối. Nhập Token của UID 1001 rồi nhấn VÀO PHÒNG.</div>
+</section>
+<section class="card">
+<h2>2. Điều khiển camera và micro</h2>
+<div class="actions">
+<button id="mic" class="secondary" disabled>BẬT MICRO</button>
+<button id="camera" class="secondary" disabled>BẬT CAMERA</button>
+</div>
+<p class="hint">Bật micro/camera sau khi vào phòng. Trên iPhone, hãy cho phép quyền khi trình duyệt hỏi. Để tránh tiếng vọng, không mở loa lớn khi thử nhiều thiết bị cạnh nhau.</p>
+</section>
+<section class="card">
+<h2>3. Thành viên trong phòng</h2>
+<div id="tiles" class="tiles">
+<div class="tile"><h3>Thiết bị của mày</h3><div class="video"><div class="empty">Camera đang tắt</div></div></div>
+</div>
+<div class="small">Thử nghiệm cần ít nhất 2 thiết bị thật, mỗi thiết bị dùng UID và Token khác nhau nhưng cùng Channel kietwatch.</div>
+</section>
+<section class="card">
+<h2>Quy tắc an toàn</h2>
+<ul class="hint">
+<li>Không gửi Token hoặc Primary Certificate cho bất kỳ ai.</li>
+<li>UID 1001 phải dùng Token tạo cho UID 1001; tương tự 1002 và 1003.</li>
+<li>Token thử nghiệm có thời hạn. Khi hết hạn, tạo Token mới cho đúng UID.</li>
+<li>Đây là trang kiểm tra Agora độc lập; website KIỆT WATCH chính chưa bị thay đổi.</li>
+</ul>
+</section>
+</main>
+<script>
+(()=>{"use strict";
+const APP_ID_DEFAULT="c1a3c33388c14ecc9d9db3cd25562604";
+const $=id=>document.getElementById(id);
+let client=null,joined=false,localAudio=null,localVideo=null,uidJoined=null;
+const remoteTiles=new Map();
+function status(message,type=""){const el=$("status");el.textContent=message;el.className="status"+(type?" "+type:"");}
+function setControls(){ $("join").disabled=joined; $("leave").disabled=!joined; $("mic").disabled=!joined; $("camera").disabled=!joined; $("mic").textContent=localAudio?"TẮT MICRO":"BẬT MICRO"; $("camera").textContent=localVideo?"TẮT CAMERA":"BẬT CAMERA"; }
+function tileFor(uid){
+ const key=String(uid);if(remoteTiles.has(key))return remoteTiles.get(key);
+ const tile=document.createElement("article");tile.className="tile";
+ const title=document.createElement("h3");title.textContent="Thành viên UID "+key;
+ const video=document.createElement("div");video.className="video";
+ const empty=document.createElement("div");empty.className="empty";empty.textContent="Đang chờ hình ảnh…";video.appendChild(empty);
+ tile.append(title,video);$("tiles").appendChild(tile);
+ const item={tile,title,video,empty};remoteTiles.set(key,item);return item;
+}
+function removeRemote(uid){const key=String(uid),item=remoteTiles.get(key);if(item){item.tile.remove();remoteTiles.delete(key);}}
+async function subscribeUser(user,mediaType){
+ await client.subscribe(user,mediaType);
+ const item=tileFor(user.uid);
+ if(mediaType==="video"){
+  item.empty.remove();user.videoTrack.play(item.video);
+ }else if(mediaType==="audio"){
+  user.audioTrack.play();
+ }
+ item.title.textContent="Thành viên UID "+user.uid+" · "+(user.hasVideo?"Video":"")+ (user.hasAudio?" · Audio":"");
+}
+async function join(){
+ if(!window.AgoraRTC){status("Không tải được Agora SDK. Kiểm tra kết nối mạng rồi tải lại trang.","bad");return;}
+ const appId=$("appId").value.trim(),channel=$("channel").value.trim(),token=$("token").value.trim(),uidText=$("uid").value.trim(),uid=Number(uidText);
+ if(!appId||!channel||!token||!uidText||!Number.isInteger(uid)||uid<1||uid>4294967295){status("Kiểm tra App ID, Channel, Token và RTC UID (số nguyên từ 1 đến 4294967295).","bad");return;}
+ if(appId!==APP_ID_DEFAULT){status("App ID không khớp project KIỆT WATCH đã cấu hình. Hãy dùng App ID đã hiển thị sẵn.","bad");return;}
+ $("join").disabled=true;status("Đang kết nối Agora…");
+ try{
+  client=AgoraRTC.createClient({mode:"rtc",codec:"vp8"});
+  client.on("user-joined",user=>{tileFor(user.uid);status("Đã có thành viên UID "+user.uid+" trong phòng.","good");});
+  client.on("user-published",async(user,mediaType)=>{try{await subscribeUser(user,mediaType);status("Đã nhận "+mediaType+" từ UID "+user.uid+".","good");}catch(e){console.error(e);status("Không đăng ký được "+mediaType+" từ UID "+user.uid+": "+(e.message||e),"bad");}});
+  client.on("user-unpublished",(user,mediaType)=>{const item=remoteTiles.get(String(user.uid));if(item&&mediaType==="video"){item.video.innerHTML='<div class="empty">Camera thành viên đang tắt</div>';}});
+  client.on("user-left",user=>removeRemote(user.uid));
+  client.on("connection-state-change",(cur,prev,reason)=>{console.log("Agora connection",prev,"→",cur,reason);if(cur==="DISCONNECTED")status("Mất kết nối Agora. Kiểm tra mạng hoặc Token.","bad");});
+  client.on("token-privilege-will-expire",()=>status("Token sắp hết hạn. Hãy chuẩn bị tạo Token mới cho UID "+uid+".","bad"));
+  client.on("token-privilege-did-expire",()=>status("Token đã hết hạn. Rời phòng và vào lại bằng Token mới.","bad"));
+  await client.join(appId,channel,token,uid);
+  joined=true;uidJoined=uid;
+  const self=document.createElement("article");self.className="tile";self.id="selfTile";
+  self.innerHTML='<h3>Thiết bị của mày · UID '+uid+'</h3><div class="video"><div id="localVideo" class="empty">Camera đang tắt</div></div>';
+  $("tiles").prepend(self);
+  setControls();status("Đã vào Channel "+channel+" bằng UID "+uid+". Bật micro và camera để phát thử.","good");
+ }catch(e){console.error("Agora join error",e);status("Không vào được phòng: "+(e.message||e)+"\nKiểm tra Token có đúng Channel và UID không, hoặc tạo Token mới.","bad");try{await client?.leave();}catch(_){}client=null;joined=false;setControls();$("join").disabled=false;}
+}
+async function toggleMic(){
+ if(!joined||!client)return;
+ try{
+  if(localAudio){await client.unpublish(localAudio);localAudio.stop();localAudio.close();localAudio=null;}
+  else{localAudio=await AgoraRTC.createMicrophoneAudioTrack({encoderConfig:"speech_standard",AEC:true,ANS:true,AGC:true});await client.publish(localAudio);}
+  setControls();status(localAudio?"Micro đang phát lên phòng.":"Đã tắt micro.","good");
+ }catch(e){console.error(e);if(localAudio){try{localAudio.stop();localAudio.close();}catch(_){}localAudio=null;}setControls();status("Không bật được micro: "+(e.message||e),"bad");}
+}
+async function toggleCamera(){
+ if(!joined||!client)return;
+ try{
+  if(localVideo){await client.unpublish(localVideo);localVideo.stop();localVideo.close();localVideo=null;const el=$("localVideo");if(el)el.textContent="Camera đang tắt";}
+  else{localVideo=await AgoraRTC.createCameraVideoTrack({encoderConfig:"720p_2"});const el=$("localVideo");if(el){el.className="";el.innerHTML="";}localVideo.play(el||"localVideo");await client.publish(localVideo);}
+  setControls();status(localVideo?"Camera đang phát lên phòng.":"Đã tắt camera.","good");
+ }catch(e){console.error(e);if(localVideo){try{localVideo.stop();localVideo.close();}catch(_){}localVideo=null;}setControls();status("Không bật được camera: "+(e.message||e),"bad");}
+}
+async function leave(){
+ $("leave").disabled=true;
+ try{
+  for(const track of [localAudio,localVideo])if(track){try{track.stop();track.close();}catch(_){}}
+  localAudio=null;localVideo=null;
+  if(client)await client.leave();
+ }catch(e){console.warn("Agora leave",e);}
+ client=null;joined=false;uidJoined=null;remoteTiles.clear();$("tiles").innerHTML='<div class="tile"><h3>Thiết bị của mày</h3><div class="video"><div class="empty">Camera đang tắt</div></div></div>';
+ $("token").value="";setControls();$("join").disabled=false;status("Đã rời phòng. Token đã được xóa khỏi ô nhập.");
+}
+$("join").addEventListener("click",join);$("leave").addEventListener("click",leave);$("mic").addEventListener("click",toggleMic);$("camera").addEventListener("click",toggleCamera);
+window.addEventListener("pagehide",()=>{try{localAudio?.stop();localAudio?.close();localVideo?.stop();localVideo?.close();client?.leave();}catch(_){}});
+setControls();
+})();
+</script>
+</body>
+</html>
