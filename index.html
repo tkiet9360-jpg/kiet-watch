@@ -7523,15 +7523,19 @@ footer{color:#c8b995!important}
 
 
 <style id="kw-camera-expanded-frame-scale">
-/* Expanded then minimized camera returns to exactly the normal tile size. */
+/* Normal and minimized camera tiles share the same 84% visual size. */
+#cameraGrid .cameraTile:not(.expanded){
+  transform:scale(.84)!important;
+  transform-origin:top left!important;
+}
 #cameraGrid .cameraTile.expanded{
   transform:none!important;
   transform-origin:top left!important;
 }
-#cameraGrid .cameraTile.expanded video{
+#cameraGrid .cameraTile:not(.expanded) video{
   transform:none!important;
 }
-#cameraGrid .cameraTile.expanded .camPlaceholder:not(.hidden) .camAvatarImg{
+#cameraGrid .cameraTile:not(.expanded) .camPlaceholder .camAvatarImg{
   width:100%!important;height:100%!important;
   max-width:100%!important;max-height:100%!important;
   object-fit:contain!important;
