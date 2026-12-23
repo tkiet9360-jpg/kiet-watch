@@ -8012,5 +8012,11 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
 #cameraGrid .cameraTile.qtvTile .liveBadge{z-index:12!important;top:53px!important}
 @media(prefers-reduced-motion:reduce){#cameraGrid .cameraTile.qtvTile{animation:none!important}}
 </style>
+<style id="kw-qtv-noel-remove-text-v1">
+/* Remove QTV wording from inside the camera tile; retain festive frame and account name. */
+#cameraGrid .cameraTile.qtvTile:before{content:"🎄  ✨  MERRY CHRISTMAS  ✨  🎄"!important}
+#cameraGrid .cameraTile.qtvTile .qtvBadge{display:none!important}
+#cameraGrid .cameraTile.qtvTile>span.qtvName{color:#fff0bd!important}
+</style>
 </body>
 </html>
