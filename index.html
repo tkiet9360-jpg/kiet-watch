@@ -1697,6 +1697,57 @@ a{color:#f4d17d}
 @media(prefers-reduced-motion:reduce){body:before{animation:none}}
 </style>
 
+
+<style id="kw-christmas-layout-v50">
+/* Christmas reference layout: wide lobby, cinematic room, mobile-first cards */
+main{max-width:1440px!important;padding:14px!important}
+header{padding:18px 12px 12px!important}
+header h1{font-size:clamp(25px,3vw,38px)!important;letter-spacing:2px!important}
+header p{font-size:11px!important}
+#authPanel{max-width:500px!important;margin:26px auto!important;padding:22px!important;border-radius:24px!important;position:relative}
+#authPanel h2{font-size:22px!important;margin:8px 0 20px!important}
+#authPanel label{display:block;margin:8px 0 3px}
+#authPanel input{min-height:48px!important;border-radius:14px!important;padding:13px!important}
+#loginBtn{min-height:50px!important;border-radius:18px!important;font-size:15px!important;margin-top:8px}
+#lobby{max-width:100%!important;margin:16px auto!important;padding:18px!important;border-radius:22px!important}
+#lobby>h2{font-size:25px!important;margin:5px 0 18px!important}
+#lobby>label{display:block;margin-top:9px}
+#lobby>#userName,#lobby>#roomType,#lobby>#joinCode{min-height:44px!important}
+#lobby>#createBtn,#lobby>#joinBtn{width:calc(50% - 5px)!important;min-height:48px!important;margin:5px 5px 8px 0!important;border-radius:14px!important}
+#kwPublicRooms{margin-top:16px!important;padding:16px!important}
+.kwPublicRoomsHead{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+#kwPublicRoomsList{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:10px}
+#roomSection{max-width:1440px;margin:14px auto!important}
+.roomTop{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px!important;margin-bottom:12px;background:linear-gradient(110deg,#063d2d,#7c192a,#063d2d);border:1px solid #e9c36f;border-radius:18px;box-shadow:0 8px 24px #0005}
+.roomTop h2{font-size:clamp(17px,2vw,24px)!important;margin:0!important}
+#roomLayout{grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr)!important;gap:14px!important;align-items:start}
+#roomLayout>section.panel{padding:14px!important;border-radius:18px!important}
+#playerWrap{border-radius:16px!important;border:2px solid #e7c16b;box-shadow:0 0 0 4px #6e1827,0 10px 28px #0008}
+#chatPanel{position:relative;border-top:3px solid #d7ae58!important}
+#messages{height:clamp(220px,34vh,420px)!important;padding:8px!important;background:rgba(0,0,0,.15);border-radius:12px}
+.chatSend{gap:7px!important}
+#chatInput{min-height:44px!important}
+#sendBtn{min-width:58px!important}
+#cameraPanel{border-radius:18px!important}
+#cameraGrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:10px!important}
+.cameraTile{border:1px solid #d9b45f!important;border-radius:14px!important}
+#kwFeatureHub,.featureCard{border-radius:16px!important}
+#kwVipRoomBar,#kwVipOwnerTools,#kwVipPins,#roomInvitePanel{border-radius:14px!important}
+@media(max-width:760px){
+ main{padding:8px!important}
+ header{padding:12px 8px 9px!important}
+ #authPanel{margin:12px auto!important;padding:16px!important}
+ #lobby{padding:12px!important}
+ #lobby>#createBtn,#lobby>#joinBtn{width:100%!important;margin:5px 0!important}
+ #roomLayout{grid-template-columns:minmax(0,1fr)!important;gap:10px!important}
+ #roomLayout>section.panel{padding:10px!important}
+ .roomTop{padding:10px!important}
+ #roomPresence{margin-left:0!important}
+ #messages{height:230px!important}
+ #cameraGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
+
 </head>
 <body>
 <header>
