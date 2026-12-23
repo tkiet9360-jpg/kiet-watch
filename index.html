@@ -5575,9 +5575,9 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
   if(external)video.appendChild(external);
   // Keep the existing chat node and all its listeners; only relocate it.
   top.appendChild(video);
-  top.appendChild(chat);
   members.appendChild(grid);
-  row.appendChild(members);
+  top.appendChild(members);
+  top.appendChild(chat);
   ["cameraBtn","micBtn","screenBtn"].forEach(id=>{const el=document.getElementById(id);if(el)controls.appendChild(el);});
   row.appendChild(controls);
   layout.replaceChildren(top,row);
@@ -6818,3 +6818,41 @@ section#roomSection.hidden,
 
 </body>
 </html>
+
+<style id="kw-camera-beside-video-v89">
+/* Place the member camera panel beside the video player, aligned at the top */
+#kwWatchTopRow{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) minmax(112px,180px)!important;
+ grid-template-rows:auto auto!important;
+ align-items:stretch!important;
+ column-gap:8px!important;row-gap:8px!important;
+}
+#kwWatchTopRow #kwWatchVideoCard{grid-column:1!important;grid-row:1!important;align-self:stretch!important;min-width:0!important}
+#kwWatchTopRow #kwWatchMembersCard{
+ grid-column:2!important;grid-row:1!important;align-self:stretch!important;
+ width:100%!important;min-width:0!important;height:100%!important;
+ padding:7px!important;box-sizing:border-box!important;
+}
+#kwWatchTopRow #kwWatchMembersCard h3{font-size:11px!important;line-height:1.2!important;text-align:center!important;overflow-wrap:anywhere!important}
+#kwWatchTopRow #kwWatchMembersCard #cameraGrid{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ width:100%!important;max-width:none!important;gap:7px!important;
+ justify-content:stretch!important;justify-items:stretch!important;align-items:start!important;
+}
+#kwWatchTopRow #kwWatchMembersCard .cameraMemberWrap{width:100%!important;max-width:none!important;min-width:0!important}
+#kwWatchTopRow #kwWatchMembersCard .cameraTile{width:100%!important;max-width:none!important;aspect-ratio:4/5!important;min-height:0!important}
+#kwWatchTopRow #kwWatchChatCard{grid-column:1/-1!important;grid-row:2!important;width:100%!important;min-width:0!important}
+#kwWatchMembersRow{display:block!important;width:100%!important;margin-top:8px!important}
+#kwWatchControls{display:flex!important;flex-wrap:wrap!important;gap:7px!important;justify-content:center!important;width:100%!important}
+@media(max-width:520px){
+ #kwWatchTopRow{grid-template-columns:minmax(0,1fr) minmax(104px,29%)!important;gap:6px!important}
+ #kwWatchTopRow #kwWatchVideoCard{padding:6px!important}
+ #kwWatchTopRow #kwWatchMembersCard{padding:5px!important}
+ #kwWatchTopRow #kwWatchMembersCard h3{font-size:10px!important;margin-bottom:6px!important}
+ #kwWatchTopRow #kwWatchMembersCard #cameraGrid{gap:5px!important}
+ #kwWatchTopRow #kwWatchMembersCard .cameraTile{aspect-ratio:3/4!important;border-width:2px!important;border-radius:10px!important}
+ #kwWatchTopRow #kwWatchMembersCard .cameraTile .tileExpand{top:4px!important;right:4px!important;padding:4px 5px!important;font-size:9px!important}
+ #kwWatchTopRow #kwWatchMembersCard .cameraTile>span{left:3px!important;right:3px!important;bottom:3px!important;padding:4px 2px!important;font-size:9px!important}
+}
+</style>
