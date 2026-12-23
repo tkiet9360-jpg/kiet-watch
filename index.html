@@ -7381,6 +7381,16 @@ footer{color:#c8b995!important}
  padding:2px 5px!important;font-size:8px!important;line-height:1.2!important;
  border-radius:5px!important;right:4px!important;top:4px!important;
 }
+
+/* iPhone: prevent Safari auto-zoom when focusing chat input */
+@media (max-width: 768px){
+  #chatPanel #chatInput,
+  #kwWatchChatCard #chatInput{
+    font-size:16px!important;
+    line-height:1.25!important;
+    -webkit-text-size-adjust:100%!important;
+  }
+}
 </style>
 
 </body>
