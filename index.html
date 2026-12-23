@@ -3356,9 +3356,10 @@ $("cameraStatus").textContent=
 " • Micro: "+(micOn?"Đang bật":"Đang tắt")+
 " • Màn hình: "+(screenSharing?"Đang chiếu":"Không chiếu");
 $("cameraCount").textContent=(1+tiles.size)+" người";
-$("selfLabel").textContent=screenSharing
+$("selfLabel").dataset.baseName=screenSharing
 ?(name+" (Đang chiếu màn hình)")
 :(name||"Bạn")+" (Bạn)";
+kwUpdateSelfCameraTitle();
 }
 
 function refreshSelfVideo(){
@@ -4005,7 +4006,8 @@ document.addEventListener("click",e=>{
 if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn"))emojiPicker.classList.add("hidden");
 });
 
-async function kwLoadMemberTitles(){if(kwTitlesLoaded||!authUser)return;kwTitlesLoaded=true;try{const {data,error}=await db.from("kw_member_titles").select("user_id,title,subtitle,is_active").eq("is_active",true);if(error)throw error;kwMemberTitles.clear();(data||[]).forEach(x=>kwMemberTitles.set(x.user_id,x));renderMembers();}catch(e){kwTitlesLoaded=false;console.warn("Không tải được danh hiệu thành viên:",e.message);}}
+async function kwLoadMemberTitles(){if(kwTitlesLoaded||!authUser)return;kwTitlesLoaded=true;try{const {data,error}=await db.from("kw_member_titles").select("user_id,title,subtitle,is_active").eq("is_active",true);if(error)throw error;kwMemberTitles.clear();(data||[]).forEach(x=>kwMemberTitles.set(x.user_id,x));for(const id of tiles.keys())kwUpdateCameraTitle(id);kwUpdateSelfCameraTitle();renderMembers();}catch(e){kwTitlesLoaded=false;console.warn("Không tải được danh hiệu thành viên:",e.message);}}
+function kwUpdateSelfCameraTitle(){const el=$("selfLabel");if(!el)return;const base=el.dataset.baseName||((screenSharing?(name+" (Đang chiếu màn hình)"):(name||"Bạn")+" (Bạn)"));el.dataset.baseName=base;const t=authUser?.id?kwMemberTitles.get(authUser.id):null;el.textContent=base+(t?.title?" · "+t.title:"");}
 function kwAppendMemberTitle(parent,uid){const t=uid?kwMemberTitles.get(uid):null;if(!t)return;const wrap=document.createElement("div");wrap.className="kwMemberTitleWrap";const title=document.createElement("div");title.className="kwMemberTitle";title.textContent=t.title;wrap.appendChild(title);if(t.subtitle){const sub=document.createElement("small");sub.className="kwMemberTitleSub";sub.textContent=t.subtitle;wrap.appendChild(sub);}parent.appendChild(wrap);}
 function renderRoomPresence(){
 const el=$("roomPresence");if(!el)return;
