@@ -3739,14 +3739,17 @@ function recordGameResult(game,result,key){if(!result||!room)return;const guard=
 function renderMembers(){
 const list=$("memberList");
 const directory=$("kwMemberDirectory");
-const count=$("kwMemberCount");
+let count=$("kwMemberCount");
 renderRoomPresence();
+if(directory){
+directory.innerHTML='<div class="kwMemberDirectoryHead"><strong>👥 Danh sách thành viên</strong><span id="kwMemberCount">0 thành viên</span></div>';
+count=$("kwMemberCount");
+}
 if(count)count.textContent=String(roomMembers.size)+" thành viên";
-if(directory)directory.innerHTML="";
 if(list)list.innerHTML="";
 if(!roomMembers.size){
 if(list)list.textContent="Chưa có danh sách thành viên.";
-if(directory)directory.innerHTML='<div class="kwMemberEmpty">Chưa có thành viên trong phòng.</div>';
+if(directory){const empty=document.createElement("div");empty.className="kwMemberEmpty";empty.textContent="Chưa có thành viên trong phòng.";directory.appendChild(empty);}
 return;
 }
 for(const [id,memberName] of roomMembers){
