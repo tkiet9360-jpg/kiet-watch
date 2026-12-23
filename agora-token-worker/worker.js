@@ -1,4 +1,4 @@
-const { RtcTokenBuilder, Role } = require("./src/RtcTokenBuilder2");
+import { RtcTokenBuilder, Role } from "./src/RtcTokenBuilder2.js";
 
 const APP_ID = "c1a3c33388c14ecc9d9db3cd25562604";
 const SUPABASE_URL = "https://mdbnbgxxxglzbfpgttrv.supabase.co";
