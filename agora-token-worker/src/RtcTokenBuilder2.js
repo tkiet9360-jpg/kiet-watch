@@ -1,6 +1,4 @@
-const AccessToken = require('../src/AccessToken2').AccessToken2
-const ServiceRtc = require('../src/AccessToken2').ServiceRtc
-const ServiceRtm = require('../src/AccessToken2').ServiceRtm
+import { AccessToken2 as AccessToken, ServiceRtc, ServiceRtm } from "./AccessToken2.js";
 
 const Role = {
     /**
@@ -378,5 +376,4 @@ class RtcTokenBuilder {
     }
 }
 
-module.exports.RtcTokenBuilder = RtcTokenBuilder
-module.exports.Role = Role
+export { RtcTokenBuilder, Role };
