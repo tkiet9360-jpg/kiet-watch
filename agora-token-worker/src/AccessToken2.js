@@ -1,5 +1,6 @@
-var crypto = require('crypto')
-const zlib = require('zlib')
+import * as crypto from "node:crypto";
+import * as zlib from "node:zlib";
+import { Buffer } from "node:buffer";
 const VERSION_LENGTH = 3
 
 // Returns the Token007 version prefix.
@@ -721,7 +722,7 @@ AccessToken2.kServices[kStreamingServiceType] = ServiceStreaming
 AccessToken2.kServices[kConvoAIServiceType] = ServiceConvoAI
 AccessToken2.kServices[kSttServiceType] = ServiceStt
 
-module.exports = {
+export {
     AccessToken2,
     kApaasServiceType,
     kChatServiceType,
@@ -745,4 +746,4 @@ module.exports = {
     ServiceRtm2,
     ServiceStt,
     ServiceStreaming
-}
+};
