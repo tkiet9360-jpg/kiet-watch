@@ -3139,6 +3139,7 @@ $("selfTile")?.classList.toggle("qtvTile",userRole==="admin"||userRole==="modera
 }
 updateLiveUI();
 }
+let kwExpandedScrollY=0;
 function toggleTileExpand(tile,button){
 if(!tile)return;
 const willExpand=!tile.classList.contains("expanded");
@@ -3148,12 +3149,24 @@ const otherButton=other.querySelector(".tileExpand");
 if(otherButton)otherButton.textContent="⛶ Phóng to";
 });
 if(willExpand){
+kwExpandedScrollY=window.scrollY||document.documentElement.scrollTop||document.body.scrollTop||0;
 tile.classList.add("expanded");
+document.body.style.position="fixed";
+document.body.style.top=(-kwExpandedScrollY)+"px";
+document.body.style.left="0";
+document.body.style.right="0";
+document.body.style.width="100%";
 document.body.classList.add("hasExpandedTile");
 if(button)button.textContent="✕ Thu nhỏ";
 }else{
 tile.classList.remove("expanded");
 document.body.classList.remove("hasExpandedTile");
+document.body.style.position="";
+document.body.style.top="";
+document.body.style.left="";
+document.body.style.right="";
+document.body.style.width="";
+window.scrollTo(0,kwExpandedScrollY);
 if(button)button.textContent="⛶ Phóng to";
 }
 }
