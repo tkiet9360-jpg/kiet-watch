@@ -27,7 +27,7 @@ async function uidFromSupabaseId(id) {
   return (view.getUint32(0, false) & 0x7fffffff) || 1;
 }
 
-module.exports = {
+export default {
   async fetch(request, env) {
     const origin = request.headers.get("Origin") || "";
     if (origin !== ALLOWED_ORIGIN) {
