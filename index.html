@@ -2431,6 +2431,7 @@ async function agoraGetToken(){
  return result;
 }
 function agoraPlayRemote(uid){
+ if(!document.getElementById("kwAgoraVideoStyle")){const style=document.createElement("style");style.id="kwAgoraVideoStyle";style.textContent=".kwAgoraVideoMount{z-index:0!important}.kwAgoraVideoMount video{width:100%!important;height:100%!important;object-fit:cover!important;display:block!important}.cameraTile>span,.cameraTile>.liveBadge,.cameraTile>.qtvBadge,.cameraTile>.tileExpand{z-index:3}";document.head.appendChild(style);}
  const memberId=agoraUidToMember.get(String(uid));
  const tracks=agoraRemoteTracks.get(String(uid));
  if(!memberId||!tracks)return;
