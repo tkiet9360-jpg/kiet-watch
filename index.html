@@ -5554,5 +5554,61 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
 })();
 </script>
 
+
+<style id="kw-christmas-layout-width-fix-v54">
+/* Fix collapsed/narrow room column on iPhone Safari */
+#roomSection{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
+#roomSection>#roomLayout{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+#roomLayout>section:first-child,
+#roomLayout>#kwChristmasMembers,
+#roomLayout>#kwChristmasBottom,
+#roomLayout>#kwChristmasAdvanced,
+#kwChristmasMembers,#kwChristmasBottom,#kwChristmasAdvanced,
+#kwChristmasRoomSide,#kwMediaChatGroup{
+ display:block; width:100%!important;max-width:100%!important;min-width:0!important;
+ box-sizing:border-box!important;align-self:stretch!important;
+}
+#roomLayout>section:first-child{flex:0 0 100%!important}
+#roomLayout #playerWrap{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;aspect-ratio:16/9!important;height:auto!important}
+#roomLayout #kwChristmasMembers #cameraGrid{display:grid!important;width:100%!important;max-width:100%!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;box-sizing:border-box!important}
+#kwChristmasMembers .cameraMemberWrap,#kwChristmasMembers .cameraTile{width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#kwChristmasBottom{display:grid!important;grid-template-columns:minmax(0,1fr) 68px!important;gap:7px!important;align-items:stretch!important}
+#kwChristmasBottom>#chatPanel{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#kwChristmasDock{display:flex!important;width:100%!important;min-width:0!important;flex-direction:column!important}
+#kwChristmasAdvanced{margin:8px 0!important;overflow:hidden!important}
+#kwChristmasAdvanced #cameraPanel{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#kwChristmasAdvanced #cameraPanel .mediaDeviceRow{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+#kwChristmasAdvanced #cameraPanel select{max-width:100%!important;min-width:0!important}
+#kwChristmasBottom #messages{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow-y:auto!important}
+#kwChristmasBottom .chatSend{display:flex!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#kwChristmasBottom .chatSend input{flex:1 1 auto!important;width:1%!important;min-width:0!important}
+@media(max-width:600px){
+ #roomSection{padding:4px!important}
+ #roomSection>#roomLayout{gap:9px!important}
+ #roomLayout>section:first-child{padding:9px!important}
+ #kwChristmasBottom{grid-template-columns:minmax(0,1fr) 64px!important}
+ #kwChristmasMembers #cameraGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+</style>
+<script id="kw-christmas-layout-width-runtime-v54">
+(()=>{
+ const fix=()=>{
+  const room=document.getElementById("roomSection");
+  const layout=document.getElementById("roomLayout");
+  if(!room||!layout)return;
+  [room,layout].forEach(el=>{el.style.width="100%";el.style.maxWidth="none";el.style.minWidth="0";el.style.boxSizing="border-box";});
+  const main=layout.querySelector(":scope > section:first-child");
+  if(main){main.style.width="100%";main.style.maxWidth="100%";main.style.minWidth="0";main.style.boxSizing="border-box";}
+  ["kwChristmasMembers","kwChristmasBottom","kwChristmasAdvanced"].forEach(id=>{
+   const el=document.getElementById(id);if(el){el.style.width="100%";el.style.maxWidth="100%";el.style.minWidth="0";el.style.boxSizing="border-box";}
+  });
+  const grid=document.getElementById("cameraGrid");
+  if(grid){grid.style.width="100%";grid.style.display="grid";grid.style.gridTemplateColumns="repeat(3,minmax(0,1fr))";}
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fix,{once:true});else fix();
+ setTimeout(fix,700);
+})();
+</script>
+
 </body>
 </html>
