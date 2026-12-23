@@ -4769,7 +4769,10 @@ $q("kwMicTest").onclick=async()=>{
    stopKwMicTest("Micro chưa có luồng âm thanh hoạt động.");
    return;
   }
-  const data=new Uint8Array(state.analyser.fftSize);
+  const ctx=speechAudioContexts.get("self");
+  if(ctx?.state==="suspended"){try{await ctx.resume();}catch(e){console.warn("Không resume được AudioContext:",e);}}
+  const data=new Float32Array(state.analyser.fftSize);
+  const track=audioTracks[0];
   kwMicTestRemaining=100;
   if(status)status.textContent="Đang kiểm tra 10 giây. Hãy nói; thanh đo sẽ phản hồi. Không ghi âm.";
   if(button)button.textContent="⏹ DỪNG KIỂM TRA";
@@ -4777,13 +4780,14 @@ $q("kwMicTest").onclick=async()=>{
    try{
     const current=speechMeters.get("self");
     if(!micOn||!micStream||!current?.analyser){stopKwMicTest("Luồng micro đã ngắt. Hãy bật micro rồi thử lại.");return;}
-    current.analyser.getByteTimeDomainData(data);
+    current.analyser.getFloatTimeDomainData(data);
     let sum=0;
-    for(const v of data){const x=(v-128)/128;sum+=x*x;}
+    for(const v of data){sum+=v*v;}
     const rms=Math.sqrt(sum/data.length);
     if(meter)meter.style.width=Math.min(100,Math.round(rms*1400))+"%";
+    if(status)status.textContent="Đang đo • Mức tín hiệu: "+rms.toFixed(4)+" • Track: "+track.readyState+" • AudioContext: "+(ctx?.state||"không có");
     kwMicTestRemaining--;
-    if(kwMicTestRemaining<=0)stopKwMicTest("Đã kiểm tra xong. Nếu thanh không nhảy khi nói, hãy kiểm tra quyền hoặc chọn micro khác.");
+    if(kwMicTestRemaining<=0)stopKwMicTest("Đã kiểm tra xong. Nếu mức tín hiệu luôn gần 0.0000, Safari chưa đưa tiếng micro vào bộ đo.");
    }catch(e){console.error("Mic test failed:",e);stopKwMicTest("Lỗi khi đo micro: "+(e.message||"không xác định"));}
   },100);
  }catch(e){
