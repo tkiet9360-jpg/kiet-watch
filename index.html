@@ -7759,5 +7759,92 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
  }
 }
 </style>
+
+<style id="kw-watchroom-santa-css-v4">
+#kwWatchRoomShell{padding-top:184px!important}
+#kwWatchRoomShell:after{content:none!important;display:none!important}
+#kwWatchRoomShell .kwSantaFigure{
+ position:absolute;z-index:30;top:34px;right:18px;width:132px;height:144px;
+ pointer-events:none;filter:drop-shadow(0 7px 7px #0009);
+}
+#kwWatchRoomShell .kwSantaFigure .santaHat{
+ position:absolute;z-index:4;left:31px;top:0;width:70px;height:43px;
+ background:linear-gradient(135deg,#f33b43,#a90e24);border-radius:58% 55% 8% 8%;
+ transform:rotate(8deg);clip-path:polygon(0 100%,14% 36%,39% 5%,65% 0,100% 82%,100% 100%);
+}
+#kwWatchRoomShell .kwSantaFigure .santaHat:after{
+ content:"";position:absolute;right:-8px;top:-3px;width:23px;height:23px;border-radius:50%;background:#fff;
+}
+#kwWatchRoomShell .kwSantaFigure .santaHatBand{
+ position:absolute;z-index:5;left:24px;top:34px;width:83px;height:15px;
+ border-radius:12px;background:linear-gradient(#fff,#dce8e8);box-shadow:0 2px 3px #0005;
+}
+#kwWatchRoomShell .kwSantaFigure .santaFace{
+ position:absolute;z-index:3;left:38px;top:37px;width:58px;height:55px;
+ border-radius:45% 45% 48% 48%;background:linear-gradient(135deg,#ffd6ad,#e99a70);
+}
+#kwWatchRoomShell .kwSantaFigure .santaBeard{
+ position:absolute;z-index:4;left:30px;top:58px;width:75px;height:53px;
+ background:linear-gradient(145deg,#fff,#dce5e5);border-radius:20% 20% 48% 48%;
+ clip-path:polygon(0 0,100% 0,94% 57%,72% 88%,50% 100%,25% 88%,5% 58%);
+}
+#kwWatchRoomShell .kwSantaFigure .santaEyes{
+ position:absolute;z-index:6;left:52px;top:55px;width:5px;height:5px;border-radius:50%;
+ background:#38231e;box-shadow:25px 0 #38231e;
+}
+#kwWatchRoomShell .kwSantaFigure .santaNose{
+ position:absolute;z-index:7;left:63px;top:64px;width:12px;height:9px;border-radius:50%;background:#e98d78;
+}
+#kwWatchRoomShell .kwSantaFigure .santaBody{
+ position:absolute;z-index:2;left:25px;top:91px;width:88px;height:52px;
+ border-radius:28px 28px 12px 12px;background:linear-gradient(100deg,#a90e24,#f13a43 48%,#a90e24);
+ border:3px solid #f5eeee;box-sizing:border-box;
+}
+#kwWatchRoomShell .kwSantaFigure .santaBelt{
+ position:absolute;z-index:6;left:27px;top:119px;width:84px;height:8px;background:#28221d;
+}
+#kwWatchRoomShell .kwSantaFigure .santaBelt:after{
+ content:"";position:absolute;left:36px;top:-3px;width:12px;height:12px;border:3px solid #f5ce64;border-radius:3px;
+}
+#kwWatchRoomShell .kwSantaFigure .santaArm{
+ position:absolute;z-index:1;top:98px;width:24px;height:48px;border-radius:15px;background:#c51c31;
+}
+#kwWatchRoomShell .kwSantaFigure .santaArm.left{left:13px;transform:rotate(28deg)}
+#kwWatchRoomShell .kwSantaFigure .santaArm.right{right:5px;transform:rotate(-28deg)}
+#kwWatchRoomShell .kwSantaFigure .santaCuff{
+ position:absolute;z-index:5;top:132px;left:8px;width:22px;height:10px;border-radius:9px;background:#fff;
+}
+#kwWatchRoomShell .kwSantaFigure .santaBoots{
+ position:absolute;z-index:4;left:35px;bottom:-3px;width:32px;height:11px;border-radius:8px;background:#34231f;
+ box-shadow:34px 0 #34231f;
+}
+#kwWatchRoomShell .kwSantaFigure .santaGift{
+ position:absolute;z-index:1;right:-10px;top:80px;font-size:34px;filter:drop-shadow(0 3px 3px #0008)
+}
+#kwWatchRoomShell .kwSantaFigure .santaCaption{
+ position:absolute;left:-6px;right:-6px;bottom:-22px;text-align:center;
+ color:#ffe7a5;font-size:10px;font-weight:1000;letter-spacing:.7px;
+ text-shadow:0 2px 4px #000;
+}
+@media(max-width:680px){
+ #kwWatchRoomShell{padding-top:172px!important}
+ #kwWatchRoomShell .kwSantaFigure{top:27px;right:10px;transform:scale(.94);transform-origin:top right}
+}
+</style>
+<script id="kw-watchroom-santa-runtime-v4">
+(()=>{
+ const addSanta=()=>{
+  const shell=document.getElementById("kwWatchRoomShell");
+  if(!shell||shell.querySelector(".kwSantaFigure"))return;
+  const santa=document.createElement("div");
+  santa.className="kwSantaFigure";
+  santa.setAttribute("aria-label","Ông già Noel trang trí trong phòng xem phim");
+  santa.innerHTML='<div class="santaHat"></div><div class="santaHatBand"></div><div class="santaFace"></div><div class="santaEyes"></div><div class="santaNose"></div><div class="santaBeard"></div><div class="santaArm left"></div><div class="santaArm right"></div><div class="santaBody"></div><div class="santaBelt"></div><div class="santaCuff"></div><div class="santaBoots"></div><div class="santaGift">🎁</div><div class="santaCaption">MERRY CHRISTMAS</div>';
+  shell.prepend(santa);
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",addSanta,{once:true});else addSanta();
+ setTimeout(addSanta,500);setTimeout(addSanta,1500);setTimeout(addSanta,3000);
+})();
+</script>
 </body>
 </html>
