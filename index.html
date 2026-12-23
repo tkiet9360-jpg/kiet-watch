@@ -7708,5 +7708,32 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
  #kwWatchRoomShell:before{top:7px!important;left:8px!important;right:8px!important;min-height:34px!important;letter-spacing:.2px!important}
 }
 </style>
+
+<style id="kw-watchroom-santa-character-v2">
+/* Make Santa a clearly visible character inside the movie room */
+#kwWatchRoomShell:before{
+ justify-content:flex-start!important;
+ padding-left:16px!important;
+ padding-right:82px!important;
+ text-align:left!important;
+}
+#kwWatchRoomShell:after{
+ content:"🎅"!important;
+ position:absolute!important;
+ z-index:8!important;
+ top:-1px!important;
+ right:17px!important;
+ display:block!important;
+ font-size:66px!important;
+ line-height:1!important;
+ filter:drop-shadow(0 4px 4px #0009)!important;
+ pointer-events:none!important;
+ transform:rotate(5deg)!important;
+}
+@media(max-width:680px){
+ #kwWatchRoomShell:after{right:12px!important;top:0!important;font-size:59px!important}
+ #kwWatchRoomShell:before{padding-left:10px!important;padding-right:67px!important;font-size:10px!important}
+}
+</style>
 </body>
 </html>
