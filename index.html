@@ -7391,6 +7391,21 @@ footer{color:#c8b995!important}
     -webkit-text-size-adjust:100%!important;
   }
 }
+
+/* Keep profile avatar visible above the empty video layer when camera is off */
+#cameraGrid .cameraTile.expanded .camPlaceholder:not(.hidden){
+ position:absolute!important;inset:0!important;z-index:5!important;
+ display:flex!important;align-items:center!important;justify-content:center!important;
+ width:100%!important;height:100%!important;visibility:visible!important;opacity:1!important;
+ background:#061522!important;
+}
+#cameraGrid .cameraTile.expanded .camPlaceholder:not(.hidden) .camAvatarImg{
+ width:min(42vw,260px)!important;height:min(42vw,260px)!important;
+ max-width:55%!important;max-height:55%!important;object-fit:cover!important;
+ border-radius:50%!important;border:3px solid #e5c77f!important;
+ box-shadow:0 0 24px #e5c77f55!important;
+}
+#cameraGrid .cameraTile.expanded video{z-index:1!important}
 </style>
 
 </body>
