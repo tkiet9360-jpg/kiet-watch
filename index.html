@@ -6847,5 +6847,59 @@ section#roomSection.hidden,
  #kwWatchControls button{min-height:54px!important;font-size:9px!important}
 }
 </style>
+
+<style id="kw-watch-camera-alignment-v93">
+/* V93: make member camera tiles level, equal-sized and centered */
+#kwWatchMembersCard{display:flex!important;flex-direction:column!important;align-items:center!important}
+#kwWatchMembersCard h3{width:100%!important;text-align:center!important}
+#kwWatchMembersCard #cameraGrid{
+ display:grid!important;
+ grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ grid-auto-flow:row!important;
+ align-items:start!important;
+ justify-items:stretch!important;
+ justify-content:center!important;
+ align-content:start!important;
+ gap:8px!important;
+ width:min(100%,240px)!important;
+ max-width:240px!important;
+ margin:0 auto!important;
+}
+#kwWatchMembersCard .cameraMemberWrap{
+ display:block!important;
+ position:relative!important;
+ width:100%!important;
+ max-width:none!important;
+ min-width:0!important;
+ height:auto!important;
+ min-height:0!important;
+ margin:0!important;
+ padding:0 0 18px!important;
+ transform:none!important;
+ align-self:start!important;
+ box-sizing:border-box!important;
+}
+#kwWatchMembersCard .cameraTile{
+ display:block!important;
+ position:relative!important;
+ width:100%!important;
+ max-width:none!important;
+ height:auto!important;
+ min-height:0!important;
+ aspect-ratio:1.25/1!important;
+ margin:0!important;
+ transform:none!important;
+ box-sizing:border-box!important;
+}
+#kwWatchMembersCard .cameraTile video,
+#kwWatchMembersCard .cameraTile .camAvatarImg,
+#kwWatchMembersCard .cameraTile .camPlaceholder{width:100%!important;height:100%!important;object-fit:cover!important}
+#kwWatchMembersCard .cameraMemberWrap>.micIndicator{position:absolute!important;right:4px!important;bottom:0!important}
+@media(max-width:720px){
+ #kwWatchMembersCard #cameraGrid{width:min(100%,220px)!important;max-width:220px!important;gap:7px!important}
+ #kwWatchMembersCard .cameraMemberWrap{padding-bottom:17px!important}
+ #kwWatchMembersCard .cameraTile{aspect-ratio:1.2/1!important}
+}
+</style>
 </body>
 </html>
