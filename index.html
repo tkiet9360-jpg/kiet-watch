@@ -6177,5 +6177,90 @@ section#roomSection.hidden,
 }
 </style>
 
+
+<style id="kw-room-two-independent-columns-v68">
+#kwWatchTopRow{
+ display:grid!important;
+ grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important;
+ align-items:start!important;
+ align-content:start!important;
+ gap:9px!important;
+ height:auto!important;
+ min-height:0!important;
+}
+#kwWatchLeftColumn{
+ display:flex!important;
+ flex-direction:column!important;
+ align-self:start!important;
+ align-items:stretch!important;
+ gap:8px!important;
+ width:100%!important;
+ min-width:0!important;
+ height:auto!important;
+ min-height:0!important;
+}
+#kwWatchRightColumn{
+ display:flex!important;
+ flex-direction:column!important;
+ align-self:start!important;
+ width:100%!important;
+ min-width:0!important;
+ height:auto!important;
+ min-height:0!important;
+}
+#kwWatchLeftColumn #kwWatchVideoCard{
+ width:100%!important;
+ max-width:100%!important;
+ flex:0 0 auto!important;
+ height:fit-content!important;
+ min-height:0!important;
+}
+#kwWatchLeftColumn #kwWatchMembersRow{
+ display:grid!important;
+ grid-template-columns:minmax(0,1fr) 55px!important;
+ gap:5px!important;
+ width:100%!important;
+ margin:0!important;
+ align-self:stretch!important;
+}
+#kwWatchLeftColumn #kwWatchMembersCard{width:100%!important;min-width:0!important}
+#kwWatchRightColumn #kwWatchChatCard{width:100%!important;max-width:100%!important}
+@media(max-width:680px){
+ #kwWatchTopRow{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important;gap:6px!important}
+ #kwWatchLeftColumn{gap:6px!important}
+ #kwWatchLeftColumn #kwWatchMembersRow{grid-template-columns:minmax(0,1fr) 48px!important;gap:4px!important}
+}
+</style>
+<script id="kw-room-two-independent-columns-runtime-v68">
+(()=>{
+ const arrange=()=>{
+  const top=document.getElementById("kwWatchTopRow");
+  const video=document.getElementById("kwWatchVideoCard");
+  const chat=document.getElementById("kwWatchChatCard");
+  const row=document.getElementById("kwWatchMembersRow");
+  const members=document.getElementById("kwWatchMembersCard");
+  const controls=document.getElementById("kwWatchControls");
+  if(!top||!video||!chat||!row||!members||!controls)return false;
+  let left=document.getElementById("kwWatchLeftColumn");
+  if(!left){left=document.createElement("div");left.id="kwWatchLeftColumn";}
+  let right=document.getElementById("kwWatchRightColumn");
+  if(!right){right=document.createElement("div");right.id="kwWatchRightColumn";}
+  if(row.parentElement!==left)left.appendChild(row);
+  if(members.parentElement!==row)row.prepend(members);
+  if(controls.parentElement!==row)row.appendChild(controls);
+  if(video.parentElement!==left)left.prepend(video);
+  if(chat.parentElement!==right)right.appendChild(chat);
+  if(left.parentElement!==top)top.appendChild(left);
+  if(right.parentElement!==top)top.appendChild(right);
+  return true;
+ };
+ const run=()=>{try{arrange();}catch(e){console.warn("KIET WATCH two-column layout",e);}};
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
+ setTimeout(run,500);
+ setTimeout(run,1800);
+ setTimeout(run,3000);
+})();
+</script>
+
 </body>
 </html>
