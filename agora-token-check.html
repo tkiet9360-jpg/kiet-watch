@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09233c">
+<title>KIỆT WATCH · Kiểm tra Agora</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+body{margin:0;padding:20px;background:#09233c;color:#fff;font:16px -apple-system,BlinkMacSystemFont,Arial,sans-serif}
+main{max-width:520px;margin:30px auto;background:#123653;padding:20px;border-radius:16px}
+h2{margin-top:0}p{line-height:1.5;color:#d8eaf5}
+button,a{display:inline-block;border:0;border-radius:9px;padding:12px 16px;background:#8ce5ff;color:#08243a;font-weight:700;text-decoration:none}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#071a2a;padding:14px;border-radius:10px;min-height:70px}
+.small{font-size:13px;color:#b9d3e4}
+</style>
+</head>
+<body><main>
+<h2>KIỆT WATCH · Kiểm tra Agora Token</h2>
+<p>Trang này chỉ kiểm tra Worker có xác thực phiên đăng nhập và cấp token được không. Không hiển thị hoặc lưu token.</p>
+<button id="check">Kiểm tra ngay</button>
+<pre id="result">Chưa kiểm tra.</pre>
+<p class="small">Nếu chưa đăng nhập, quay lại KIỆT WATCH, đăng nhập rồi mở lại trang này.</p>
+<a href="./">Quay lại KIỆT WATCH</a>
+</main>
+<script>
+(async()=>{
+"use strict";
+const out=document.getElementById("result");
+const btn=document.getElementById("check");
+const SUPABASE_URL="https://mdbnbgxxxglzbfpgttrv.supabase.co";
+const SUPABASE_KEY="sb_publishable_yxUfYEmeMb3sZAvXLvRLXQ_eqK-XDCP";
+const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+btn.addEventListener("click",async()=>{
+ btn.disabled=true;out.textContent="Đang kiểm tra phiên đăng nhập...";
+ try{
+  const {data,error}=await db.auth.getSession();
+  if(error)throw error;
+  const token=data.session?.access_token;
+  if(!token){out.textContent="Chưa tìm thấy phiên đăng nhập. Quay lại KIỆT WATCH và đăng nhập trước.";return;}
+  out.textContent="Đã tìm thấy phiên. Đang yêu cầu Agora Worker...";
+  const response=await fetch("https://kiet-watch-agora-token.tkiet9360.workers.dev/rtc-token",{
+   method:"POST",
+   headers:{"Authorization":"Bearer "+token,"Content-Type":"application/json"},
+   body:JSON.stringify({})
+  });
+  const result=await response.json().catch(()=>({error:"Phản hồi không phải JSON"}));
+  if(response.ok&&result.ok&&result.token){
+   out.textContent="THÀNH CÔNG\nWorker đã xác thực tài khoản và cấp Agora Token.\nApp ID: "+result.appId+"\nChannel: "+result.channel+"\nUID: "+result.uid+"\nHiệu lực: "+result.expiresIn+" giây.\nToken được giữ kín, không hiển thị.";
+  }else{
+   out.textContent="CHƯA THÀNH CÔNG\nHTTP "+response.status+"\n"+(result.error||"Không rõ nguyên nhân");
+  }
+ }catch(e){out.textContent="LỖI KẾT NỐI\n"+(e?.message||String(e));}
+ finally{btn.disabled=false;}
+});
+})();
+</script></body></html>
