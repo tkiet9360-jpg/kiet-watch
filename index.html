@@ -2992,7 +2992,7 @@ return false;
 clearTimeout(timeout);
 }
 }
-const rtcReady=loadTurnServers();
+const rtcReady=Promise.resolve(false); // Media phòng dùng Agora; không khởi tạo TURN/WebRTC cũ.
 
 function youtubeId(url){
 try{
