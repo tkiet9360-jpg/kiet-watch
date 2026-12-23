@@ -3520,162 +3520,133 @@ if(screenSharing)await stopScreenShare();
 else await startScreenShare();
 }
 
+/* KIỆT WATCH MEDIA ENGINE V2
+   Camera và micro có vòng đời độc lập. Tắt một thiết bị không ảnh hưởng thiết bị kia.
+   Mỗi lần bật/tắt đều cập nhật sender WebRTC của tất cả thành viên. */
 async function openCamera(){
-try{
-return await navigator.mediaDevices.getUserMedia({
-audio:false,
-video:{...( $("cameraDeviceSelect")?.value?{deviceId:{exact:$("cameraDeviceSelect").value}}:{facingMode:{ideal:cameraFacingMode}}),width:{ideal:1280},height:{ideal:720},frameRate:{ideal:30,max:30}}
-});
-}catch(firstError){
-console.warn("Camera cấu hình nâng cao lỗi, thử cấu hình cơ bản:",firstError);
-return await navigator.mediaDevices.getUserMedia({audio:false,video:true});
+const selected=$("cameraDeviceSelect")?.value;
+const quality=Number(document.getElementById("kwCameraQuality")?.value||720);
+const saver=!!document.getElementById("kwCameraSaver")?.checked;
+const target=saver?360:quality;
+const sizes=target>=1080?{width:1920,height:1080}:target>=720?{width:1280,height:720}:{width:640,height:360};
+const base={audio:false,video:{
+...(selected?{deviceId:{exact:selected}}:{facingMode:{ideal:cameraFacingMode}}),
+width:{ideal:sizes.width},height:{ideal:sizes.height},frameRate:{ideal:saver?24:30,max:saver?24:30}
+}};
+try{return await navigator.mediaDevices.getUserMedia(base);}
+catch(firstError){
+console.warn("Camera V2: thử cấu hình tương thích cơ bản",firstError);
+return await navigator.mediaDevices.getUserMedia({audio:false,video:selected?{deviceId:{exact:selected}}:true});
 }
+}
+function stopTracks(stream){
+if(!stream)return;
+stream.getTracks().forEach(track=>{try{track.onended=null;track.stop();}catch(_){}});
 }
 async function startCamera(){
 if(cameraBusy||cameraOn)return;
-if(!window.isSecureContext)return say("Camera cần mở KIỆT WATCH bằng đường dẫn HTTPS.");
-if(!navigator.mediaDevices?.getUserMedia)return say("Trình duyệt không hỗ trợ camera. Hãy mở bằng Safari.");
-cameraBusy=true;
-updateCameraUI();
+if(!window.isSecureContext)return say("Camera cần mở KIỆT WATCH bằng HTTPS.");
+if(!navigator.mediaDevices?.getUserMedia)return say("Trình duyệt này không hỗ trợ camera. Hãy mở bằng Safari.");
+cameraBusy=true;updateCameraUI();
+let stream=null;
 try{
-const stream=await openCamera();
+stream=await openCamera();
 const track=stream.getVideoTracks()[0];
-if(!track)throw new Error("Không nhận được hình ảnh từ camera.");
+if(!track)throw new Error("Thiết bị không trả về luồng hình ảnh.");
 track.enabled=true;
-if(cameraStream)cameraStream.getTracks().forEach(t=>t.stop());
-cameraStream=stream;
-cameraOn=true;
-stream.getVideoTracks().forEach(track=>{track.onended=()=>{if(cameraStream!==stream)return;cameraStream=null;cameraOn=false;refreshSelfVideo();updatePeerTracks();updateCameraUI();say("Camera đã ngắt. Hãy kiểm tra quyền hoặc chọn lại thiết bị.");};});
+try{track.contentHint="motion";}catch(_){}
+cameraStream=stream;cameraOn=true;
+track.onended=()=>{
+if(cameraStream!==stream)return;
+cameraStream=null;cameraOn=false;refreshSelfVideo();updatePeerTracks();updateCameraUI();
+say("Camera đã ngắt từ thiết bị.");
+};
 await refreshMediaDevices();
 refreshSelfVideo();
 await updatePeerTracks();
 updateCameraUI();
-say("📷 Camera đã bật. Nếu iPhone hỏi quyền, hãy chọn Cho phép.");
+say("Camera đã bật.");
 }catch(e){
-console.error("Camera error:",e);
-cameraOn=false;
-if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
-refreshSelfVideo();
-updateCameraUI();
-if(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"){
-say("Không có quyền camera. Vào Cài đặt iPhone → Safari → Camera → Cho phép, rồi tải lại trang.");
-}else if(e.name==="NotFoundError"||e.name==="DevicesNotFoundError"){
-say("Không tìm thấy camera trên thiết bị.");
-}else{
-say("Không mở được camera: "+(e.message||e.name||"Lỗi không xác định"));
-}
-}finally{
-cameraBusy=false;
-updateCameraUI();
-}
+stopTracks(stream);cameraStream=null;cameraOn=false;refreshSelfVideo();updateCameraUI();
+console.error("Camera V2:",e);
+say(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"
+?"Chưa được cấp quyền camera trong trình duyệt."
+:e.name==="NotFoundError"?"Không tìm thấy camera trên thiết bị."
+:"Không mở được camera: "+(e.message||e.name||"Lỗi không xác định"));
+}finally{cameraBusy=false;updateCameraUI();}
 }
 async function stopCamera(){
+if(cameraBusy)return;
 cameraOn=false;
-if(cameraStream){cameraStream.getTracks().forEach(t=>t.stop());cameraStream=null;}
+const old=cameraStream;cameraStream=null;
+stopTracks(old);
 refreshSelfVideo();
 await updatePeerTracks();
 updateCameraUI();
-say(micOn?"Đã tắt camera. Micro vẫn đang bật.":"Đã tắt camera. Micro vẫn đang bật nếu đang sử dụng.");
+say(micOn?"Đã tắt camera. Micro vẫn hoạt động.":"Đã tắt camera.");
 }
 async function toggleCamera(){
 if(cameraBusy)return;
-if(cameraOn)await stopCamera();
-else await startCamera();
+if(cameraOn)await stopCamera();else await startCamera();
 }
-
-/* BẬT MICRO VÀ BẮT ĐẦU ĐO ÂM LƯỢNG GIỌNG NÓI */
 async function startMic(){
 if(micBusy||micOn)return;
-if(!window.isSecureContext)return say("Micro cần mở KIỆT WATCH bằng đường dẫn HTTPS.");
-if(!navigator.mediaDevices?.getUserMedia)return say("Trình duyệt không hỗ trợ micro. Hãy mở bằng Safari.");
-micBusy=true;
-updateCameraUI();
-
-/* Kích hoạt và chờ AudioContext ngay trong thao tác chạm micro trên Safari iPhone.
-   Nếu context còn suspended, bộ đo giọng nói sẽ không đọc được tín hiệu. */
-const micSpeechContext=getSpeechAudioContext("self");
-if(micSpeechContext&&micSpeechContext.state==="suspended"){
-  try{await micSpeechContext.resume();}catch(audioResumeError){
-    console.warn("Safari chưa resume được bộ đo micro:",audioResumeError);
-  }
-}
-
-/* Nếu track micro cũ còn sống, bật lại track đó thay vì tháo/gắn sender mới. */
-const reusableMicTrack=micStream?.getAudioTracks?.().find(t=>t.readyState==="live");
-if(reusableMicTrack){
-reusableMicTrack.enabled=true;
-micOn=true;
-setMicAvailability($("selfTile"),true,"Micro đã bật • Đang chờ giọng nói");
-startSpeechMeter("self",micStream,$("selfTile"));
-await updatePeerTracks();
-micBusy=false;
-updateCameraUI();
-say("🎙️ Micro đã bật lại.");
-return;
-}
-
+if(!window.isSecureContext)return say("Micro cần mở KIỆT WATCH bằng HTTPS.");
+if(!navigator.mediaDevices?.getUserMedia)return say("Trình duyệt này không hỗ trợ micro. Hãy mở bằng Safari.");
+micBusy=true;updateCameraUI();
+let stream=null;
 try{
-let stream;
-/* Cấu hình thu âm tối giản, tương thích hơn với Safari iPhone. */
-stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+/* Yêu cầu audio riêng: camera có thể tắt hoàn toàn mà micro vẫn gửi tiếng. */
+const selected=$("micDeviceSelect")?.value;
+const audio={
+...(selected?{deviceId:{exact:selected}}:{}),
+echoCancellation:true,noiseSuppression:true,autoGainControl:true
+};
+const ctx=getSpeechAudioContext("self");
+if(ctx?.state==="suspended"){try{await ctx.resume();}catch(e){console.warn("AudioContext resume:",e);}}
+stream=await navigator.mediaDevices.getUserMedia({audio,video:false});
 const track=stream.getAudioTracks()[0];
-if(!track)throw new Error("Không nhận được âm thanh từ micro.");
+if(!track)throw new Error("Không nhận được track micro.");
 track.enabled=true;
 try{track.contentHint="speech";}catch(_){}
-if(micStream)micStream.getTracks().forEach(t=>t.stop());
-micStream=stream;
-micOn=true;
-setMicAvailability($("selfTile"),true,"Micro đã bật • Đang chờ giọng nói");
-stream.getAudioTracks().forEach(track=>{
+micStream=stream;micOn=true;
 track.onmute=()=>{if(micStream===stream)setMicAvailability($("selfTile"),true,"Micro đang tạm ngắt tín hiệu");};
-track.onunmute=()=>{if(micStream===stream)setMicAvailability($("selfTile"),true,"Micro đã bật • Đang chờ giọng nói");};
-track.onended=()=>{if(micStream!==stream)return;micStream=null;micOn=false;stopSpeechMeter("self");setMicAvailability($("selfTile"),false,"Micro đã ngắt");updatePeerTracks();updateCameraUI();say("Micro đã ngắt. Hãy kiểm tra quyền hoặc chọn lại thiết bị.");};
-});
+track.onunmute=()=>{if(micStream===stream&&micOn)setMicAvailability($("selfTile"),true,"Micro đã sẵn sàng");};
+track.onended=()=>{
+if(micStream!==stream)return;
+micStream=null;micOn=false;stopSpeechMeter("self");
+setMicAvailability($("selfTile"),false,"Micro đã ngắt");
+updatePeerTracks();updateCameraUI();say("Micro đã ngắt từ thiết bị.");
+};
+setMicAvailability($("selfTile"),true,"Micro đã bật • Đang chờ giọng nói");
+startSpeechMeter("self",stream,$("selfTile"));
 await refreshMediaDevices();
-
-/* ĐO GIỌNG NÓI CỦA CHÍNH MÌNH */
-startSpeechMeter("self",micStream,$("selfTile"));
-
 await updatePeerTracks();
 updateCameraUI();
-say("🎙️ Micro đã bật. Khi nói, biểu tượng micro sẽ sáng xanh.");
+say("Micro đã bật độc lập với camera.");
 }catch(e){
-console.error("Micro error:",e);
-micOn=false;
-stopSpeechMeter("self");
-setMicAvailability($("selfTile"),false,"Không mở được micro");
-if(micStream){micStream.getTracks().forEach(t=>t.stop());micStream=null;}
-updateCameraUI();
-if(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"){
-say("Không có quyền micro. Vào Cài đặt iPhone → Safari → Micro → Cho phép, rồi tải lại trang.");
-}else{
-say("Không mở được micro: "+(e.message||e.name||"Lỗi không xác định"));
-}
-}finally{
-micBusy=false;
-updateCameraUI();
-}
-}
-
-async function stopMic(){
-micOn=false;
-stopSpeechMeter("self");
+stopTracks(stream);micStream=null;micOn=false;stopSpeechMeter("self");
 setMicAvailability($("selfTile"),false,"Micro đang tắt");
-// Không stop()/xóa audio track khi chỉ tắt micro. Giữ sender ổn định,
-// chỉ disable track để gửi im lặng; camera/video không bị ảnh hưởng.
-if(micStream){
-micStream.getAudioTracks().forEach(track=>{
-if(track.readyState==="live")track.enabled=false;
-});
+console.error("Micro V2:",e);
+say(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"
+?"Chưa được cấp quyền micro trong trình duyệt."
+:e.name==="NotFoundError"?"Không tìm thấy micro trên thiết bị."
+:"Không mở được micro: "+(e.message||e.name||"Lỗi không xác định"));
+}finally{micBusy=false;updateCameraUI();}
 }
+async function stopMic(){
+if(micBusy)return;
+micOn=false;stopSpeechMeter("self");
+const old=micStream;micStream=null;
+stopTracks(old);
+setMicAvailability($("selfTile"),false,"Micro đang tắt");
 await updatePeerTracks();
 updateCameraUI();
-say(cameraOn?"Đã tắt micro. Camera vẫn đang bật.":"Đã tắt micro.");
+say(cameraOn?"Đã tắt micro. Camera vẫn hoạt động.":"Đã tắt micro.");
 }
 async function toggleMic(){
 if(micBusy)return;
-if(micOn)await stopMic();
-else await startMic();
+if(micOn)await stopMic();else await startMic();
 }
 $("cameraBtn").onclick=toggleCamera;
 $("micBtn").onclick=toggleMic;
