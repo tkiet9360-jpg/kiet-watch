@@ -7960,5 +7960,57 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
 @media(prefers-reduced-motion:reduce){#kwWatchVideoCard:before,#kwWatchVideoCard #playerWrap,#chatPanel:before,#kwWatchMembersCard .cameraTile:after{animation:none!important}}
 </style>
 
+
+<style id="kw-qtv-noel-camera-only-v1">
+/* Noel camera treatment for QTV tiles only; keep the camera center unobstructed. */
+@keyframes kwQtvNoelPulse{
+  0%,100%{box-shadow:0 0 0 2px #761528,0 0 0 5px #d7ad4d,0 0 15px #e9c86c88!important}
+  50%{box-shadow:0 0 0 2px #07583b,0 0 0 5px #ffe49a,0 0 24px #ffe49acc!important}
+}
+#cameraGrid .cameraTile.qtvTile{
+  border:4px ridge #e6c36d!important;
+  border-radius:13px!important;
+  outline:2px solid #8f1d31!important;
+  outline-offset:2px!important;
+  animation:kwQtvNoelPulse 2.8s ease-in-out infinite!important;
+  background:linear-gradient(145deg,#0c563b,#142b25 55%,#741b2d)!important;
+}
+#cameraGrid .cameraTile.qtvTile:before{
+  content:"🎄  MERRY CHRISTMAS • QTV  ✨";
+  position:absolute;top:0;left:0;right:0;z-index:10;
+  min-height:23px;padding:4px 24px 4px 6px;
+  box-sizing:border-box;text-align:center;
+  color:#fff0bb;font-size:clamp(8px,2.3vw,11px);
+  font-weight:900;letter-spacing:.35px;line-height:15px;
+  background:linear-gradient(90deg,#74172aee,#9b6b22ee,#07583bee);
+  border-bottom:1px solid #ffe6a0;
+  text-shadow:0 1px 4px #000,0 0 7px #ffda70;
+  pointer-events:none;
+}
+#cameraGrid .cameraTile.qtvTile:after{
+  content:"";position:absolute;inset:3px;z-index:9;
+  border:1px solid #ffe5a0aa;border-radius:8px;
+  box-shadow:inset 0 0 0 2px #8b1d2b88;
+  pointer-events:none;
+}
+#cameraGrid .cameraTile.qtvTile video,
+#cameraGrid .cameraTile.qtvTile .camPlaceholder{z-index:1!important}
+#cameraGrid .cameraTile.qtvTile>span.qtvName{
+  z-index:11!important;left:5px!important;right:5px!important;
+  bottom:4px!important;width:auto!important;
+  color:#fff0bd!important;
+  background:linear-gradient(90deg,#641527ee,#8d6528ee,#07583bee)!important;
+  border:1px solid #ffe3a0!important;border-radius:7px!important;
+  box-shadow:0 0 10px #e8c86b99!important;
+}
+#cameraGrid .cameraTile.qtvTile .qtvBadge{
+  display:block!important;z-index:12!important;
+  top:27px!important;left:6px!important;
+  background:linear-gradient(135deg,#fff0b5,#d49a32)!important;
+  color:#3a2100!important;border:1px solid #fff1c6!important;
+}
+#cameraGrid .cameraTile.qtvTile .liveBadge{z-index:12!important;top:53px!important}
+@media(prefers-reduced-motion:reduce){#cameraGrid .cameraTile.qtvTile{animation:none!important}}
+</style>
 </body>
 </html>
