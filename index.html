@@ -7523,10 +7523,18 @@ footer{color:#c8b995!important}
 
 
 <style id="kw-camera-expanded-frame-scale">
-/* Reduce the visible camera frame while keeping its original top-left position and grid slot. */
+/* Expanded then minimized camera returns to exactly the normal tile size. */
 #cameraGrid .cameraTile.expanded{
-  transform:scale(.84)!important;
+  transform:none!important;
   transform-origin:top left!important;
+}
+#cameraGrid .cameraTile.expanded video{
+  transform:none!important;
+}
+#cameraGrid .cameraTile.expanded .camPlaceholder:not(.hidden) .camAvatarImg{
+  width:100%!important;height:100%!important;
+  max-width:100%!important;max-height:100%!important;
+  object-fit:contain!important;
 }
 </style>
 
