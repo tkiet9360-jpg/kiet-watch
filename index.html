@@ -7434,5 +7434,24 @@ footer{color:#c8b995!important}
 }
 </style>
 
+
+<script id="kw-watch-other-tools-single-tap">
+(()=>{
+ const bind=()=>{
+  const panel=document.getElementById("kwWatchOtherTools");
+  const summary=panel?.querySelector(":scope > summary");
+  if(!panel||!summary||summary.dataset.kwSingleTapBound==="1")return;
+  summary.dataset.kwSingleTapBound="1";
+  summary.addEventListener("click",event=>{
+   event.preventDefault();
+   panel.open=!panel.open;
+  },{capture:true});
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});
+ else bind();
+ setTimeout(bind,600);
+ setTimeout(bind,1800);
+})();
+</script>
 </body>
 </html>
