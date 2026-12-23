@@ -2659,6 +2659,8 @@ $("websiteFrame").classList.add("hidden");
 $("openWebsiteExternalBtn")?.classList.add("hidden");
 }
 function emptyPlayer(message){
+$("playerStatus").textContent="";
+$("playerStatus").style.display="none";
 const v=$("videoPlayer");
 v.pause();
 v.removeAttribute("src");
@@ -2683,6 +2685,7 @@ const v=$("videoPlayer");
 v.src=data.url;
 v.classList.remove("hidden");
 v.load();
+$("playerStatus").style.display="";
 $("playerStatus").textContent=data.title||"Video đang phát";
 v.play().catch(()=>{$("playerStatus").textContent="Nhấn Play để bắt đầu video.";});
 }else if(data.type==="youtube"){
@@ -6602,30 +6605,49 @@ section#roomSection.hidden,
 </style>
 
 
-<style id="kw-camera-size-v75">
-/* Compact camera frames in the member list */
-#kwWatchMembersCard #cameraGrid{
+<style id="kw-camera-size-v76">
+/* Short, compact member camera previews; avoid tall portrait placeholders */
+#kwWatchMembersCard #cameraGrid,
+#cameraGrid{
  display:grid!important;
- grid-template-columns:repeat(auto-fill,minmax(66px,82px))!important;
- justify-content:start!important;align-items:start!important;gap:7px!important;
+ grid-template-columns:repeat(auto-fill, minmax(58px, 72px))!important;
+ justify-content:start!important;align-items:start!important;
+ gap:6px!important;width:100%!important;
 }
-#kwWatchMembersCard .cameraMemberWrap{
- width:100%!important;max-width:82px!important;min-width:0!important;
+#kwWatchMembersCard .cameraMemberWrap,
+.cameraMemberWrap{
+ display:block!important;position:relative!important;
+ width:72px!important;max-width:72px!important;min-width:0!important;
+ min-height:0!important;padding-bottom:14px!important;
 }
-#kwWatchMembersCard .cameraTile{
- width:100%!important;max-width:82px!important;
- aspect-ratio:4/3!important;min-height:0!important;height:auto!important;max-height:none!important;
+#kwWatchMembersCard .cameraTile,
+.cameraMemberWrap .cameraTile,
+#cameraGrid .cameraTile{
+ display:block!important;width:72px!important;max-width:72px!important;
+ height:auto!important;min-height:0!important;max-height:none!important;
+ aspect-ratio:4/3!important;overflow:hidden!important;box-sizing:border-box!important;
 }
 #kwWatchMembersCard .cameraTile video,
-#kwWatchMembersCard .cameraTile .camAvatarImg{width:100%!important;height:100%!important;object-fit:cover!important}
+.cameraMemberWrap .cameraTile video,
+#kwWatchMembersCard .cameraTile .camAvatarImg,
+.cameraMemberWrap .cameraTile .camAvatarImg{
+ display:block!important;width:100%!important;height:100%!important;
+ min-height:0!important;object-fit:cover!important;
+}
+#kwWatchMembersCard #cameraGrid.speakerView .cameraTile.is-speaking,
+#cameraGrid.speakerView .cameraTile.is-speaking{
+ grid-column:auto!important;aspect-ratio:4/3!important;min-height:0!important;
+}
 @media(max-width:720px){
- #kwWatchMembersCard #cameraGrid{
-  grid-template-columns:repeat(auto-fill,minmax(58px,72px))!important;
-  justify-content:start!important;gap:6px!important;
+ #kwWatchMembersCard #cameraGrid,#cameraGrid{
+  grid-template-columns:repeat(auto-fill,minmax(52px,64px))!important;gap:6px!important;
  }
- #kwWatchMembersCard .cameraMemberWrap,
- #kwWatchMembersCard .cameraTile{max-width:72px!important}
- #kwWatchMembersCard .cameraTile{aspect-ratio:4/3!important;min-height:0!important}
+ #kwWatchMembersCard .cameraMemberWrap,.cameraMemberWrap{
+  width:64px!important;max-width:64px!important;
+ }
+ #kwWatchMembersCard .cameraTile,.cameraMemberWrap .cameraTile,#cameraGrid .cameraTile{
+  width:64px!important;max-width:64px!important;aspect-ratio:4/3!important;min-height:0!important;
+ }
 }
 </style>
 </body>
