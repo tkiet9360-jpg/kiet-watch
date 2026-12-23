@@ -5422,5 +5422,54 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
  setTimeout(()=>observer.disconnect(),15000);
 })();
 </script>
+
+<script id="kw-christmas-layout-v51">
+(()=>{
+ const arrange=()=>{
+  const lobby=document.getElementById("lobby");
+  if(!lobby||document.getElementById("kwLobbyChristmasLayout"))return;
+  const title=lobby.querySelector(":scope > h2");
+  const user=document.getElementById("userName");
+  const type=document.getElementById("roomType");
+  const create=document.getElementById("createBtn");
+  const code=document.getElementById("joinCode");
+  const join=document.getElementById("joinBtn");
+  if(!title||!user||!type||!create||!code||!join)return;
+  const labelFor=(el)=>el.previousElementSibling?.tagName==="LABEL"?el.previousElementSibling:null;
+  const userLabel=labelFor(user),typeLabel=labelFor(type),codeLabel=labelFor(code);
+  const hero=document.createElement("div");
+  hero.id="kwLobbyChristmasLayout";
+  hero.innerHTML='<div class="kwXmasLobbyBanner"><span class="kwXmasBannerKicker">🎄 MERRY CHRISTMAS 🎄</span><strong>KIỆT WATCH</strong><small>PLAY TOGETHER • WATCH TOGETHER</small><span class="kwXmasBannerDeer">🦌</span></div><div class="kwXmasLobbyActions"><div class="kwXmasActionCard kwXmasCreate"><span>🎬</span><strong>TẠO PHÒNG</strong><small>Tạo không gian xem chung</small></div><div class="kwXmasActionCard kwXmasJoin"><span>🎟️</span><strong>THAM GIA</strong><small>Nhập mã để vào phòng</small></div></div>';
+  title.insertAdjacentElement("afterend",hero);
+  const cards=hero.querySelectorAll(".kwXmasActionCard");
+  const createCard=cards[0],joinCard=cards[1];
+  [userLabel,user,typeLabel,type,create].filter(Boolean).forEach(el=>createCard.appendChild(el));
+  [codeLabel,code,join].filter(Boolean).forEach(el=>joinCard.appendChild(el));
+  const style=document.createElement("style");
+  style.id="kwChristmasLobbyLayoutStyle";
+  style.textContent=`
+   #kwLobbyChristmasLayout{margin:8px 0 14px}
+   .kwXmasLobbyBanner{position:relative;overflow:hidden;min-height:112px;padding:15px 16px;border-radius:17px;border:1px solid #e9c56e;background:radial-gradient(circle at 85% 25%,#a52b37 0 8%,transparent 9%),linear-gradient(115deg,#063c2b,#0b5a3d 58%,#671b2d);box-shadow:inset 0 0 28px #f5d17b22,0 8px 22px #0005;display:flex;flex-direction:column;justify-content:center;gap:3px}
+   .kwXmasBannerKicker{font-size:10px;letter-spacing:2px;color:#ffe3a1;font-weight:900}
+   .kwXmasLobbyBanner>strong{font-size:clamp(24px,6vw,38px);line-height:1;color:#ffdf86;text-shadow:0 2px 0 #682b17,0 0 16px #ffca62}
+   .kwXmasLobbyBanner>small{font-size:10px;letter-spacing:1.5px;color:#fff2d6}
+   .kwXmasBannerDeer{position:absolute;right:18px;bottom:8px;font-size:54px;filter:drop-shadow(0 3px 3px #0007)}
+   .kwXmasLobbyActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:10px}
+   .kwXmasActionCard{min-width:0;padding:11px;border-radius:14px;border:1px solid #e7c16a;background:linear-gradient(150deg,#0b5238,#073324);box-shadow:0 5px 13px #0004;display:flex;flex-direction:column;gap:5px}
+   .kwXmasActionCard>span{font-size:24px}
+   .kwXmasActionCard>strong{font-size:13px;color:#ffe4a0}
+   .kwXmasActionCard>small{font-size:10px;color:#e8d9bd}
+   .kwXmasActionCard label{display:block;margin-top:5px;font-size:11px}
+   .kwXmasActionCard input,.kwXmasActionCard select{width:100%!important;min-width:0;box-sizing:border-box}
+   .kwXmasActionCard button{width:100%!important;margin:5px 0 0!important;min-height:42px}
+   #kwLobbyChristmasLayout+.kwXmasLobbyStatus{margin-top:5px}
+   @media(max-width:380px){.kwXmasActionCard{padding:8px}.kwXmasBannerDeer{font-size:42px;right:10px}.kwXmasLobbyBanner{min-height:100px}}
+  `;
+  document.head.appendChild(style);
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",arrange,{once:true});else arrange();
+})();
+</script>
+
 </body>
 </html>
