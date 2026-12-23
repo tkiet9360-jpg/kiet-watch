@@ -1951,6 +1951,16 @@ footer{color:#b7d9c9!important}
 
 <section id="lobby" class="panel hidden">
 <h2 style="text-align:center"> Phòng xem chung</h2>
+<section id="kwLobbyMusic" class="panel" style="margin:10px 0;padding:12px;border:1px solid #d8b45f;background:linear-gradient(120deg,#143d35,#5a1b2b,#173d35);border-radius:14px">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+  <div><b>🎄 Nhạc Giáng Sinh</b><div id="kwLobbyMusicStatus" style="font-size:11px;color:#f4dfad;margin-top:3px">Nhạc nền sảnh • âm lượng nhẹ</div></div>
+  <button id="kwLobbyMusicToggle" type="button" style="width:auto;min-width:120px">▶️ Bật nhạc</button>
+ </div>
+ <label for="kwLobbyMusicVolume" style="display:block;margin-top:9px">🔉 Âm lượng</label>
+ <input id="kwLobbyMusicVolume" type="range" min="0" max="0.6" step="0.05" value="0.22" style="width:100%;min-height:22px">
+ <audio id="kwLobbyMusicAudio" preload="none" loop playsinline src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Anonimo_-_We_Wish_You_a_Merry_Christmas.ogg"></audio>
+ <div style="font-size:10px;color:#e8d7b6;margin-top:5px">Nhạc không lời • Bản thu dùng phạm vi công cộng</div>
+</section>
 <label>Tên người xem</label>
 <input id="userName" maxlength="25" placeholder="Nhập tên của mày">
 <label>Loại phòng</label><select id="roomType" style="width:100%;padding:9px;border-radius:9px;background:#102f49;color:white;border:1px solid #ffffff40;margin:4px 0 8px"><option value="normal">Phòng thường • tối đa 8 người</option><option value="vip">👑 Phòng VIP • tối đa 20 người</option></select><button id="createBtn">＋ TẠO PHÒNG</button>
@@ -2774,6 +2784,34 @@ async function writeAudit(action,target,details={}){if(!authUser||userRole!=="ad
 async function loadAudit(){const el=$("auditList");if(userRole!=="admin")return;try{const {data,error}=await db.from("kw_admin_audit").select("action,target_id,details,created_at").order("created_at",{ascending:false}).limit(30);if(error)throw error;el.innerHTML="";(data||[]).forEach(x=>{const d=document.createElement("div");d.className="socialItem";d.textContent=x.action+" • "+(x.target_id||"—")+" • "+new Date(x.created_at).toLocaleString("vi-VN");el.appendChild(d);});if(!data?.length)el.textContent="Chưa có hoạt động quản trị.";}catch(e){el.textContent="Không tải được nhật ký. Kiểm tra SQL và quyền Admin.";}}
 $("saveProfileBtn").onclick=saveSocialProfile;$("sendFriendBtn").onclick=sendFriendRequest;$("sendRoomInviteBtn").onclick=async()=>{const uid=$("roomInviteUid").value.trim();if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(uid))return say("UID bạn bè không hợp lệ.");await createUserNotification(uid,"room_invite","Lời mời vào phòng",name+" mời bạn vào KIỆT WATCH",{room_code:room});$("roomInviteUid").value="";say("Đã gửi lời mời nếu UID hợp lệ.");};$("refreshNotificationsBtn").onclick=loadNotifications;$("readNotificationsBtn").onclick=async()=>{if(!authUser)return;const {error}=await db.from("kw_notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",authUser.id).is("read_at",null);if(error)lobbySay("Không đánh dấu được thông báo: "+error.message);else loadNotifications();};$("refreshLeaderboardBtn").onclick=loadLeaderboard;$("refreshAuditBtn").onclick=loadAudit;$("enableBrowserNotificationsBtn").onclick=async()=>{if(!("Notification" in window))return lobbySay("Trình duyệt này không hỗ trợ thông báo.");try{const p=await Notification.requestPermission();lobbySay(p==="granted"?"Đã bật thông báo trình duyệt.":"Chưa cấp quyền thông báo.");}catch(e){lobbySay("Không bật được thông báo trên trình duyệt này.");}};
 
+let kwLobbyMusicWanted=true;
+function kwSetLobbyMusicStatus(message){const el=$("kwLobbyMusicStatus");if(el)el.textContent=message;}
+async function kwPlayLobbyMusic(){
+ const audio=$("kwLobbyMusicAudio"),btn=$("kwLobbyMusicToggle");
+ if(!audio)return;
+ if(!kwLobbyMusicWanted||room)return;
+ audio.volume=Number($("kwLobbyMusicVolume")?.value||0.22);
+ try{
+  await audio.play();
+  if(btn)btn.textContent="⏸️ Tắt nhạc";
+  kwSetLobbyMusicStatus("🎶 Đang phát nhạc Giáng Sinh");
+ }catch(error){
+  if(btn)btn.textContent="▶️ Bật nhạc";
+  kwSetLobbyMusicStatus("iPhone chặn tự phát — chạm Bật nhạc để nghe");
+ }
+}
+function kwPauseLobbyMusic(){
+ const audio=$("kwLobbyMusicAudio");if(audio)audio.pause();
+ const btn=$("kwLobbyMusicToggle");if(btn)btn.textContent="▶️ Bật nhạc";
+}
+$("kwLobbyMusicToggle")?.addEventListener("click",async()=>{
+ const audio=$("kwLobbyMusicAudio");if(!audio)return;
+ if(!audio.paused){kwLobbyMusicWanted=false;kwPauseLobbyMusic();kwSetLobbyMusicStatus("Đã tắt nhạc");}
+ else{kwLobbyMusicWanted=true;await kwPlayLobbyMusic();}
+});
+$("kwLobbyMusicVolume")?.addEventListener("input",()=>{
+ const audio=$("kwLobbyMusicAudio");if(audio)audio.volume=Number($("kwLobbyMusicVolume").value);
+});
 async function finishLogin(user){
  authUser=user;
  document.body.classList.add("kwLoggedIn");
@@ -2788,6 +2826,7 @@ async function finishLogin(user){
  }
  $("authPanel").classList.add("hidden");
  $("lobby").classList.remove("hidden");
+ kwLobbyMusicWanted=true;kwPlayLobbyMusic();
  lobbySay("Đăng nhập thành công. Hãy tạo phòng hoặc tham gia phòng."+(userRole==="member"?" Một số quyền chưa tải được; hãy kiểm tra cấu hình phân quyền.":""));
  try{await loadSocialProfile();}catch(profileError){console.warn("Không tải được hồ sơ:",profileError);}
  $("auditPanel").classList.toggle("hidden",userRole!=="admin");
@@ -2907,7 +2946,7 @@ $("logoutBtn").onclick=async()=>{
 stopPublicRoomsRefresh();
 if(channel){await db.removeChannel(channel);channel=null;}
 if(globalPresenceChannel){await db.removeChannel(globalPresenceChannel);globalPresenceChannel=null;}if(notificationChannel){await db.removeChannel(notificationChannel);notificationChannel=null;}onlineUserIds.clear();await db.auth.signOut();document.body.classList.remove("kwLoggedIn");authUser=null;userRole="member";userPermissions={video:false,chat:false,members:false,room:false};$("kwProAdmin")?.classList.add("hidden");if(kwDmRealtime){await db.removeChannel(kwDmRealtime);kwDmRealtime=null;}
-$("roomSection").classList.add("hidden");$("lobby").classList.add("hidden");$("authPanel").classList.remove("hidden");
+kwLobbyMusicWanted=false;kwPauseLobbyMusic();$("roomSection").classList.add("hidden");$("lobby").classList.add("hidden");$("authPanel").classList.remove("hidden");
 $("authPassword").value="";$("authStatus").textContent="Đã đăng xuất.";
 };
 async function restoreSession(){
@@ -4317,6 +4356,7 @@ overlay.style.display="flex";clearTimeout(window.kwAdminEntranceTimer);
 window.kwAdminEntranceTimer=setTimeout(()=>{if(overlay)overlay.remove();const st=document.getElementById("kwAdminEntranceStyle");if(st)st.remove();},5000);
 }
 async function connectRoom(code,isAdmin,mode="join",roomType="normal"){
+kwPauseLobbyMusic();
 prepareMemberSounds();
 if(!authUser){lobbySay("Hãy đăng nhập trước.");return;}
 if(roomHeartbeat){clearInterval(roomHeartbeat);roomHeartbeat=null;}
@@ -4574,6 +4614,7 @@ renderMembers();
 emojiPicker.classList.add("hidden");
 $("roomSection").classList.add("hidden");
 $("lobby").classList.remove("hidden");
+kwLobbyMusicWanted=true;kwPlayLobbyMusic();
 emptyPlayer("Đã rời phòng.");
 };
 
