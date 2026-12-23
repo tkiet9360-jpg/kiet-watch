@@ -6318,5 +6318,47 @@ section#roomSection.hidden,
 })();
 </script>
 
+
+<style id="kw-camera-tiles-readable-v70">
+/* Camera tiles were forced into 3 columns inside the narrow TV column. */
+#kwWatchLeftColumn #kwWatchMembersRow{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:7px!important;width:100%!important;min-width:0!important;
+}
+#kwWatchLeftColumn #kwWatchMembersCard{
+ width:100%!important;min-width:0!important;padding:8px!important;box-sizing:border-box!important;
+}
+#kwWatchLeftColumn #kwWatchMembersCard #cameraGrid{
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;
+ gap:9px!important;width:100%!important;min-width:0!important;
+}
+#kwWatchLeftColumn #kwWatchMembersCard .cameraMemberWrap{
+ width:100%!important;min-width:0!important;padding-bottom:16px!important;
+}
+#kwWatchLeftColumn #kwWatchMembersCard .cameraTile{
+ width:100%!important;min-width:0!important;aspect-ratio:4/3!important;
+ height:auto!important;min-height:150px!important;max-height:320px!important;
+ box-sizing:border-box!important;
+}
+#kwWatchLeftColumn #kwWatchMembersCard .cameraTile video,
+#kwWatchLeftColumn #kwWatchMembersCard .cameraTile .camAvatarImg{
+ width:100%!important;height:100%!important;object-fit:cover!important;
+}
+#kwWatchLeftColumn #kwWatchControls{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ flex-direction:row!important;gap:5px!important;width:100%!important;
+}
+#kwWatchLeftColumn #kwWatchControls button{
+ width:100%!important;min-width:0!important;min-height:52px!important;
+ font-size:10px!important;padding:5px 2px!important;
+}
+@media(min-width:681px){
+ #kwWatchLeftColumn #kwWatchMembersCard #cameraGrid{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;
+ }
+ #kwWatchLeftColumn #kwWatchMembersCard .cameraTile{min-height:135px!important}
+}
+</style>
+
 </body>
 </html>
