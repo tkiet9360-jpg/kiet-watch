@@ -2534,25 +2534,27 @@ async function agoraSyncLocalTracks(){
    ?screenStream.getVideoTracks().find(t=>t.readyState==="live"&&t.enabled)
    :(cameraOn&&cameraStream?cameraStream.getVideoTracks().find(t=>t.readyState==="live"&&t.enabled):null);
   const audioSource=micOn&&micStream?micStream.getAudioTracks().find(t=>t.readyState==="live"&&t.enabled):null;
+  /* Agora chỉ nhận một video track đang publish. Unpublish trước khi đổi camera/màn hình. */
   if(videoSource!==agoraVideoSourceTrack){
-   if(agoraLocalVideoTrack&&videoSource){
-    await agoraLocalVideoTrack.replaceTrack(videoSource,false);
-    await agoraLocalVideoTrack.setMuted(false);
-   }else if(agoraLocalVideoTrack&&!videoSource){
-    await agoraLocalVideoTrack.setMuted(true);
-   }else if(videoSource){
+   if(agoraLocalVideoTrack){
+    try{await agoraClient.unpublish(agoraLocalVideoTrack);}catch(e){console.warn("Agora video unpublish:",e);}
+    try{agoraLocalVideoTrack.close();}catch(e){}
+    agoraLocalVideoTrack=null;
+   }
+   if(videoSource){
     agoraLocalVideoTrack=AgoraRTC.createCustomVideoTrack({mediaStreamTrack:videoSource,frameRate:30});
     await agoraClient.publish(agoraLocalVideoTrack);
    }
    agoraVideoSourceTrack=videoSource;
   }
+  /* Custom audio track không có replaceTrack trong Web SDK; tạo lại khi micro đổi trạng thái. */
   if(audioSource!==agoraAudioSourceTrack){
-   if(agoraLocalAudioTrack&&audioSource){
-    await agoraLocalAudioTrack.replaceTrack(audioSource,false);
-    await agoraLocalAudioTrack.setMuted(false);
-   }else if(agoraLocalAudioTrack&&!audioSource){
-    await agoraLocalAudioTrack.setMuted(true);
-   }else if(audioSource){
+   if(agoraLocalAudioTrack){
+    try{await agoraClient.unpublish(agoraLocalAudioTrack);}catch(e){console.warn("Agora audio unpublish:",e);}
+    try{agoraLocalAudioTrack.close();}catch(e){}
+    agoraLocalAudioTrack=null;
+   }
+   if(audioSource){
     agoraLocalAudioTrack=AgoraRTC.createCustomAudioTrack({mediaStreamTrack:audioSource});
     await agoraClient.publish(agoraLocalAudioTrack);
    }
