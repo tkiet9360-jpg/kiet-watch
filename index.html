@@ -7735,5 +7735,29 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
  #kwWatchRoomShell:before{padding-left:10px!important;padding-right:67px!important;font-size:10px!important}
 }
 </style>
+
+<style id="kw-watchroom-santa-big-v3">
+/* Large Santa figure as a room decoration, anchored inside the watch-room frame */
+#kwWatchRoomShell:after{
+ content:"🎅"!important;
+ position:absolute!important;
+ z-index:20!important;
+ top:54px!important;
+ right:14px!important;
+ display:block!important;
+ font-size:clamp(104px,25vw,154px)!important;
+ line-height:1!important;
+ filter:drop-shadow(0 7px 8px #000b)!important;
+ pointer-events:none!important;
+ transform:rotate(4deg)!important;
+}
+@media(max-width:680px){
+ #kwWatchRoomShell:after{
+  top:52px!important;
+  right:7px!important;
+  font-size:clamp(92px,27vw,124px)!important;
+ }
+}
+</style>
 </body>
 </html>
