@@ -6760,17 +6760,17 @@ section#roomSection.hidden,
 
 
 <style id="kw-camera-reference-style-v85">
-/* V87: compact camera tiles, half the previous V85 width */
+/* V88: align compact camera tiles evenly on one straight row */
 #kwWatchMembersRow{display:block!important;width:100%!important;margin-top:10px!important}
 #kwWatchMembersCard{display:block!important;width:100%!important;min-width:0!important;padding:10px!important;box-sizing:border-box!important}
 #kwWatchMembersCard #cameraGrid{
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:6px!important;width:25%!important;max-width:280px!important;
- margin-left:auto!important;margin-right:auto!important;align-items:start!important;
+ gap:8px!important;width:25%!important;max-width:280px!important;
+ margin-left:auto!important;margin-right:auto!important;align-items:start!important;justify-content:center!important;justify-items:stretch!important;align-content:start!important;grid-auto-rows:auto!important;
 }
 #kwWatchMembersCard .cameraMemberWrap{
  display:block!important;position:relative!important;width:100%!important;max-width:none!important;
- min-width:0!important;padding:0 0 23px!important;margin:0!important;transform:none!important;
+ min-width:0!important;padding:0 0 23px!important;margin:0!important;transform:none!important;align-self:start!important;height:auto!important;
  box-sizing:border-box!important;
 }
 #kwWatchMembersCard .cameraTile{
@@ -6809,7 +6809,7 @@ section#roomSection.hidden,
 #kwWatchMembersCard .cameraTile .qtvBadge{display:none!important}
 #kwWatchMembersCard .cameraMemberWrap>.micIndicator{right:9px!important;bottom:0!important}
 @media(max-width:720px){
- #kwWatchMembersCard #cameraGrid{width:25%!important;max-width:190px!important;gap:4px!important}
+ #kwWatchMembersCard #cameraGrid{width:25%!important;max-width:190px!important;gap:6px!important;justify-content:center!important;justify-items:stretch!important;align-items:start!important}
  #kwWatchMembersCard .cameraTile{aspect-ratio:1.15/1!important;border-width:2px!important;border-radius:10px!important}
  #kwWatchMembersCard .cameraTile .tileExpand{top:6px!important;right:6px!important;padding:6px 8px!important;font-size:10px!important}
  #kwWatchMembersCard .cameraTile>span{left:5px!important;right:5px!important;bottom:5px!important;padding:6px 4px!important;font-size:10px!important}
