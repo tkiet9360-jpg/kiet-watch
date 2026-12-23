@@ -4,7 +4,6 @@ const APP_ID = "c1a3c33388c14ecc9d9db3cd25562604";
 const SUPABASE_URL = "https://mdbnbgxxxglzbfpgttrv.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_yxUfYEmeMb3sZAvXLvRLXQ_eqK-XDCP";
 const ALLOWED_ORIGIN = "https://tkiet9360-jpg.github.io";
-const CHANNEL = "kietwatch";
 const TOKEN_TTL_SECONDS = 3600;
 
 function json(data, status, origin) {
@@ -57,6 +56,12 @@ export default {
     }
 
     try {
+      const body = await request.json();
+      const roomCode = typeof body?.roomCode === "string" ? body.roomCode.trim().toUpperCase() : "";
+      if (!/^[A-Z0-9]{4,12}$/.test(roomCode)) {
+        return json({ ok: false, error: "Mã phòng không hợp lệ (4–12 ký tự A-Z hoặc 0-9)." }, 400, origin);
+      }
+
       const authResponse = await fetch(SUPABASE_URL + "/auth/v1/user", {
         headers: {
           "apikey": SUPABASE_ANON_KEY,
@@ -69,15 +74,34 @@ export default {
         return json({ ok: false, error: "Unable to verify account" }, 401, origin);
       }
 
+      // Verify membership using the existing SECURITY DEFINER room heartbeat RPC.
+      const membershipResponse = await fetch(SUPABASE_URL + "/rest/v1/rpc/kw_room_touch", {
+        method: "POST",
+        headers: {
+          "apikey": SUPABASE_ANON_KEY,
+          "Authorization": authorization,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ p_code: roomCode })
+      });
+      if (!membershipResponse.ok) {
+        return json({ ok: false, error: "Không xác minh được quyền tham gia phòng." }, 403, origin);
+      }
+      const isMember = await membershipResponse.json();
+      if (isMember !== true) {
+        return json({ ok: false, error: "Tài khoản chưa tham gia phòng này hoặc phòng đã đóng." }, 403, origin);
+      }
+
       if (!env.AGORA_APP_CERTIFICATE) {
         return json({ ok: false, error: "Agora server secret is not configured" }, 500, origin);
       }
 
+      const channel = "kiet-watch-" + roomCode;
       const uid = await uidFromSupabaseId(user.id);
       const token = RtcTokenBuilder.buildTokenWithUid(
         APP_ID,
         env.AGORA_APP_CERTIFICATE,
-        CHANNEL,
+        channel,
         uid,
         Role.PUBLISHER,
         TOKEN_TTL_SECONDS,
@@ -88,7 +112,7 @@ export default {
       return json({
         ok: true,
         appId: APP_ID,
-        channel: CHANNEL,
+        channel,
         uid,
         token,
         expiresIn: TOKEN_TTL_SECONDS
