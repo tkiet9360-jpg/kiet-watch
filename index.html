@@ -1748,6 +1748,97 @@ header p{font-size:11px!important}
 }
 </style>
 
+
+<style id="kw-noel-redesign-v1">
+/* KIET WATCH — CHRISTMAS REDESIGN: visual layer only; all existing markup and JS IDs stay intact */
+:root{color-scheme:dark;--noel-red:#b92335;--noel-red2:#e44750;--noel-green:#087653;--noel-green2:#16a477;--noel-gold:#f4ce78;--noel-ice:#d9f4ff;--noel-glass:rgba(5,31,34,.82)}
+html,body{min-height:100%;background:#061d25!important;color:#f7fff9!important}
+body{position:relative;isolation:isolate;background:
+ radial-gradient(ellipse at 12% 0%,#174b46 0,transparent 36%),
+ radial-gradient(ellipse at 90% 14%,#6a1d2b66 0,transparent 30%),
+ linear-gradient(155deg,#061d25 0%,#0a302d 48%,#102637 100%)!important;
+ font-family:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important}
+body:before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.52;background-image:
+ radial-gradient(2px 2px at 8% 12%,#fff 98%,transparent),
+ radial-gradient(2px 2px at 21% 43%,#dff8ff 98%,transparent),
+ radial-gradient(1.5px 1.5px at 38% 18%,#fff 98%,transparent),
+ radial-gradient(2px 2px at 57% 36%,#fff 98%,transparent),
+ radial-gradient(1.5px 1.5px at 74% 11%,#dff8ff 98%,transparent),
+ radial-gradient(2px 2px at 91% 49%,#fff 98%,transparent),
+ radial-gradient(1.5px 1.5px at 16% 79%,#fff 98%,transparent),
+ radial-gradient(2px 2px at 83% 83%,#fff 98%,transparent);background-size:290px 240px;animation:noelSnow 18s linear infinite}
+@keyframes noelSnow{from{background-position:0 -240px}to{background-position:0 240px}}
+header{position:relative;padding:16px 10px 12px!important;margin:0 auto 10px!important;max-width:1100px}
+header:before{content:"";position:absolute;left:8%;right:8%;top:4px;height:2px;border-radius:9px;background:linear-gradient(90deg,transparent,#e84b56,#f5d37e,#1eb58b,transparent);box-shadow:0 0 13px #f4ce7877}
+header h1{font-size:clamp(25px,4vw,38px)!important;font-weight:1000;letter-spacing:2px!important;color:#fff4d7;text-shadow:0 2px 0 #76202c,0 0 12px #e64c5c,0 0 26px #e64c5c66}
+header p{font-size:10px!important;letter-spacing:3px!important;color:#b9f4db!important;font-weight:900}
+#kwThemeToggle{margin-top:5px;border:1px solid #f4ce78!important;background:linear-gradient(135deg,#164d3b,#0b2b28)!important;color:#ffedc0!important}
+main{max-width:1180px!important;padding:8px!important}
+.panel,#roomSection .panel,#kwProSettings{background:linear-gradient(145deg,rgba(9,54,44,.91),rgba(5,29,34,.94))!important;border:1px solid #d9b86b88!important;border-radius:17px!important;box-shadow:0 10px 30px #00110d88,inset 0 1px #ffffff20!important;backdrop-filter:blur(12px)}
+h2,h3,h4{color:#ffdfa0!important;text-shadow:0 1px 7px #b42b3a44}
+label,.socialHint,.featureSmall,.kwUpgradeStatus{color:#c9f3df!important}
+input,textarea,select{background:rgba(2,20,25,.78)!important;color:#f5fff9!important;border:1px solid #5bb99599!important;border-radius:11px!important;outline:none}
+input:focus,textarea:focus,select:focus{border-color:#f4ce78!important;box-shadow:0 0 0 2px #f4ce7833!important}
+input::placeholder,textarea::placeholder{color:#9bbdb1!important}
+button{border:1px solid #f6d98b!important;border-radius:11px!important;background:linear-gradient(135deg,#c12d40,#8e1e31)!important;color:#fff7e5!important;box-shadow:0 3px 9px #0005,inset 0 1px #ffffff38!important;transition:transform .15s,filter .15s,box-shadow .15s}
+button:active{transform:translateY(1px) scale(.98);filter:brightness(1.12)}
+button:disabled{filter:grayscale(.5);opacity:.48}
+#authPanel,#lobby{border:1px solid #e6c778!important;box-shadow:0 15px 42px #0008,0 0 22px #d9b86b22!important}
+#authPanel h2,#lobby h2{color:#ffe6aa!important}
+#loginBtn,#createBtn,#joinBtn{background:linear-gradient(135deg,#16845d,#07563f)!important;border-color:#9ce5bf!important}
+#kwPublicRooms,.kwAdminGroup,.socialGrid>section,.featureCard,.kwUpgradeCard{background:linear-gradient(145deg,#0d4037dd,#082a2ddd)!important;border:1px solid #5fb58b66!important;border-radius:13px!important}
+#roomSection{position:relative;padding:clamp(7px,1.5vw,16px)!important;border:1px solid #e2c477!important;border-radius:22px!important;background:
+ radial-gradient(ellipse at 50% 0%,#1a765455,transparent 48%),
+ linear-gradient(145deg,#092f2cF2,#061d27F5)!important;box-shadow:0 18px 50px #0009,inset 0 1px #fff2!important}
+#roomSection .roomTop{padding:8px 10px 12px!important;border-bottom:1px solid #e6c77866!important}
+#roomSection .roomTop h2{color:#ffe8b1!important}
+#roomSection .roomTop button{background:linear-gradient(135deg,#a91f35,#68182b)!important}
+#roomSection .roomTop #leaveBtn{background:linear-gradient(135deg,#155e49,#0a3d31)!important}
+#kwWatchTopRow{gap:12px!important;align-items:start!important}
+#kwWatchVideoCard,#kwWatchMembersCard,#chatPanel{background:linear-gradient(155deg,#10483c,#082d2b 65%,#071f2a)!important;border:1px solid #e1c274!important;border-radius:17px!important;box-shadow:0 8px 24px #0006,inset 0 1px #ffffff20!important}
+#kwWatchVideoCard #playerWrap{border:2px solid #e9c879!important;box-shadow:0 0 0 3px #b42a3b44,0 8px 22px #0009!important;background:#020b10!important}
+#kwWatchMembersCard h3,#chatPanel h3{color:#ffe3a1!important}
+#kwWatchMembersCard #cameraGrid{gap:8px!important}
+#kwWatchMembersCard .cameraTile{border:2px solid #39bd8b!important;border-radius:11px!important;box-shadow:0 0 12px #20a97855!important}
+#kwWatchMembersCard .cameraTile.qtvTile{border-color:#f4ce78!important;box-shadow:0 0 14px #f4ce7888!important}
+#kwWatchMembersCard .cameraTile>span{background:#073a2deF!important;border:1px solid #f4ce78!important;color:#fff0c5!important}
+#kwWatchControls button{background:linear-gradient(135deg,#126c50,#084733)!important;border-color:#7ed9a8!important}
+#chatPanel #messages{background:#041e20aa!important;border:1px solid #5eb28a55!important;padding:7px!important}
+.message{background:#174f40!important;border:1px solid #5db58a55!important;color:#f4fff8!important}
+.message.mine{background:#92283b!important;border-color:#e6a1a1!important}
+.message small{color:#d7e9d9!important}
+#chatPanel .chatSend button{background:linear-gradient(135deg,#b72b40,#7d1d31)!important}
+#kwFeatureHub,#kwUpgradePanel,#adminPanel,#memberTools,#roomTools,#gameHistoryPanel,#caroPanel,#bshipPanel,#tienlenPanel{border-color:#d7b86f!important}
+.featureCard,.kwUpgradeCard{box-shadow:inset 0 1px #ffffff16!important}
+#tienlenPanel{background:radial-gradient(ellipse at top,#20543b 0,#0b2b26 52%,#071a20 100%)!important;border-color:#e4c77b!important}
+.tlTable,.tlHand{background:#061d20!important;border-color:#b99a58!important}
+.tlCard{border-color:#d6b968!important}
+#caroBoard{box-shadow:0 5px 18px #0008}
+#gameHistoryPanel{background:linear-gradient(145deg,#104438,#092b2b)!important}
+#kwRoomSettings,#kwLobbySettings,#kwAdminSettings{border-color:#d8b66c!important}
+details>summary{color:#ffe3a2!important}
+#kwVipRoomBar{border-color:#f2cf79!important}
+#livePanel{background:#501d25!important;border-color:#e45a64!important}
+#cameraStatus,#playerStatus,#notice{color:#c7f0dc!important}
+#networkStatus.networkOnline{background:#0c6647!important;color:#d7ffe9!important}
+#networkStatus.networkOffline{background:#792333!important}
+footer{color:#b7d9c9!important}
+@media(max-width:720px){
+ header{padding-top:calc(14px + env(safe-area-inset-top))!important}
+ main{padding:5px!important}
+ #roomSection{padding:6px!important;border-radius:15px!important}
+ #kwWatchTopRow{grid-template-columns:minmax(0,1fr)!important;gap:8px!important}
+ #kwWatchVideoCard,#kwWatchMembersCard,#chatPanel{border-radius:13px!important;padding:8px!important}
+ #kwWatchVideoCard #playerWrap{aspect-ratio:16/9!important}
+ #kwWatchMembersCard #cameraGrid{grid-template-columns:repeat(auto-fill,72px)!important;justify-content:center!important}
+ #kwWatchMembersCard .cameraMemberWrap{width:72px!important;max-width:72px!important}
+ #kwWatchMembersCard .cameraTile{max-width:72px!important;aspect-ratio:16/9!important}
+ #kwWatchControls{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #chatPanel #messages{height:clamp(180px,34vh,320px)!important}
+}
+@media(prefers-reduced-motion:reduce){body:before{animation:none!important}button{transition:none!important}}
+</style>
+
 </head>
 <body>
 <header>
