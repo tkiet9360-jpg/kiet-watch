@@ -3283,82 +3283,83 @@ if(item.audio)item.audio.play().catch(err=>console.warn("Chờ thao tác chạm 
 }
 
 function createPeer(id,label,role){
-if(peers.has(id))return peers.get(id);
+const key=String(id);
+if(peers.has(key))return peers.get(key);
 const pc=new RTCPeerConnection(rtcConfig);
-const vt=pc.addTransceiver("video",{direction:"sendrecv"});
-const at=pc.addTransceiver("audio",{direction:"sendrecv"});
-/* Lưu sender để updatePeerTracksFor có thể gắn camera và micro thật vào kết nối. */
-pc._videoSender=vt.sender;
-pc._audioSender=at.sender;
-const item=makeTile(id,label,role||peerRoles[id]||"member");
-const remoteStream=new MediaStream();
-/* Âm thanh nhận được dùng stream riêng, không trộn track video vào audio element.
-   Điều này giúp Safari/iPhone xử lý tiếng nói từ từng thành viên ổn định hơn. */
+const videoTransceiver=pc.addTransceiver("video",{direction:"sendrecv"});
+const audioTransceiver=pc.addTransceiver("audio",{direction:"sendrecv"});
+pc._videoSender=videoTransceiver.sender;
+pc._audioSender=audioTransceiver.sender;
+pc._isPolite=String(localId)>key;
+pc._makingOffer=false;
+pc._ignoreOffer=false;
+pc._isSettingRemoteAnswerPending=false;
+pc._trackUpdateQueue=Promise.resolve();
+
+const item=makeTile(key,label,role||peerRoles[key]||"member");
+const remoteVideoStream=new MediaStream();
 const remoteAudioStream=new MediaStream();
+item.remoteVideoStream=remoteVideoStream;
 item.remoteAudioStream=remoteAudioStream;
 item.video.autoplay=true;
 item.video.playsInline=true;
 item.video.setAttribute("playsinline","");
 item.video.muted=true;
-item.video.volume=1;
-/* Tách âm thanh khỏi video để Safari/iPhone phát tiếng ổn định hơn. */
-item.audio=document.createElement("audio");
-item.audio.autoplay=true;
-item.audio.controls=false;
-item.audio.preload="auto";
-item.audio.playsInline=true;
-item.audio.setAttribute("playsinline","");
-item.audio.setAttribute("aria-hidden","true");
-item.audio.style.cssText="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;bottom:-10px";
-item.audio.srcObject=remoteAudioStream;
-item.audio.volume=1;
-document.body.appendChild(item.audio);
-item.tile.title="Chạm vào ô thành viên để bật nghe micro trên iPhone";
+item.video.srcObject=remoteVideoStream;
+
+const audio=document.createElement("audio");
+audio.autoplay=true;
+audio.controls=false;
+audio.preload="auto";
+audio.playsInline=true;
+audio.setAttribute("playsinline","");
+audio.setAttribute("aria-label","Âm thanh thành viên "+(label||""));
+audio.style.cssText="position:fixed;width:1px;height:1px;opacity:0;pointer-events:none;left:-10px;bottom:-10px";
+audio.srcObject=remoteAudioStream;
+audio.volume=1;
+item.audio=audio;
+document.body.appendChild(audio);
+item.tile.title="Chạm vào ô thành viên để bật âm thanh trên iPhone";
 item.tile.onclick=()=>playRemoteTile(item);
 
-pc.ontrack=e=>{
-const incoming=e.track;
-if(!remoteStream.getTracks().some(t=>t.id===incoming.id))remoteStream.addTrack(incoming);
-if(e.streams&&e.streams[0]){
-for(const track of e.streams[0].getTracks()){
-if(!remoteStream.getTracks().some(t=>t.id===track.id))remoteStream.addTrack(track);
-}
-}
-item.video.srcObject=remoteStream;
-
-if(incoming.kind==="audio"){
-if(!remoteAudioStream.getTracks().some(t=>t.id===incoming.id))remoteAudioStream.addTrack(incoming);
-if(item.audio&&item.audio.srcObject!==remoteAudioStream)item.audio.srcObject=remoteAudioStream;
-setMicAvailability(item,true,"Đã nhận luồng micro • Đang phát âm thanh");
-startSpeechMeter("remote:"+id,remoteStream,item);
-incoming.onmute=()=>setMicAvailability(item,true,"Âm thanh thành viên đang gián đoạn");
-incoming.onunmute=()=>{
-setMicAvailability(item,true,"Micro thành viên đã kết nối");
-playRemoteTile(item);
+pc.ontrack=event=>{
+const track=event.track;
+const destination=track.kind==="audio"?remoteAudioStream:remoteVideoStream;
+if(!destination.getTracks().some(existing=>existing.id===track.id))destination.addTrack(track);
+if(track.kind==="audio"){
+setMicAvailability(item,true,"Đã nhận micro • Chạm ô thành viên nếu chưa nghe được");
+startSpeechMeter("remote:"+key,remoteAudioStream,item);
+track.onmute=()=>setMicAvailability(item,true,"Âm thanh thành viên tạm gián đoạn");
+track.onunmute=()=>{
+setMicAvailability(item,true,"Micro thành viên đang phát");
+if(item.audio)item.audio.play().catch(error=>console.warn("Safari chờ chạm để phát tiếng:",error));
 };
-incoming.onended=()=>{
-stopSpeechMeter("remote:"+id);
+track.onended=()=>{
+stopSpeechMeter("remote:"+key);
 setMicAvailability(item,false,"Micro thành viên đã ngắt");
 };
-}else if(incoming.kind==="video"){
-incoming.onunmute=()=>{
-const hasLiveVideo=remoteStream.getVideoTracks().some(t=>t.readyState==="live"&&!t.muted);
-item.placeholder.classList.toggle("hidden",hasLiveVideo);
-playRemoteTile(item);
+if(item.audio)item.audio.play().catch(error=>console.warn("Safari chờ chạm để phát tiếng:",error));
+}else{
+const refresh=()=>{
+const active=remoteVideoStream.getVideoTracks().some(t=>t.readyState==="live"&&!t.muted);
+item.placeholder.classList.toggle("hidden",active);
+if(active)item.video.play().catch(error=>console.warn("Safari chờ chạm để phát video:",error));
 };
-incoming.onmute=()=>item.placeholder.classList.remove("hidden");
-incoming.onended=()=>item.placeholder.classList.remove("hidden");
+track.onunmute=refresh;
+track.onmute=refresh;
+track.onended=refresh;
+refresh();
 }
-const hasLiveVideo=remoteStream.getVideoTracks().some(t=>t.readyState==="live"&&!t.muted);
-item.placeholder.classList.toggle("hidden",hasLiveVideo);
-playRemoteTile(item);
+console.log("KIET WATCH remote track",key,track.kind,track.readyState);
 };
 
-pc.onicecandidate=e=>{
-if(e.candidate)send("rtc-ice",{to:id,from:localId,candidate:e.candidate});
+pc.onicecandidate=event=>{
+if(!event.candidate)return;
+const candidate=event.candidate.toJSON?event.candidate.toJSON():event.candidate;
+send("rtc-ice",{to:key,from:localId,candidate});
 };
 pc.onconnectionstatechange=()=>{
-console.log("Peer",id,"connection:",pc.connectionState);
+console.log("KIET WATCH peer",key,"connection",pc.connectionState);
 renderRoomPresence();
 if(pc.connectionState==="connected"){
 if(pc._disconnectTimer)clearTimeout(pc._disconnectTimer);
@@ -3366,28 +3367,22 @@ pc._disconnectTimer=null;
 }else if(pc.connectionState==="disconnected"&&!pc._disconnectTimer){
 pc._disconnectTimer=setTimeout(()=>{
 pc._disconnectTimer=null;
-if(pc.connectionState==="disconnected"||pc.connectionState==="failed"){
-say("Mạng bị gián đoạn. KIỆT WATCH đang thử khôi phục camera và micro...");
-restartPeerConnection(id);
+if(pc.connectionState==="disconnected"||pc.connectionState==="failed")restartPeerConnection(key);
+},4500);
+}else if(pc.connectionState==="failed"){
+restartPeerConnection(key);
+}else if(pc.connectionState==="closed"){
+removeTile(key);
 }
-},5000);
-}
-if(pc.connectionState==="failed"){
-say("Kết nối hình/tiếng bị gián đoạn. Đang thử kết nối lại...");
-restartPeerConnection(id);
-}
-if(pc.connectionState==="closed")removeTile(id);
 };
 pc.oniceconnectionstatechange=()=>{
-console.log("Peer",id,"ICE:",pc.iceConnectionState);
+console.log("KIET WATCH peer",key,"ICE",pc.iceConnectionState);
 renderRoomPresence();
-if(pc.iceConnectionState==="failed")restartPeerConnection(id);
+if(pc.iceConnectionState==="failed")restartPeerConnection(key);
 };
-pc.onicecandidateerror=e=>console.warn("ICE candidate error:",e.errorCode,e.errorText,e.url);
-pc._videoSender=vt.sender;
-pc._audioSender=at.sender;
-peers.set(id,pc);
-updatePeerTracksFor(pc);
+pc.onicecandidateerror=event=>console.warn("KIET WATCH ICE candidate error",event.errorCode,event.errorText,event.url);
+peers.set(key,pc);
+updatePeerTracksFor(pc).catch(error=>console.error("Initial media sender setup:",error));
 return pc;
 }
 
@@ -3396,70 +3391,54 @@ if(!pc||pc.connectionState==="closed")return;
 const apply=async()=>{
 if(pc.connectionState==="closed")return;
 const videoTrack=screenSharing&&screenStream
-?screenStream.getVideoTracks().find(t=>t.readyState==="live"&&t.enabled)
+?screenStream.getVideoTracks().find(track=>track.readyState==="live"&&track.enabled)
 :(cameraOn&&cameraStream
-?cameraStream.getVideoTracks().find(t=>t.readyState==="live"&&t.enabled)
+?cameraStream.getVideoTracks().find(track=>track.readyState==="live"&&track.enabled)
 :null);
-const audioTrack=micStream
-?micStream.getAudioTracks().find(t=>t.readyState==="live")
+const audioTrack=micOn&&micStream
+?micStream.getAudioTracks().find(track=>track.readyState==="live"&&track.enabled)
 :null;
-try{
-const changes=[];
-if(pc._videoSender)changes.push(pc._videoSender.replaceTrack(videoTrack||null));
-if(pc._audioSender)changes.push(pc._audioSender.replaceTrack(audioTrack||null));
-const results=await Promise.allSettled(changes);
-for(const result of results){if(result.status==="rejected")throw result.reason;}
-
-/* Chia ngân sách tải lên giữa các peer để tránh mỗi kết nối tự đẩy bitrate tối đa. */
-const peerCount=Math.max(1,peers.size);
-const qualitySelect=document.getElementById("kwCameraQuality");
-const saver=!!document.getElementById("kwCameraSaver")?.checked;
-const quality=saver?360:Number(qualitySelect?.value||720);
-const profileBudget=quality>=1080?2500000:quality>=720?1500000:600000;
-const selectedBudget=Number(document.getElementById("kwUltraBitrate")?.value||2500000);
-const totalBudget=Math.min(profileBudget,selectedBudget);
-if(pc._videoSender&&videoTrack&&pc._videoSender.getParameters&&pc._videoSender.setParameters){
+const operations=[];
+if(pc._videoSender&&pc._videoSender.track!==videoTrack)operations.push(pc._videoSender.replaceTrack(videoTrack));
+if(pc._audioSender&&pc._audioSender.track!==audioTrack)operations.push(pc._audioSender.replaceTrack(audioTrack));
+const results=await Promise.allSettled(operations);
+for(const result of results)if(result.status==="rejected")throw result.reason;
+if(videoTrack&&pc._videoSender?.getParameters&&pc._videoSender?.setParameters){
 try{
 const params=pc._videoSender.getParameters();
-if(!params.encodings||!params.encodings.length)params.encodings=[{}];
-params.encodings[0].maxBitrate=Math.max(180000,Math.floor(totalBudget/peerCount));
-params.encodings[0].maxFramerate=saver?24:30;
-params.degradationPreference="balanced";
+if(!params.encodings?.length)params.encodings=[{}];
+const saver=!!document.getElementById("kwCameraSaver")?.checked;
+const quality=saver?360:Number(document.getElementById("kwCameraQuality")?.value||720);
+const budget=quality>=1080?1800000:quality>=720?1100000:450000;
+params.encodings[0].maxBitrate=Math.max(180000,Math.floor(budget/Math.max(1,peers.size)));
+params.encodings[0].maxFramerate=saver?20:30;
 await pc._videoSender.setParameters(params);
-}catch(e){console.warn("Thiết bị không hỗ trợ tự cân bằng bitrate video:",e);}
+}catch(error){console.warn("Video sender parameters not applied:",error);}
 }
-if(pc._audioSender&&audioTrack&&pc._audioSender.getParameters&&pc._audioSender.setParameters){
-try{
-const params=pc._audioSender.getParameters();
-if(!params.encodings||!params.encodings.length)params.encodings=[{}];
-params.encodings[0].maxBitrate=48000;
-await pc._audioSender.setParameters(params);
-}catch(e){console.warn("Thiết bị không hỗ trợ đặt bitrate micro:",e);}
-}
-console.log("Peer tracks updated",pc.connectionState,{video:!!videoTrack,audio:!!audioTrack,peers:peerCount});
-}catch(e){console.error("Không cập nhật được camera/micro cho peer:",e);}
+console.log("KIET WATCH media senders",pc.connectionState,{video:!!videoTrack,audio:!!audioTrack});
 };
 pc._trackUpdateQueue=(pc._trackUpdateQueue||Promise.resolve()).then(apply,apply);
 return pc._trackUpdateQueue;
 }
 async function updatePeerTracks(){
-const current=[...peers.values()];
-await Promise.all(current.map(pc=>updatePeerTracksFor(pc)));
+await Promise.all([...peers.values()].map(pc=>updatePeerTracksFor(pc).catch(error=>console.error("Peer media update:",error))));
 }
 async function restartPeerConnection(id){
-const pc=peers.get(id);
-if(!pc||pc.connectionState==="closed"||peerRestarting.has(id)||localId>id)return;
-peerRestarting.add(id);
+const key=String(id);
+const pc=peers.get(key);
+if(!pc||pc.connectionState==="closed"||peerRestarting.has(key)||String(localId)>key)return;
+peerRestarting.add(key);
 try{
 await rtcReady;
 if(pc.signalingState!=="stable")return;
 await updatePeerTracksFor(pc);
+pc._makingOffer=true;
 const offer=await pc.createOffer({iceRestart:true});
 await pc.setLocalDescription(offer);
-const ok=await send("rtc-offer",{to:id,from:localId,name,role:userRole,description:pc.localDescription});
-if(!ok)console.warn("Không gửi được yêu cầu khôi phục kết nối tới",id);
-}catch(e){console.error("ICE restart error:",e);}
-finally{peerRestarting.delete(id);}
+const sent=await send("rtc-offer",{to:key,from:localId,name,role:userRole,description:pc.localDescription,iceRestart:true});
+if(!sent)console.warn("ICE restart offer was not sent",key);
+}catch(error){console.error("KIET WATCH ICE restart:",error);}
+finally{pc._makingOffer=false;peerRestarting.delete(key);}
 }
 
 async function startScreenShare(){
@@ -3658,62 +3637,95 @@ $("micDeviceSelect").onchange=async()=>{if(micOn){await stopMic();await startMic
 if(navigator.mediaDevices?.addEventListener)navigator.mediaDevices.addEventListener("devicechange",refreshMediaDevices);
 refreshMediaDevices();
 
+async function flushPeerIce(pc,id){
+const queued=pendingIce.get(String(id))||[];
+if(!pc?.remoteDescription||!queued.length)return;
+pendingIce.delete(String(id));
+for(const candidate of queued){
+try{await pc.addIceCandidate(new RTCIceCandidate(candidate));}
+catch(error){if(!pc._ignoreOffer)console.warn("Queued ICE candidate rejected:",error);}
+}
+}
 async function startOffer(id,label,role){
-if(!id||localId>id||peerOfferStarting.has(id))return;
-peerOfferStarting.add(id);
+const key=String(id||"");
+if(!key||key===String(localId)||String(localId)>key||peerOfferStarting.has(key))return;
+peerOfferStarting.add(key);
+const pc=createPeer(key,label,role);
 try{
 await rtcReady;
-if(role)peerRoles[id]=role;
-const pc=createPeer(id,label,role);
 if(pc.signalingState!=="stable")return;
 await updatePeerTracksFor(pc);
+pc._makingOffer=true;
 const offer=await pc.createOffer();
+if(pc.signalingState!=="stable")return;
 await pc.setLocalDescription(offer);
-const sent=await send("rtc-offer",{to:id,from:localId,name,role:userRole,description:pc.localDescription});
-if(!sent)console.warn("Không gửi được rtc-offer tới",id);
-}catch(e){console.error("Không tạo được kết nối WebRTC:",e);say("Chưa tạo được kết nối hình/tiếng. Hãy thử vào lại phòng.");}
-finally{peerOfferStarting.delete(id);}
+const sent=await send("rtc-offer",{to:key,from:localId,name,role:userRole,description:pc.localDescription});
+if(!sent)console.warn("KIET WATCH could not send offer to",key);
+}catch(error){
+console.error("KIET WATCH create offer:",error);
+say("Chưa tạo được kết nối hình/tiếng. Hãy thử tải lại phòng.");
+}finally{
+pc._makingOffer=false;
+peerOfferStarting.delete(key);
 }
-async function receiveOffer(p){
-if(!p||p.to!==localId)return;
+}
+async function receiveOffer(payload){
+if(!payload||String(payload.to)!==String(localId)||!payload.from)return;
+const key=String(payload.from);
 await rtcReady;
-if(p.role)peerRoles[p.from]=p.role;
-const pc=createPeer(p.from,p.name,p.role);
+if(payload.role)peerRoles[key]=payload.role;
+const pc=createPeer(key,payload.name,payload.role);
 try{
-if(pc.signalingState!=="stable"&&pc.signalingState!=="have-local-offer"){
-console.warn("Bỏ qua offer khi signaling state là",pc.signalingState);
+const description=new RTCSessionDescription(payload.description);
+const offerCollision=description.type==="offer"&&(pc._makingOffer||(
+pc.signalingState!=="stable"&&!pc._isSettingRemoteAnswerPending
+));
+pc._ignoreOffer=!pc._isPolite&&offerCollision;
+if(pc._ignoreOffer){
+console.warn("KIET WATCH ignored colliding offer from",key);
 return;
 }
-await pc.setRemoteDescription(new RTCSessionDescription(p.description));
-const queued=pendingIce.get(p.from)||[];
-for(const c of queued){await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);}
-pendingIce.delete(p.from);
+if(offerCollision&&pc._isPolite){
+await pc.setLocalDescription({type:"rollback"});
+}
+pc._isSettingRemoteAnswerPending=description.type==="answer";
+await pc.setRemoteDescription(description);
+pc._isSettingRemoteAnswerPending=false;
+await flushPeerIce(pc,key);
+if(description.type==="offer"){
 await updatePeerTracksFor(pc);
 const answer=await pc.createAnswer();
 await pc.setLocalDescription(answer);
-await send("rtc-answer",{to:p.from,from:localId,description:pc.localDescription});
-}catch(e){console.error("Nhận offer WebRTC lỗi:",e);say("Lỗi kết nối thoại/camera. Hãy thử vào lại phòng.");}
+const sent=await send("rtc-answer",{to:key,from:localId,description:pc.localDescription});
+if(!sent)console.warn("KIET WATCH answer was not sent to",key);
 }
-async function receiveAnswer(p){
-if(!p||p.to!==localId)return;
-const pc=peers.get(p.from);
+}catch(error){
+pc._isSettingRemoteAnswerPending=false;
+console.error("KIET WATCH receive offer:",error);
+say("Không thiết lập được kết nối với thành viên. Hãy thử vào lại phòng.");
+}
+}
+async function receiveAnswer(payload){
+if(!payload||String(payload.to)!==String(localId)||!payload.from)return;
+const pc=peers.get(String(payload.from));
 if(!pc)return;
 try{
-await pc.setRemoteDescription(new RTCSessionDescription(p.description));
-const queued=pendingIce.get(p.from)||[];
-for(const c of queued){await pc.addIceCandidate(new RTCIceCandidate(c)).catch(console.error);}
-pendingIce.delete(p.from);
-}catch(e){console.error("Nhận answer WebRTC lỗi:",e);}
+if(pc.signalingState!=="have-local-offer")return;
+await pc.setRemoteDescription(new RTCSessionDescription(payload.description));
+await flushPeerIce(pc,payload.from);
+}catch(error){console.error("KIET WATCH receive answer:",error);}
 }
-async function receiveIce(p){
-if(!p||p.to!==localId||!p.candidate)return;
-const pc=peers.get(p.from);
+async function receiveIce(payload){
+if(!payload||String(payload.to)!==String(localId)||!payload.from||!payload.candidate)return;
+const key=String(payload.from);
+const pc=peers.get(key);
 if(!pc||!pc.remoteDescription){
-if(!pendingIce.has(p.from))pendingIce.set(p.from,[]);
-pendingIce.get(p.from).push(p.candidate);
+if(!pendingIce.has(key))pendingIce.set(key,[]);
+pendingIce.get(key).push(payload.candidate);
 return;
 }
-try{await pc.addIceCandidate(new RTCIceCandidate(p.candidate));}catch(e){console.error(e);}
+try{await pc.addIceCandidate(new RTCIceCandidate(payload.candidate));}
+catch(error){if(!pc._ignoreOffer)console.warn("KIET WATCH add ICE candidate:",error);}
 }
 
 const emojiList=["😀","😃","😄","😁","😆","😂","🤣","🥹","😊","😍","🥰","😘","😎","🤩","😭","😢","😡","🤔","😴","🤗","👍","👎","👏","🙏","❤️","💖","💕","💗","💞","💘","🔥","🎉","🎊","✨","💯","🌹","🌸","🍀","⭐","🌈"];
