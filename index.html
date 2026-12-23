@@ -2363,7 +2363,7 @@ function can(permission){return userRole==="admin"||!!userPermissions[permission
 function canControlRoomVideo(){return !!isRoomOwner;}
 function updatePermissionUI(){
 $("accountLabel").textContent=authUser?.email||"Chưa đăng nhập";
-$("roleLabel").textContent=userRole==="admin"?"ADMIN":userRole==="moderator"?"QUẢN TRỊ VIÊN":"THÀNH VIÊN";$("selfLabel").classList.toggle("qtvName",userRole==="admin"||userRole==="moderator");$("selfTile").classList.toggle("kwAdminTile",userRole==="admin");
+$("roleLabel").textContent=userRole==="admin"?"ADMIN":userRole==="moderator"?"QUẢN TRỊ VIÊN":"THÀNH VIÊN";$("selfLabel")?.classList.toggle("qtvName",userRole==="admin"||userRole==="moderator");$("selfTile")?.classList.toggle("kwAdminTile",userRole==="admin");
 $("qtvManager").classList.toggle("hidden",userRole!=="admin");$("kwAdminSettings").classList.toggle("hidden",userRole!=="admin");
 $("adminPanel").classList.toggle("hidden",!isRoomOwner);
 $("chatModTools").classList.toggle("hidden",!can("chat"));
