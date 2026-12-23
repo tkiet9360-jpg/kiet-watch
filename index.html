@@ -6014,5 +6014,63 @@ section#roomSection.hidden,
 #kwWatchChatCard #messages{border:0!important;outline:0!important;box-shadow:none!important}
 </style>
 
+
+<style id="kw-room-tv-chat-tight-v65">
+/* Stop the TV panel stretching to the chat panel's height. */
+#kwWatchTopRow{align-items:start!important}
+#kwWatchVideoCard{align-self:start!important;height:fit-content!important;min-height:0!important;padding:7px!important;gap:0!important}
+#kwWatchVideoCard #playerWrap{flex:0 0 auto!important;margin:0!important;min-height:0!important}
+#kwWatchVideoCard #playerStatus{margin:4px 2px 0!important;padding:0!important;min-height:0!important;line-height:1.15!important}
+#kwWatchChatCard{align-self:start!important;height:fit-content!important;min-height:0!important;gap:5px!important;padding:8px!important}
+/* Actual message stream is nested in #chatPanel. Remove QTV gold frame there. */
+#kwWatchChatCard #chatPanel #messages .message,
+#kwWatchChatCard #chatPanel #messages .message.qtvMessage,
+#chatPanel #messages .message.qtvMessage,
+#messages .message.qtvMessage{
+ display:flex!important;
+ align-self:flex-start!important;
+ width:fit-content!important;
+ max-width:92%!important;
+ min-width:0!important;
+ padding:5px 8px!important;
+ margin:2px 0!important;
+ border:0!important;
+ outline:0!important;
+ border-radius:8px!important;
+ background:rgba(25,65,78,.55)!important;
+ box-shadow:none!important;
+}
+#kwWatchChatCard #chatPanel #messages .message *,
+#chatPanel #messages .message.qtvMessage *,
+#messages .message.qtvMessage *{
+ border-color:transparent!important;
+ outline:0!important;
+ box-shadow:none!important;
+}
+#kwWatchChatCard #chatPanel #messages .message .messageBody,
+#chatPanel #messages .message.qtvMessage .messageBody,
+#messages .message.qtvMessage .messageBody{font-size:11px!important;line-height:1.25!important;min-width:0!important}
+#kwWatchChatCard #chatPanel #messages .message .messageBody>div,
+#chatPanel #messages .message.qtvMessage .messageBody>div,
+#messages .message.qtvMessage .messageBody>div{font-size:12px!important;line-height:1.25!important;font-weight:500!important;overflow-wrap:anywhere!important}
+#kwWatchChatCard #chatPanel #messages .message small,
+#chatPanel #messages .message.qtvMessage small,
+#messages .message.qtvMessage small{font-size:10px!important;line-height:1.15!important;color:#c5e5ee!important}
+#kwWatchChatCard #chatPanel #messages .message .avatar,
+#chatPanel #messages .message.qtvMessage .avatar,
+#messages .message.qtvMessage .avatar{width:30px!important;height:30px!important;min-width:30px!important}
+@media(max-width:680px){
+ #kwWatchTopRow{align-items:start!important}
+ #kwWatchVideoCard{padding:6px!important}
+ #kwWatchChatCard{padding:6px!important}
+ #kwWatchChatCard #chatPanel #messages .message,
+ #chatPanel #messages .message.qtvMessage,
+ #messages .message.qtvMessage{padding:4px 6px!important;margin:2px 0!important}
+ #kwWatchChatCard #chatPanel #messages .message .messageBody>div,
+ #chatPanel #messages .message.qtvMessage .messageBody>div,
+ #messages .message.qtvMessage .messageBody>div{font-size:11px!important;line-height:1.25!important}
+}
+</style>
+
 </body>
 </html>
