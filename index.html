@@ -2796,9 +2796,16 @@ async function kwPlayLobbyMusic(){
   if(btn)btn.textContent="⏸️ Tắt nhạc";
   kwSetLobbyMusicStatus("🎶 Đang phát nhạc Giáng Sinh");
  }catch(error){
-  if(btn)btn.textContent="▶️ Bật nhạc";
-  kwSetLobbyMusicStatus("iPhone chặn tự phát — chạm Bật nhạc để nghe");
+  if(btn)btn.textContent="▶️ Tắt nhạc";
+  kwSetLobbyMusicStatus("Đang chờ iPhone cho phép phát âm thanh. Chạm bất kỳ đâu trên trang nếu nhạc chưa chạy.");
  }
+}
+let kwLobbyMusicGestureReady=false;
+function kwEnableMusicOnFirstGesture(){
+ if(kwLobbyMusicGestureReady)return;
+ kwLobbyMusicGestureReady=true;
+ const resume=()=>{if(kwLobbyMusicWanted&&!room){const audio=$("kwLobbyMusicAudio");if(audio?.paused)kwPlayLobbyMusic();}};
+ ["pointerdown","touchend","keydown"].forEach(type=>document.addEventListener(type,resume,{capture:true,passive:true}));
 }
 function kwPauseLobbyMusic(){
  const audio=$("kwLobbyMusicAudio");if(audio)audio.pause();
@@ -2826,7 +2833,7 @@ async function finishLogin(user){
  }
  $("authPanel").classList.add("hidden");
  $("lobby").classList.remove("hidden");
- kwLobbyMusicWanted=true;kwPlayLobbyMusic();
+ kwLobbyMusicWanted=true;kwPlayLobbyMusic();kwEnableMusicOnFirstGesture();
  lobbySay("Đăng nhập thành công. Hãy tạo phòng hoặc tham gia phòng."+(userRole==="member"?" Một số quyền chưa tải được; hãy kiểm tra cấu hình phân quyền.":""));
  try{await loadSocialProfile();}catch(profileError){console.warn("Không tải được hồ sơ:",profileError);}
  $("auditPanel").classList.toggle("hidden",userRole!=="admin");
