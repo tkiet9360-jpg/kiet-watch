@@ -6715,5 +6715,67 @@ section#roomSection.hidden,
   #roomSection .roomTop button{font-size:10px!important;padding:6px!important}
 }
 </style>
+
+<style id="kw-camera-arc-v83">
+/* Camera members form a compact arc directly around the TV viewing area */
+#kwWatchVideoCard{display:flex!important;flex-direction:column!important;gap:10px!important}
+#kwWatchVideoCard #playerWrap{order:1!important}
+#kwWatchVideoCard #playerStatus{order:2!important}
+#kwWatchVideoCard #openWebsiteExternalBtn{order:3!important}
+#kwWatchVideoCard #kwWatchMembersCard{
+  order:4!important;position:relative!important;width:100%!important;
+  margin:4px auto 0!important;padding:13px 10px 9px!important;
+  border:1px solid #67cfff88!important;border-radius:18px!important;
+  background:radial-gradient(ellipse at 50% 0%,#2f9fd944,transparent 68%),linear-gradient(180deg,#092e4c,#061d34)!important;
+  box-shadow:inset 0 1px #ffffff20!important;
+}
+#kwWatchVideoCard #kwWatchMembersCard:before{
+  content:"";position:absolute;left:8%;right:8%;top:-7px;height:14px;
+  border-top:2px solid #74d9ff99;border-radius:50%;pointer-events:none;
+}
+#kwWatchVideoCard #kwWatchMembersCard h3{text-align:center!important;margin:0 0 9px!important}
+#kwWatchVideoCard #kwWatchMembersCard #cameraGrid{
+  display:flex!important;flex-wrap:wrap!important;justify-content:center!important;
+  align-items:flex-start!important;gap:8px!important;width:100%!important;
+}
+#kwWatchVideoCard #kwWatchMembersCard .cameraMemberWrap{
+  flex:0 0 72px!important;width:72px!important;max-width:72px!important;
+  transform:translateY(0)!important;
+}
+#kwWatchVideoCard #kwWatchMembersCard .cameraMemberWrap:nth-child(3n+2){transform:translateY(-5px)!important}
+#kwWatchVideoCard #kwWatchMembersCard .cameraTile{
+  width:72px!important;max-width:72px!important;aspect-ratio:1/1!important;
+  min-height:0!important;border-radius:12px!important;
+}
+#kwWatchMembersRow{display:flex!important;flex-direction:column!important;gap:8px!important;margin-top:8px!important}
+#kwWatchMembersRow #kwWatchControls{width:100%!important}
+@media(max-width:720px){
+ #kwWatchVideoCard #kwWatchMembersCard{padding:11px 6px 7px!important}
+ #kwWatchVideoCard #kwWatchMembersCard #cameraGrid{gap:6px!important}
+ #kwWatchVideoCard #kwWatchMembersCard .cameraMemberWrap{flex-basis:62px!important;width:62px!important;max-width:62px!important}
+ #kwWatchVideoCard #kwWatchMembersCard .cameraTile{width:62px!important;max-width:62px!important;aspect-ratio:1/1!important}
+}
+</style>
+<script id="kw-camera-arc-runtime-v83">
+(()=>{
+ const place=()=>{
+  const video=document.getElementById("kwWatchVideoCard");
+  const members=document.getElementById("kwWatchMembersCard");
+  const player=document.getElementById("playerWrap");
+  if(!video||!members||!player)return;
+  if(members.parentElement!==video){
+   const status=document.getElementById("playerStatus");
+   const external=document.getElementById("openWebsiteExternalBtn");
+   if(external&&external.parentElement===video)video.insertBefore(members,external);
+   else if(status&&status.parentElement===video)status.insertAdjacentElement("afterend",members);
+   else video.appendChild(members);
+  }
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(place,1800),{once:true});
+ else setTimeout(place,1800);
+ setTimeout(place,2600);
+})();
+</script>
+
 </body>
 </html>
