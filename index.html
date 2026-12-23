@@ -3,7 +3,7 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="theme-color" content="#07111f">
+<meta name="theme-color" content="#073d2e">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icons/icon-192.svg">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1627,11 +1627,81 @@ header h1{font-size:20px}
 }
 </style>
 
+
+<style id="kw-christmas-theme-v49">
+:root{
+ --kw-xmas-green:#073d2e;--kw-xmas-deep:#05271f;--kw-xmas-red:#a51f32;
+ --kw-xmas-gold:#f3c96a;--kw-xmas-cream:#fff0cf;
+}
+html{background:#041d1b!important}
+body{
+ background:
+ radial-gradient(ellipse at 8% 8%,rgba(26,112,75,.25),transparent 34%),
+ radial-gradient(ellipse at 92% 18%,rgba(164,28,48,.18),transparent 30%),
+ linear-gradient(145deg,#041c1b 0%,#082f26 48%,#24121b 100%)!important;
+ color:#fff7e8!important;
+}
+body:before{
+ content:"";position:fixed;inset:-12% 0 0;z-index:9998;pointer-events:none;
+ background-image:
+ radial-gradient(2px 2px at 18px 26px,#fff 98%,transparent),
+ radial-gradient(2px 2px at 74px 118px,#fff8dc 98%,transparent),
+ radial-gradient(1.5px 1.5px at 132px 62px,#fff 98%,transparent),
+ radial-gradient(2.5px 2.5px at 186px 168px,#fff 98%,transparent),
+ radial-gradient(1.5px 1.5px at 242px 34px,#fff 98%,transparent);
+ background-size:260px 210px;opacity:.48;
+ animation:kwXmasSnow 18s linear infinite;
+}
+@keyframes kwXmasSnow{from{transform:translateY(-4%)}to{transform:translateY(18%)}}
+header{
+ background:linear-gradient(110deg,rgba(5,54,39,.97),rgba(103,18,35,.96),rgba(5,54,39,.97))!important;
+ border-bottom:2px solid rgba(243,201,106,.72)!important;
+ box-shadow:0 5px 26px rgba(0,0,0,.35),0 2px 18px rgba(243,201,106,.13)!important;
+ position:relative;overflow:hidden;
+}
+header:after{
+ content:"✦  🎄  ✧  ❄  ✧  🎄  ✦";display:block;text-align:center;
+ color:#f5d88e;letter-spacing:5px;font-size:12px;padding:4px 0 7px;
+ text-shadow:0 0 12px #f2c96b;
+}
+header h1{color:#ffe5a1!important;text-shadow:0 2px 0 #6f2a17,0 0 18px rgba(255,204,91,.55)!important}
+header p{color:#f6dfb0!important;letter-spacing:2px}
+.panel,section.panel,.featureCard,details{
+ background:linear-gradient(145deg,rgba(5,57,42,.94),rgba(7,35,31,.96))!important;
+ border:1px solid rgba(236,194,104,.42)!important;
+ box-shadow:0 12px 30px rgba(0,0,0,.28),inset 0 1px rgba(255,255,255,.06)!important;
+ border-radius:16px!important;
+}
+h2,h3{color:#ffe3a0!important;text-shadow:0 1px 9px rgba(240,190,91,.16)}
+button,.btn{
+ background:linear-gradient(135deg,#a91f35,#76182b)!important;
+ border:1px solid #e7bd69!important;color:#fff8e9!important;
+ box-shadow:0 4px 12px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.18)!important;
+}
+button:hover,.btn:hover{filter:brightness(1.12)}
+input,textarea,select{
+ background:rgba(3,29,25,.88)!important;color:#fff4df!important;
+ border:1px solid rgba(231,190,105,.48)!important;
+}
+input::placeholder,textarea::placeholder{color:#c8b99e!important}
+hr{border-color:rgba(236,194,104,.35)!important}
+a{color:#f4d17d}
+#authPanel{position:relative;overflow:hidden}
+#authPanel:before{
+ content:"🎄  ✨  ❄  🎁";display:block;text-align:center;
+ color:#f5d88e;font-size:22px;letter-spacing:8px;padding:5px 0 12px;
+}
+#lobby>h2:before{content:"🎄 "; }
+#roomPanel>h2:before{content:"🎁 "; }
+#chatPanel,.chatPanel{border-color:rgba(232,190,105,.4)!important}
+@media(prefers-reduced-motion:reduce){body:before{animation:none}}
+</style>
+
 </head>
 <body>
 <header>
-<h1>🌴 KIỆT WATCH</h1>
-<p>KAIA ISLAND • WATCH TOGETHER</p>
+<h1>🎄 KIỆT WATCH 🎄</h1>
+<p>MERRY CHRISTMAS • WATCH TOGETHER</p>
 <button id="kwThemeToggle" type="button" aria-label="Chuyển chế độ sáng tối" aria-pressed="false">☀️ Chế độ sáng</button>
 </header>
 <main>
