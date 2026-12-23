@@ -5892,5 +5892,53 @@ section#roomSection.hidden,
 })();
 </script>
 
+
+<style id="kw-chat-compact-no-gold-v62">
+/* Compact message list and remove the gold frame from individual chat bubbles */
+#kwWatchChatCard #messages,
+#kwWatchChatCard #chatPanel #messages{
+ height:clamp(105px,18vh,165px)!important;
+ min-height:105px!important;
+ max-height:165px!important;
+ padding:5px!important;
+ gap:5px!important;
+ border:0!important;
+ outline:0!important;
+ box-shadow:none!important;
+ background:rgba(0,15,24,.42)!important;
+ border-radius:10px!important;
+}
+#kwWatchChatCard #messages .message,
+#kwWatchChatCard #chatPanel #messages .message{
+ max-width:94%!important;
+ width:fit-content!important;
+ padding:5px 8px!important;
+ margin:2px 0!important;
+ border:0!important;
+ outline:0!important;
+ border-radius:9px!important;
+ box-shadow:none!important;
+ background:rgba(37,91,111,.58)!important;
+ color:#f3f8ff!important;
+ font-size:11px!important;
+ line-height:1.25!important;
+}
+#kwWatchChatCard #messages .message.mine,
+#kwWatchChatCard #chatPanel #messages .message.mine{
+ background:rgba(18,111,91,.72)!important;
+ border:0!important;
+ box-shadow:none!important;
+}
+#kwWatchChatCard #messages .message small{font-size:9px!important;margin:0 0 2px!important}
+#kwWatchChatCard #messages .message .avatar{width:21px!important;height:21px!important;min-width:21px!important}
+#kwWatchChatCard #messages .messageBody,
+#kwWatchChatCard #messages .messageBody>div{font-size:11px!important;line-height:1.25!important}
+@media(max-width:680px){
+ #kwWatchChatCard #messages,#kwWatchChatCard #chatPanel #messages{height:clamp(95px,16vh,135px)!important;min-height:95px!important;max-height:135px!important;padding:4px!important}
+ #kwWatchChatCard #messages .message,#kwWatchChatCard #chatPanel #messages .message{padding:4px 6px!important;font-size:10px!important;line-height:1.2!important}
+ #kwWatchChatCard #messages .messageBody,#kwWatchChatCard #messages .messageBody>div{font-size:10px!important;line-height:1.2!important}
+}
+</style>
+
 </body>
 </html>
