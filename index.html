@@ -6901,64 +6901,78 @@ section#roomSection.hidden,
  #kwWatchMembersCard .cameraTile{aspect-ratio:1.2/1!important}
 }
 
-/* KIET WATCH V95 — balanced side-by-side video and camera layout */
+/* KIET WATCH V96 — correct roomLayout sibling grid */
 @media(max-width:900px){
-  #roomLayout>section:first-child{
+  #roomLayout{
     display:grid!important;
-    grid-template-columns:minmax(0,2.05fr) minmax(118px,.95fr)!important;
+    grid-template-columns:minmax(0,2.1fr) minmax(116px,1fr)!important;
     align-items:start!important;
-    column-gap:9px!important;
-    row-gap:7px!important;
+    gap:8px!important;
   }
-  #roomLayout>section:first-child>#playerWrap{
-    grid-column:1!important;grid-row:1!important;width:100%!important;
-    min-width:0!important;align-self:start!important;
+  #roomLayout>section:first-child{display:contents!important}
+  #roomLayout #playerWrap{grid-column:1!important;grid-row:1!important;width:100%!important;min-width:0!important;align-self:start!important}
+  #roomLayout #playerStatus{grid-column:1!important;grid-row:2!important;min-width:0!important}
+  #roomLayout #openWebsiteExternalBtn{grid-column:1!important;grid-row:3!important}
+  #roomLayout>#cameraPanel{display:contents!important}
+  #cameraPanel>.cameraTop{
+    grid-column:2!important;grid-row:1!important;
+    display:flex!important;align-items:center!important;justify-content:space-between!important;
+    gap:3px!important;min-width:0!important;margin:0!important;padding:8px 6px 4px!important;
+    border:1px solid #ffffff26!important;border-bottom:0!important;border-radius:14px 14px 0 0!important;
+    background:rgba(13,30,52,.94)!important;
   }
-  #roomLayout>section:first-child>#playerStatus{
-    grid-column:1!important;grid-row:2!important;min-width:0!important;
+  #cameraPanel>.cameraTop h3{font-size:10px!important;line-height:1.2!important;margin:0!important}
+  #cameraPanel>#cameraGrid{
+    grid-column:2!important;grid-row:2!important;
+    display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;
+    min-width:0!important;width:100%!important;margin:0!important;padding:5px 6px 9px!important;
+    border:1px solid #ffffff26!important;border-top:0!important;border-radius:0 0 14px 14px!important;
+    background:rgba(13,30,52,.94)!important;
   }
-  #roomLayout>section:first-child>#openWebsiteExternalBtn{
-    grid-column:1!important;grid-row:3!important;
-  }
-  #roomLayout>section:first-child>#cameraPanel{
-    grid-column:2!important;grid-row:1 / span 3!important;
-    display:grid!important;
-    grid-template-columns:minmax(0,1fr)!important;
-    grid-template-areas:"head" "tiles" "controls" "devices" "flip" "status" "live" "hint"!important;
-    align-content:start!important;align-items:start!important;
-    gap:7px!important;min-width:0!important;width:100%!important;
-    margin:0!important;padding:9px!important;
-    border-radius:15px!important;align-self:start!important;
-  }
-  #cameraPanel>.cameraTop{grid-area:head!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:4px!important;min-width:0!important}
-  #cameraPanel .cameraTop h3{font-size:11px!important;line-height:1.2!important;margin:0!important}
-  #cameraPanel>#cameraGrid{grid-area:tiles!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:8px!important;width:100%!important;min-width:0!important}
   #cameraPanel #cameraGrid .cameraMemberWrap{width:100%!important;min-width:0!important}
-  #cameraPanel #cameraGrid .cameraTile{width:100%!important;min-height:82px!important;aspect-ratio:4/3!important;border-radius:11px!important}
+  #cameraPanel #cameraGrid .cameraTile{width:100%!important;min-height:78px!important;aspect-ratio:4/3!important;border-radius:10px!important}
   #cameraPanel #cameraGrid .cameraTile span{font-size:9px!important;left:4px!important;bottom:4px!important}
-  #cameraPanel>.cameraControls:first-of-type{grid-area:controls!important;display:flex!important;flex-direction:column!important;gap:5px!important;margin:0!important;min-width:0!important}
+  #cameraPanel>.cameraControls,
+  #cameraPanel>.mediaDeviceRow,
+  #cameraPanel>.mediaDeviceHint,
+  #cameraPanel>#cameraStatus,
+  #cameraPanel>#livePanel{
+    grid-column:1 / -1!important;min-width:0!important;width:100%!important;
+    box-sizing:border-box!important;margin:0!important;
+  }
+  #cameraPanel>.cameraControls:first-of-type{
+    grid-row:4!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;
+    gap:6px!important;padding:8px!important;border-radius:12px!important;background:rgba(13,30,52,.9)!important;
+  }
   #cameraPanel>.cameraControls:first-of-type button,
-  #cameraPanel>.cameraControls:first-of-type select{width:100%!important;min-width:0!important;min-height:36px!important;padding:6px 4px!important;font-size:9px!important;line-height:1.2!important}
-  #cameraPanel>.mediaDeviceRow{grid-area:devices!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:5px!important;margin:0!important;min-width:0!important}
-  #cameraPanel>.mediaDeviceRow select{width:100%!important;min-width:0!important;padding:7px 4px!important;font-size:9px!important}
-  #cameraPanel>.cameraControls:not(:first-of-type){grid-area:flip!important;display:block!important;margin:0!important}
-  #cameraPanel>.cameraControls:not(:first-of-type) button{width:100%!important;min-width:0!important;min-height:35px!important;padding:6px 4px!important;font-size:9px!important}
-  #cameraPanel>#cameraStatus{grid-area:status!important;font-size:9px!important;margin:0!important;min-width:0!important;overflow-wrap:anywhere!important}
-  #cameraPanel>#livePanel{grid-area:live!important;margin:0!important;padding:6px!important;font-size:9px!important;min-width:0!important}
-  #cameraPanel>.mediaDeviceHint{grid-area:hint!important;font-size:9px!important;line-height:1.35!important;margin:0!important;min-width:0!important}
-  #roomLayout>section:first-child>#kwFeatureHub,
-  #roomLayout>section:first-child>#kwUpgradePanel,
-  #roomLayout>section:first-child>#adminPanel,
-  #roomLayout>section:first-child>#memberTools,
-  #roomLayout>section:first-child>#roomTools{grid-column:1 / -1!important;min-width:0!important}
+  #cameraPanel>.cameraControls:first-of-type select{
+    flex:1 1 135px!important;width:auto!important;min-width:0!important;min-height:38px!important;
+    padding:7px!important;font-size:10px!important;
+  }
+  #cameraPanel>.mediaDeviceRow{
+    grid-row:5!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
+    gap:7px!important;padding:0!important;
+  }
+  #cameraPanel>.mediaDeviceRow select{width:100%!important;min-width:0!important;font-size:10px!important}
+  #cameraPanel>.cameraControls:not(:first-of-type){
+    grid-row:6!important;display:flex!important;justify-content:flex-start!important;
+  }
+  #cameraPanel>.cameraControls:not(:first-of-type) button{min-height:36px!important;font-size:10px!important}
+  #cameraPanel>.mediaDeviceHint{grid-row:7!important;font-size:10px!important;line-height:1.35!important}
+  #cameraPanel>#cameraStatus{grid-row:8!important;font-size:10px!important;overflow-wrap:anywhere!important}
+  #cameraPanel>#livePanel{grid-row:9!important;padding:7px!important;font-size:10px!important}
+  #roomLayout>#kwUpgradePanel,
+  #roomLayout>#adminPanel,
+  #roomLayout>#memberTools,
+  #roomLayout>#roomTools,
+  #roomLayout>#chatPanel,
+  #roomLayout #kwFeatureHub{grid-column:1 / -1!important;min-width:0!important;width:100%!important}
 }
 @media(max-width:380px){
-  #roomLayout>section:first-child{grid-template-columns:minmax(0,1.85fr) minmax(112px,1fr)!important;column-gap:6px!important}
-  #roomLayout>section:first-child>#cameraPanel{padding:7px!important;gap:6px!important}
-  #cameraPanel #cameraGrid .cameraTile{min-height:74px!important}
+  #roomLayout{grid-template-columns:minmax(0,1.9fr) minmax(108px,1fr)!important;gap:6px!important}
+  #cameraPanel #cameraGrid .cameraTile{min-height:72px!important}
   #cameraPanel>.cameraControls:first-of-type button,
-  #cameraPanel>.cameraControls:first-of-type select,
-  #cameraPanel>.cameraControls:not(:first-of-type) button{font-size:8px!important}
+  #cameraPanel>.cameraControls:first-of-type select{font-size:9px!important;padding:6px 4px!important}
 }
 </style>
 </body>
