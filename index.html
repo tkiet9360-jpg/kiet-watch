@@ -6458,5 +6458,148 @@ section#roomSection.hidden,
 })();
 </script>
 
+
+<style id="kw-room-reference-design-v72">
+/* KIET WATCH – reference layout: TV + chat side by side, member cameras below TV */
+#roomSection{
+ width:100%!important;max-width:1500px!important;margin:0 auto!important;
+ padding:12px!important;border:1px solid #53b9f5!important;border-radius:22px!important;
+ background:linear-gradient(145deg,#07365f 0%,#082747 55%,#061a35 100%)!important;
+ box-shadow:0 18px 50px #00152d99,inset 0 1px #ffffff25!important;
+}
+#roomSection .roomTop{
+ display:flex!important;align-items:center!important;gap:9px!important;flex-wrap:wrap!important;
+ padding:4px 3px 10px!important;margin:0 0 8px!important;
+}
+#roomSection .roomTop h2{font-size:clamp(14px,2vw,20px)!important;color:#fff!important;margin:0 auto 0 0!important}
+#roomSection .roomTop button{border:1px solid #77d6ff!important;border-radius:12px!important;background:linear-gradient(145deg,#167ac4,#07508e)!important;color:white!important}
+#kwWatchTopRow{
+ display:grid!important;grid-template-columns:minmax(0,1.55fr) minmax(270px,.9fr)!important;
+ align-items:start!important;align-content:start!important;gap:12px!important;
+ width:100%!important;height:auto!important;min-height:0!important;
+}
+#kwWatchLeftColumn,#kwWatchRightColumn{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ align-self:start!important;gap:10px!important;width:100%!important;min-width:0!important;
+ height:auto!important;min-height:0!important;
+}
+#kwWatchVideoCard,#chatPanel,#kwWatchMembersCard{
+ min-width:0!important;width:100%!important;box-sizing:border-box!important;
+ border:1px solid #3b9cdb!important;border-radius:19px!important;
+ background:linear-gradient(155deg,#103c65,#082746 78%)!important;
+ box-shadow:0 9px 24px #00172b88,inset 0 1px #ffffff20!important;
+ padding:11px!important;overflow:hidden!important;
+}
+#kwWatchVideoCard{display:flex!important;flex-direction:column!important;gap:8px!important}
+#kwWatchVideoCard #playerWrap{
+ width:100%!important;max-width:100%!important;height:auto!important;min-height:0!important;
+ aspect-ratio:16/9!important;border:2px solid #67caff!important;border-radius:15px!important;
+ background:#020d1c!important;overflow:hidden!important;box-shadow:0 0 0 3px #267fc255,0 0 18px #35baff44!important;
+}
+#kwWatchVideoCard #playerWrap>*{max-width:100%!important}
+#kwWatchVideoCard #playerStatus{font-size:11px!important;line-height:1.35!important;color:#c9eaff!important;margin:0!important;padding:2px 3px!important}
+#kwWatchMembersRow{
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;
+ gap:8px!important;width:100%!important;min-width:0!important;margin:0!important;
+}
+#kwWatchMembersCard{padding:10px!important}
+#kwWatchMembersCard h3{font-size:13px!important;line-height:1.3!important;color:#fff!important;margin:0 0 9px!important}
+#kwWatchMembersCard #cameraGrid{
+ display:grid!important;grid-template-columns:repeat(auto-fit,minmax(115px,1fr))!important;
+ gap:9px!important;width:100%!important;height:auto!important;min-height:0!important;align-content:start!important;
+}
+#kwWatchMembersCard .cameraMemberWrap{width:100%!important;min-width:0!important;padding-bottom:15px!important}
+#kwWatchMembersCard .cameraTile{
+ width:100%!important;min-width:0!important;height:auto!important;min-height:105px!important;
+ max-height:220px!important;aspect-ratio:4/3!important;border:2px solid #62caff!important;
+ border-radius:14px!important;overflow:hidden!important;box-shadow:0 5px 14px #00162c88!important;
+}
+#kwWatchMembersCard .cameraTile video,#kwWatchMembersCard .cameraTile .camAvatarImg{
+ width:100%!important;height:100%!important;object-fit:cover!important;
+}
+#kwWatchMembersCard .cameraTile.qtvTile{border:2px solid #ffe07a!important;box-shadow:0 0 12px #ffdc7188!important}
+#kwWatchMembersCard .cameraTile.qtvTile::after{display:none!important}
+#kwWatchMembersCard .qtvBadge{background:linear-gradient(135deg,#ffe89a,#d99c24)!important;color:#382500!important}
+#kwWatchControls{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ gap:8px!important;width:100%!important;min-width:0!important;
+}
+#kwWatchControls button{
+ width:100%!important;min-width:0!important;min-height:58px!important;
+ padding:8px 5px!important;border:1px solid #6acaff!important;border-radius:14px!important;
+ background:linear-gradient(145deg,#087fc7,#07549a)!important;color:#fff!important;
+ font-size:12px!important;font-weight:900!important;white-space:normal!important;
+ box-shadow:0 5px 13px #001a34aa,inset 0 1px #ffffff30!important;
+}
+#chatPanel{display:flex!important;flex-direction:column!important;gap:9px!important}
+#chatPanel h3{
+ color:#fff!important;font-size:clamp(14px,1.7vw,19px)!important;line-height:1.25!important;
+ padding:3px 3px 10px!important;margin:0!important;border-bottom:1px solid #ffffff30!important;
+ text-shadow:none!important;
+}
+#chatPanel .myProfile{
+ display:flex!important;align-items:center!important;gap:9px!important;margin:0!important;
+ padding:7px!important;border-radius:13px!important;background:#ffffff10!important;
+ border:1px solid #ffffff20!important;min-width:0!important;
+}
+#chatPanel .myProfile .avatar{width:43px!important;height:43px!important;min-width:43px!important;border:2px solid #8bdcff!important}
+#chatPanel .profileInfo{flex:1!important;min-width:0!important}
+#chatPanel .profileInfo strong{font-size:13px!important;color:#fff!important}
+#chatPanel .profileInfo small{font-size:10px!important;color:#c2eaff!important}
+#chatPanel #avatarBtn{min-height:38px!important;padding:6px 8px!important;border:1px solid #78d4ff!important;border-radius:11px!important;background:#1265a6!important;color:white!important;font-size:10px!important}
+#chatPanel #messages{
+ height:clamp(220px,42vh,520px)!important;min-height:180px!important;max-height:520px!important;
+ overflow-y:auto!important;padding:10px!important;gap:8px!important;
+ border:1px solid #317fb5!important;border-radius:14px!important;background:#04182d!important;
+}
+#chatPanel #messages .message{font-size:13px!important;line-height:1.4!important;padding:8px 10px!important;border-radius:13px!important}
+#chatPanel #messages .message small{font-size:10px!important}
+#chatPanel #chatModTools{margin:0!important}
+#chatPanel #chatModTools button{min-height:37px!important;border-radius:11px!important;background:linear-gradient(145deg,#ed4258,#b91f3c)!important;color:#fff!important;border:1px solid #ff8797!important;font-size:11px!important}
+#chatPanel .chatSend{display:grid!important;grid-template-columns:42px minmax(0,1fr) 58px!important;gap:7px!important;margin:0!important}
+#chatPanel #emojiBtn,#chatPanel #sendBtn{min-width:0!important;min-height:43px!important;border-radius:12px!important}
+#chatPanel #chatInput{width:100%!important;min-width:0!important;min-height:43px!important;padding:8px 10px!important;border-radius:12px!important;background:#061b32!important;border:1px solid #63bce9!important;color:#fff!important;font-size:13px!important}
+#chatPanel #sendBtn{background:linear-gradient(145deg,#ff5368,#d51e43)!important;border:1px solid #ff9cab!important;color:#fff!important;font-size:12px!important}
+#chatPanel #voiceRecordBtn{grid-column:1/-1!important;grid-row:auto!important;min-height:40px!important;border-radius:12px!important;background:linear-gradient(145deg,#147ac0,#09508c)!important;border:1px solid #67caff!important;color:#fff!important;font-size:11px!important}
+#kwWatchAdvanced,#kwWatchOtherTools,#kwWatchFeatureDetails{
+ border:1px solid #3b8fc7!important;border-radius:14px!important;background:#092b4a!important;color:#e8f7ff!important;padding:9px!important;
+}
+#kwWatchAdvanced>summary,#kwWatchOtherTools>summary,#kwWatchFeatureDetails>summary{color:#e4f6ff!important;font-size:12px!important}
+@media(max-width:720px){
+ #roomSection{padding:7px!important;border-radius:15px!important}
+ #kwWatchTopRow{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;gap:6px!important}
+ #kwWatchLeftColumn,#kwWatchRightColumn{gap:7px!important}
+ #kwWatchVideoCard,#chatPanel,#kwWatchMembersCard{padding:7px!important;border-radius:13px!important}
+ #kwWatchVideoCard #playerWrap{aspect-ratio:16/9!important}
+ #kwWatchMembersCard{padding:7px!important}
+ #kwWatchMembersCard h3{font-size:10px!important;margin-bottom:7px!important}
+ #kwWatchMembersCard #cameraGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+ #kwWatchMembersCard .cameraTile{min-height:82px!important;max-height:150px!important;aspect-ratio:4/3!important}
+ #kwWatchMembersCard .cameraTile span{font-size:9px!important;max-width:calc(100% - 8px)!important}
+ #kwWatchControls{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+ #kwWatchControls button{min-height:48px!important;font-size:9px!important;padding:5px 2px!important;border-radius:10px!important}
+ #chatPanel{gap:6px!important}
+ #chatPanel h3{font-size:12px!important;padding-bottom:7px!important}
+ #chatPanel .myProfile{gap:5px!important;padding:5px!important}
+ #chatPanel .myProfile .avatar{width:29px!important;height:29px!important;min-width:29px!important}
+ #chatPanel .profileInfo strong{font-size:10px!important;overflow-wrap:anywhere!important}
+ #chatPanel .profileInfo small{display:none!important}
+ #chatPanel #avatarBtn{font-size:8px!important;min-height:31px!important;min-width:34px!important;padding:3px!important}
+ #chatPanel #messages{height:clamp(165px,29vh,270px)!important;min-height:140px!important;padding:5px!important;gap:5px!important}
+ #chatPanel #messages .message{font-size:10px!important;line-height:1.3!important;padding:6px!important}
+ #chatPanel #messages .message small{font-size:8px!important}
+ #chatPanel #chatModTools button{font-size:8px!important;line-height:1.2!important;padding:5px 3px!important;min-height:32px!important}
+ #chatPanel .chatSend{grid-template-columns:27px minmax(0,1fr) 35px!important;gap:3px!important}
+ #chatPanel #emojiBtn,#chatPanel #sendBtn{min-height:33px!important;font-size:9px!important;padding:3px!important}
+ #chatPanel #chatInput{min-height:33px!important;font-size:9px!important;padding:4px!important}
+ #chatPanel #voiceRecordBtn{min-height:32px!important;font-size:8px!important;padding:4px!important}
+}
+@media(max-width:360px){
+ #kwWatchTopRow{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)!important;gap:4px!important}
+ #kwWatchMembersCard #cameraGrid{grid-template-columns:minmax(0,1fr)!important}
+ #kwWatchMembersCard .cameraTile{min-height:100px!important}
+}
+</style>
+
 </body>
 </html>
