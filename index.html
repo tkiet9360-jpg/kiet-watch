@@ -1926,8 +1926,7 @@ footer{color:#b7d9c9!important}
   <div class="kwWinterSky"></div>
   <div class="kwDistantVillage"><i></i><i></i><i></i><i></i><i></i></div>
   <div class="kwSnowHills"></div>
-  <div class="kwGrandTree kwGrandTreeLeft"><span class="kwTreeTopper">✦</span><i></i><i></i><i></i><i></i><b></b><em></em></div>
-  <div class="kwGrandTree kwGrandTreeRight"><span class="kwTreeTopper">✦</span><i></i><i></i><i></i><i></i><b></b><em></em></div>
+  <div class="kwGrandTree kwGrandTreeCenter"><span class="kwTreeTopper">✦</span><i></i><i></i><i></i><i></i><b></b><em></em></div>
   <div class="kwLamp kwLampLeft"><i></i><b></b></div><div class="kwLamp kwLampRight"><i></i><b></b></div>
   <div class="kwFestoon kwFestoonLeft"></div><div class="kwFestoon kwFestoonRight"></div>
   <div class="kwGiftStack kwGiftStackLeft"><i></i><b></b></div>
@@ -7600,6 +7599,29 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
 @keyframes kwSnowFall{to{background-position:35px 180px,90px 240px}}
 @media(max-width:600px){.kwGrandTreeLeft{left:-22%;transform:scale(.72);transform-origin:bottom left}.kwGrandTreeRight{right:-22%;transform:scale(.72);transform-origin:bottom right}.kwLampLeft{left:13%}.kwLampRight{right:13%}.kwGiftStackLeft{left:5%}.kwGiftStackRight{right:5%}.kwDistantVillage{bottom:12%;height:20%}.kwFestoon{top:9%}}
 @media(prefers-reduced-motion:reduce){.kwSnowParticles{animation:none}}
+
+/* One oversized centerpiece Christmas tree */
+.kwGrandTreeLeft,.kwGrandTreeRight{display:none!important}
+.kwGrandTreeCenter{
+  display:block!important;left:50%!important;right:auto!important;
+  bottom:10%!important;width:clamp(230px,34vw,430px)!important;
+  height:clamp(420px,76vh,720px)!important;
+  transform:translateX(-50%) perspective(1100px) rotateY(-7deg)!important;
+  transform-origin:bottom center!important;z-index:2;
+  filter:drop-shadow(24px 22px 18px #061a35bb)!important
+}
+.kwGrandTreeCenter i{
+  border-bottom-color:#08794e!important;
+  filter:drop-shadow(13px 11px 0 #03432f)!important
+}
+.kwGrandTreeCenter i:nth-of-type(1){border-bottom-color:#35b978!important}
+.kwGrandTreeCenter i:nth-of-type(2){border-bottom-color:#1a9a60!important}
+.kwGrandTreeCenter i:nth-of-type(3){border-bottom-color:#0c8050!important}
+.kwGrandTreeCenter i:nth-of-type(4){border-bottom-color:#075b3d!important}
+.kwGrandTreeCenter .kwTreeTopper{font-size:clamp(42px,6vw,68px)!important}
+@media(max-width:600px){
+  .kwGrandTreeCenter{width:clamp(245px,76vw,340px)!important;height:68vh!important;bottom:12%!important}
+}
 </style>
 </body>
 </html>
