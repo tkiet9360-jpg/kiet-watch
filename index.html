@@ -6602,20 +6602,20 @@ section#roomSection.hidden,
 </style>
 
 
-<style id="kw-camera-size-v73">
-/* Camera tiles: compact medium size, never stretch to fill the whole member panel */
+<style id="kw-camera-size-v74">
+/* Camera tiles: slightly smaller while keeping clear, proportional previews */
 #kwWatchMembersCard #cameraGrid{
  display:grid!important;
- grid-template-columns:repeat(auto-fill,minmax(96px,124px))!important;
+ grid-template-columns:repeat(auto-fill,minmax(88px,108px))!important;
  justify-content:start!important;
  align-items:start!important;
  gap:8px!important;
 }
 #kwWatchMembersCard .cameraMemberWrap{
- width:100%!important;max-width:124px!important;min-width:0!important;
+ width:100%!important;max-width:108px!important;min-width:0!important;
 }
 #kwWatchMembersCard .cameraTile{
- width:100%!important;max-width:124px!important;
+ width:100%!important;max-width:108px!important;
  aspect-ratio:4/3!important;min-height:0!important;height:auto!important;
  max-height:none!important;
 }
@@ -6623,11 +6623,11 @@ section#roomSection.hidden,
 #kwWatchMembersCard .cameraTile .camAvatarImg{width:100%!important;height:100%!important;object-fit:cover!important}
 @media(max-width:720px){
  #kwWatchMembersCard #cameraGrid{
-  grid-template-columns:repeat(auto-fill,minmax(82px,104px))!important;
+  grid-template-columns:repeat(auto-fill,minmax(74px,92px))!important;
   justify-content:start!important;gap:7px!important;
  }
  #kwWatchMembersCard .cameraMemberWrap,
- #kwWatchMembersCard .cameraTile{max-width:104px!important}
+ #kwWatchMembersCard .cameraTile{max-width:92px!important}
  #kwWatchMembersCard .cameraTile{aspect-ratio:4/3!important;min-height:0!important}
 }
 </style>
