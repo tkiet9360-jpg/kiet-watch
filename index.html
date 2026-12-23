@@ -5970,5 +5970,49 @@ section#roomSection.hidden,
 }
 </style>
 
+
+<style id="kw-chat-remove-all-gold-v64">
+/* Remove gold styling from each individual message, including QTV message cards. */
+#kwWatchChatCard #messages .message,
+#kwWatchChatCard #messages .message.qtvMessage,
+#kwWatchChatCard #messages .message.mine,
+#kwWatchChatCard #messages .message *{
+ border-color:transparent!important;
+ outline:0!important;
+ box-shadow:none!important;
+}
+#kwWatchChatCard #messages .message,
+#kwWatchChatCard #messages .message.qtvMessage,
+#kwWatchChatCard #messages .message.mine{
+ border:0!important;
+ border-left:0!important;
+ border-right:0!important;
+ border-top:0!important;
+ border-bottom:0!important;
+ background:rgba(25,65,78,.38)!important;
+ border-radius:7px!important;
+ padding:3px 6px!important;
+ margin:2px 0!important;
+ max-width:88%!important;
+}
+#kwWatchChatCard #messages .message .messageBody>div,
+#kwWatchChatCard #messages .message .messageBody,
+#kwWatchChatCard #messages .message.qtvMessage .messageBody,
+#kwWatchChatCard #messages .message.qtvMessage .messageBody>div{
+ font-size:9px!important;
+ line-height:1.2!important;
+ font-weight:500!important;
+}
+#kwWatchChatCard #messages .message small,
+#kwWatchChatCard #messages .message.qtvMessage small{
+ font-size:8px!important;
+ line-height:1.1!important;
+ color:#b8d5df!important;
+}
+#kwWatchChatCard #messages .message .avatar{width:18px!important;height:18px!important;min-width:18px!important}
+#kwWatchChatCard #messages .message .messageActions button{font-size:8px!important;min-height:20px!important;padding:2px 4px!important}
+#kwWatchChatCard #messages{border:0!important;outline:0!important;box-shadow:none!important}
+</style>
+
 </body>
 </html>
