@@ -2765,21 +2765,32 @@ $("myName").textContent=name||"Người xem";
 }
 
 async function loadTurnServers(){
+const controller=new AbortController();
+const timeout=setTimeout(()=>controller.abort(),6000);
 try{
 const response=await fetch(TURN_WORKER_URL,{
 method:"GET",
-cache:"no-store"
+cache:"no-store",
+signal:controller.signal
 });
 if(!response.ok)throw new Error("Worker trả về HTTP "+response.status);
 const servers=await response.json();
-if(!Array.isArray(servers)||servers.length===0)throw new Error("Danh sách ICE Servers không hợp lệ");
+if(!Array.isArray(servers)||!servers.length)throw new Error("Danh sách ICE Servers không hợp lệ");
+const valid=servers.every(server=>{
+if(!server||!server.urls)return false;
+const urls=Array.isArray(server.urls)?server.urls:[server.urls];
+return urls.length>0&&urls.every(url=>typeof url==="string"&&/^(stun|stuns|turn|turns):/i.test(url));
+});
+if(!valid)throw new Error("Cấu hình ICE Server không hợp lệ");
 rtcConfig={iceServers:servers};
-console.log("KIET WATCH: TURN đã được nạp",servers.length);
+console.log("KIET WATCH: cấu hình ICE đã được nạp",servers.length);
 return true;
 }catch(error){
 console.error("KIET WATCH TURN:",error);
 rtcConfig={iceServers:[{urls:"stun:stun.l.google.com:19302"}]};
 return false;
+}finally{
+clearTimeout(timeout);
 }
 }
 const rtcReady=loadTurnServers();
@@ -3246,6 +3257,8 @@ updateCameraUI();
 function closePeer(id){
 const pc=peers.get(id);
 if(pc){
+if(pc._disconnectTimer)clearTimeout(pc._disconnectTimer);
+pc._disconnectTimer=null;
 pc.onconnectionstatechange=null;
 pc.oniceconnectionstatechange=null;
 pc.ontrack=null;
@@ -3340,6 +3353,18 @@ if(e.candidate)send("rtc-ice",{to:id,from:localId,candidate:e.candidate});
 pc.onconnectionstatechange=()=>{
 console.log("Peer",id,"connection:",pc.connectionState);
 renderRoomPresence();
+if(pc.connectionState==="connected"){
+if(pc._disconnectTimer)clearTimeout(pc._disconnectTimer);
+pc._disconnectTimer=null;
+}else if(pc.connectionState==="disconnected"&&!pc._disconnectTimer){
+pc._disconnectTimer=setTimeout(()=>{
+pc._disconnectTimer=null;
+if(pc.connectionState==="disconnected"||pc.connectionState==="failed"){
+say("Mạng bị gián đoạn. KIỆT WATCH đang thử khôi phục camera và micro...");
+restartPeerConnection(id);
+}
+},5000);
+}
 if(pc.connectionState==="failed"){
 say("Kết nối hình/tiếng bị gián đoạn. Đang thử kết nối lại...");
 restartPeerConnection(id);
@@ -4204,7 +4229,7 @@ roomMembers.set(payload.id,payload.name||"Người xem");
 if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
 if(isNew){playMemberSound("join");if(payload.role==="admin"){showAdminEntrance(payload.name||"Quản trị viên");say("👑 Admin "+(payload.name||"Quản trị viên")+" đã giáng lâm!");}else if(payload.role==="moderator")say("🛡️ QTV "+(payload.name||"Quản trị viên")+" đã tham gia phòng.");else say("👋 "+(payload.name||"Thành viên")+" đã vào phòng.");}
-createPeer(payload.id,payload.name,payload.role||peerRoles[payload.id]||"member");
+/* Peer sẽ được tạo sau khi rtcReady nạp cấu hình ICE. */
 if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role||peerRoles[payload.id]);
 })
 .on("broadcast",{event:"member-sync"},async({payload})=>{
@@ -4213,7 +4238,7 @@ roomMembers.set(payload.id,payload.name||"Người xem");
 if(payload.role)peerRoles[payload.id]=payload.role;
 if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
-createPeer(payload.id,payload.name,payload.role||peerRoles[payload.id]||"member");
+/* Peer sẽ được tạo sau khi rtcReady nạp cấu hình ICE. */
 if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role||peerRoles[payload.id]);
 })
 .on("broadcast",{event:"member-list-request"},({payload})=>{
@@ -4277,7 +4302,7 @@ roomMembers.set(payload.id,payload.name||"Người xem");
 if(payload.role)peerRoles[payload.id]=payload.role;
 if(payload.avatar)avatarById[payload.id]=payload.avatar;
 renderMembers();
-createPeer(payload.id,payload.name,payload.role||"member");
+/* Peer sẽ được tạo sau khi rtcReady nạp cấu hình ICE. */
 if(localId<payload.id)await startOffer(payload.id,payload.name,payload.role);
 })
 .on("broadcast",{event:"rtc-offer"},({payload})=>receiveOffer(payload))
