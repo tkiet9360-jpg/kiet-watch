@@ -2231,7 +2231,7 @@ footer{color:#b7d9c9!important}
   <label class="kwPrivacyToggle"><input type="checkbox" id="kwNoiseSuppress" checked> Lọc tiếng ồn</label>
   <label class="kwPrivacyToggle"><input type="checkbox" id="kwEchoCancel" checked> Khử tiếng vọng</label>
   <label class="kwPrivacyToggle"><input type="checkbox" id="kwAutoGain" checked> Tự cân bằng âm lượng</label>
-  <button type="button" id="kwMicTest">🎧 Kiểm tra micro</button><button id="kwApplyMic">Áp dụng bộ lọc micro</button><div class="kwMeter"><i id="kwMicMeter"></i></div><div class="kwUpgradeStatus" id="kwMicStatus">Bật micro rồi nói để kiểm tra âm thanh.</div>
+  <button type="button" id="kwMicTest" onclick="document.getElementById('kwMicStatus').textContent='Đã nhận thao tác chạm nút kiểm tra micro.'">🎧 Kiểm tra micro</button><button id="kwApplyMic">Áp dụng bộ lọc micro</button><div class="kwMeter"><i id="kwMicMeter"></i></div><div class="kwUpgradeStatus" id="kwMicStatus">Bật micro rồi nói để kiểm tra âm thanh.</div>
  </div>
  <div class="kwUpgradeCard"><h4>👥 PHÒNG GỌI NHÓM</h4>
   <button id="kwGridView">▦ Xem dạng lưới</button><button id="kwSpeakerView">🔊 Loa chính</button>
