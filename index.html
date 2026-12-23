@@ -1951,7 +1951,7 @@ footer{color:#b7d9c9!important}
 </section>
 
 <section id="lobby" class="panel hidden">
-<h2 style="text-align:center">🎬 Phòng xem chung</h2>
+<h2 style="text-align:center"> Phòng xem chung</h2>
 <label>Tên người xem</label>
 <input id="userName" maxlength="25" placeholder="Nhập tên của mày">
 <label>Loại phòng</label><select id="roomType" style="width:100%;padding:9px;border-radius:9px;background:#102f49;color:white;border:1px solid #ffffff40;margin:4px 0 8px"><option value="normal">Phòng thường • tối đa 8 người</option><option value="vip">👑 Phòng VIP • tối đa 20 người</option></select><button id="createBtn">＋ TẠO PHÒNG</button>
@@ -2651,7 +2651,7 @@ async function loadPublicRooms(){
    item.className="kwPublicRoom"+(r.room_type==="vip"?" vip":"");
    const info=document.createElement("div");info.className="kwPublicRoomInfo";
    const title=document.createElement("strong");
-   title.textContent=(r.room_type==="vip"?"👑 PHÒNG VIP":"🎬 PHÒNG THƯỜNG")+" • "+String(r.room_code||"");
+   title.textContent=(r.room_type==="vip"?"👑 PHÒNG VIP":" PHÒNG THƯỜNG")+" • "+String(r.room_code||"");
    const meta=document.createElement("small");
    meta.textContent="👥 "+Number(r.member_count||0)+"/"+Number(r.max_members||0)+" người"+(r.is_locked?" • 🔒 Đang khóa":" • 🟢 Đang mở");
    info.append(title,meta);
@@ -2989,7 +2989,7 @@ function setReply(sender){
 }
 $("chatCancelReplyBtn").onclick=()=>setReply("");
 $("chatStickerBtn").onclick=()=>{
- const stickers=isVipRoom?["🎉","🥰","😂","❤️","🔥","👏","🌴","✨","🐉","🎬","👑","💎","🏆","🌟","🪄","🦄","🪽","💫","🥂","🎇"]:["🎉","🥰","😂","❤️","🔥","👏","🌴","✨","🐉","🎬"];
+ const stickers=isVipRoom?["🎉","🥰","😂","❤️","🔥","👏","🌴","✨","🐉","","👑","💎","🏆","🌟","🪄","🦄","🪽","💫","🥂","🎇"]:["🎉","🥰","😂","❤️","🔥","👏","🌴","✨","🐉",""];
  const sticker=stickers[Math.floor(Math.random()*stickers.length)];
  $("chatInput").value=($("chatInput").value+" "+sticker).trim();$("chatInput").focus();
 };
@@ -5679,7 +5679,7 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
   const userLabel=labelFor(user),typeLabel=labelFor(type),codeLabel=labelFor(code);
   const hero=document.createElement("div");
   hero.id="kwLobbyChristmasLayout";
-  hero.innerHTML='<div class="kwXmasLobbyBanner"><span class="kwXmasBannerKicker">🎄 MERRY CHRISTMAS 🎄</span><strong>KIỆT WATCH</strong><small>PLAY TOGETHER • WATCH TOGETHER</small><span class="kwXmasBannerDeer">🦌</span></div><div class="kwXmasLobbyActions"><div class="kwXmasActionCard kwXmasCreate"><span>🎬</span><strong>TẠO PHÒNG</strong><small>Tạo không gian xem chung</small></div><div class="kwXmasActionCard kwXmasJoin"><span>🎟️</span><strong>THAM GIA</strong><small>Nhập mã để vào phòng</small></div></div>';
+  hero.innerHTML='<div class="kwXmasLobbyBanner"><span class="kwXmasBannerKicker">🎄 MERRY CHRISTMAS 🎄</span><strong>KIỆT WATCH</strong><small>PLAY TOGETHER • WATCH TOGETHER</small><span class="kwXmasBannerDeer">🦌</span></div><div class="kwXmasLobbyActions"><div class="kwXmasActionCard kwXmasCreate"><span></span><strong>TẠO PHÒNG</strong><small>Tạo không gian xem chung</small></div><div class="kwXmasActionCard kwXmasJoin"><span>🎟️</span><strong>THAM GIA</strong><small>Nhập mã để vào phòng</small></div></div>';
   title.insertAdjacentElement("afterend",hero);
   const cards=hero.querySelectorAll(".kwXmasActionCard");
   const createCard=cards[0],joinCard=cards[1];
