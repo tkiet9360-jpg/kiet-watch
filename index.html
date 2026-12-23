@@ -1389,6 +1389,14 @@ button{white-space:normal;line-height:1.25}
  #roomLayout>section:first-child>#roomTools{grid-column:1/-1;grid-row:9}
 }
 
+
+/* Danh hiệu trên bảng tên camera: ánh vàng chạy, viền hồng phát sáng */
+#cameraGrid .cameraTile>span.kwCameraTitle{color:#fff2b0!important;border:1px solid #ffd86b!important;background:linear-gradient(110deg,#26102fdd 0%,#70410ddd 28%,#b36a19ee 48%,#5c164fdd 72%,#26102fdd 100%)!important;background-size:220% 100%!important;box-shadow:0 0 7px #ffd447,0 0 15px #ff5ac8,0 0 24px #ff9cde,inset 0 0 8px #fff4a055!important;text-shadow:0 0 4px #fff4b0,0 0 9px #ffd447,0 0 15px #ff72ca!important;animation:kwCameraTitleShine 2.4s linear infinite,kwCameraTitlePulse 1.5s ease-in-out infinite alternate!important}
+#cameraGrid .cameraTile>span.kwCameraTitle::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 25%,#fff9 48%,transparent 70%);background-size:220% 100%;animation:kwCameraTitleSweep 2.2s linear infinite;pointer-events:none}
+@keyframes kwCameraTitleShine{from{background-position:100% 50%}to{background-position:-120% 50%}}
+@keyframes kwCameraTitleSweep{from{background-position:120% 50%}to{background-position:-120% 50%}}
+@keyframes kwCameraTitlePulse{from{filter:brightness(.92);box-shadow:0 0 5px #ffd447,0 0 10px #ff5ac8}to{filter:brightness(1.28);box-shadow:0 0 11px #ffe77a,0 0 22px #ff72ca,0 0 30px #ffb34d}}
+@media(prefers-reduced-motion:reduce){#cameraGrid .cameraTile>span.kwCameraTitle{animation:none!important}#cameraGrid .cameraTile>span.kwCameraTitle::after{animation:none!important}}
 </style>
 
 <style>
@@ -3457,7 +3465,7 @@ if(expanded)toggleTileExpand(expanded,expanded.querySelector(".tileExpand"));
 }
 });
 
-function kwUpdateCameraTitle(id){const item=tiles.get(id);if(!item?.caption)return;const base=item.caption.dataset.baseName||roomMembers.get(id)||item.caption.textContent.split(" · ")[0]||"Người xem";item.caption.dataset.baseName=base;const uid=id===localId?authUser?.id:kwAuthUidByMember.get(id);const title=uid?kwMemberTitles.get(uid):null;const live=item.tile.classList.contains("is-live");item.caption.textContent=base+(title?.title?" · "+title.title:"")+(live?" • ĐANG LIVE":"");}
+function kwUpdateCameraTitle(id){const item=tiles.get(id);if(!item?.caption)return;const base=item.caption.dataset.baseName||roomMembers.get(id)||item.caption.textContent.split(" · ")[0]||"Người xem";item.caption.dataset.baseName=base;const uid=id===localId?authUser?.id:kwAuthUidByMember.get(id);const title=uid?kwMemberTitles.get(uid):null;const live=item.tile.classList.contains("is-live");item.caption.classList.toggle("kwCameraTitle",!!title?.title);item.caption.textContent=base+(title?.title?" · "+title.title:"")+(live?" • ĐANG LIVE":"");}
 
 function makeTile(id,label,role){
 if(tiles.has(id))return tiles.get(id);
@@ -4007,7 +4015,7 @@ if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn"))emojiPicker.classLi
 });
 
 async function kwLoadMemberTitles(){if(kwTitlesLoaded||!authUser)return;kwTitlesLoaded=true;try{const {data,error}=await db.from("kw_member_titles").select("user_id,title,subtitle,is_active").eq("is_active",true);if(error)throw error;kwMemberTitles.clear();(data||[]).forEach(x=>kwMemberTitles.set(x.user_id,x));for(const id of tiles.keys())kwUpdateCameraTitle(id);kwUpdateSelfCameraTitle();renderMembers();}catch(e){kwTitlesLoaded=false;console.warn("Không tải được danh hiệu thành viên:",e.message);}}
-function kwUpdateSelfCameraTitle(){const el=$("selfLabel");if(!el)return;const base=el.dataset.baseName||((screenSharing?(name+" (Đang chiếu màn hình)"):(name||"Bạn")+" (Bạn)"));el.dataset.baseName=base;const t=authUser?.id?kwMemberTitles.get(authUser.id):null;el.textContent=base+(t?.title?" · "+t.title:"");}
+function kwUpdateSelfCameraTitle(){const el=$("selfLabel");if(!el)return;const base=el.dataset.baseName||((screenSharing?(name+" (Đang chiếu màn hình)"):(name||"Bạn")+" (Bạn)"));el.dataset.baseName=base;const t=authUser?.id?kwMemberTitles.get(authUser.id):null;el.classList.toggle("kwCameraTitle",!!t?.title);el.textContent=base+(t?.title?" · "+t.title:"");}
 function kwAppendMemberTitle(parent,uid){const t=uid?kwMemberTitles.get(uid):null;if(!t)return;const wrap=document.createElement("div");wrap.className="kwMemberTitleWrap";const title=document.createElement("div");title.className="kwMemberTitle";title.textContent=t.title;wrap.appendChild(title);if(t.subtitle){const sub=document.createElement("small");sub.className="kwMemberTitleSub";sub.textContent=t.subtitle;wrap.appendChild(sub);}parent.appendChild(wrap);}
 function renderRoomPresence(){
 const el=$("roomPresence");if(!el)return;
