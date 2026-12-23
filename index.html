@@ -2441,26 +2441,40 @@ indicator.setAttribute("aria-label",indicator.title);
 function setMicIndicator(target,active){
 const indicator=getMicIndicator(target);
 if(!indicator)return;
-indicator.classList.toggle("speaking",!!active);
-indicator.title=active?"Micro đang thu giọng nói":(indicator.classList.contains("mic-enabled")?"Micro đã bật • Chưa phát hiện giọng nói":"Micro đang tắt");
+const isSelf=target===$("selfTile")||target?.tile===$("selfTile");
+const allowed=!isSelf||(
+micOn&&!!micStream&&micStream.getAudioTracks().some(track=>
+track.readyState==="live"&&track.enabled&&!track.muted
+)
+);
+const speaking=!!active&&allowed;
+indicator.classList.toggle("speaking",speaking);
+indicator.title=speaking?"Micro đang thu giọng nói":(indicator.classList.contains("mic-enabled")?"Micro đã bật • Chưa phát hiện giọng nói":"Micro đang tắt");
 }
 
 function stopSpeechMeter(key){
 const meter=speechMeters.get(key);
-if(!meter)return;
+if(meter){
 if(meter.timer)clearTimeout(meter.timer);
 try{
-meter.source.disconnect();
-meter.analyser.disconnect();
+meter.source?.disconnect();
+meter.analyser?.disconnect();
 meter.silentGain?.disconnect();
-}catch(e){}
+}catch(error){}
 speechMeters.delete(key);
+}
+if(key==="self")setMicIndicator($("selfTile"),false);
 }
 
 function startSpeechMeter(key,stream,target){
 stopSpeechMeter(key);
+const isSelf=key==="self";
+if(isSelf&&(!micOn||stream!==micStream)){
+setMicIndicator(target,false);
+return;
+}
 const audioTracks=stream?.getAudioTracks?.().filter(track=>
-track.readyState==="live"&&track.enabled
+track.readyState==="live"&&track.enabled&&!track.muted
 )||[];
 if(!audioTracks.length){
 setMicIndicator(target,false);
@@ -2469,41 +2483,43 @@ return;
 const ctx=getSpeechAudioContext(key);
 if(!ctx)return;
 try{
-if(ctx.state==="suspended")ctx.resume().catch(e=>console.warn("Audio meter resume:",e));
+if(ctx.state==="suspended")ctx.resume().catch(error=>console.warn("Audio meter resume:",error));
 const audioStream=new MediaStream(audioTracks);
 const source=ctx.createMediaStreamSource(audioStream);
 const analyser=ctx.createAnalyser();
 analyser.fftSize=1024;
 analyser.smoothingTimeConstant=0.65;
 source.connect(analyser);
-/* Safari iOS cần nhánh WebAudio nối tới destination để analyser cập nhật ổn định.
-   Gain bằng 0 bảo đảm không phát tiếng micro ra loa. */
 const silentGain=ctx.createGain();
 silentGain.gain.value=0;
 analyser.connect(silentGain);
 silentGain.connect(ctx.destination);
 const data=new Float32Array(analyser.fftSize);
-const state={source,analyser,silentGain,timer:0};
+const state={source,analyser,silentGain,timer:0,stream,target};
 speechMeters.set(key,state);
-
-/* Đo mức nói khoảng 8 lần/giây thay vì 60 lần/giây để giảm tải CPU và pin. */
 const tick=()=>{
-if(!speechMeters.has(key))return;
+if(speechMeters.get(key)!==state)return;
+const stillValid=!isSelf||(
+micOn&&micStream===stream&&audioTracks.some(track=>
+track.readyState==="live"&&track.enabled&&!track.muted
+)
+);
+if(!stillValid){
+stopSpeechMeter(key);
+return;
+}
 if(!document.hidden){
 analyser.getFloatTimeDomainData(data);
 let sum=0;
-for(let i=0;i<data.length;i++){
-const value=data[i];
-sum+=value*value;
-}
+for(let i=0;i<data.length;i++)sum+=data[i]*data[i];
 const rms=Math.sqrt(sum/data.length);
 setMicIndicator(target,rms>SPEECH_THRESHOLD);
 }
 state.timer=setTimeout(tick,document.hidden?500:125);
 };
 state.timer=setTimeout(tick,125);
-}catch(e){
-console.warn("Không phân tích được âm thanh:",e);
+}catch(error){
+console.warn("Không phân tích được âm thanh:",error);
 setMicIndicator(target,false);
 }
 }
