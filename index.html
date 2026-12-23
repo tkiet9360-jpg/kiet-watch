@@ -1933,6 +1933,16 @@ footer{color:#b7d9c9!important}
   <div class="kwSnowDrifts"></div>
   <div class="kwSnowParticles"></div>
 </div>
+<div id="kwMusicTopWrap" style="max-width:1100px;margin:8px auto 0;padding:0 5px"><section id="kwLobbyMusic" class="panel" style="margin:10px 0;padding:12px;border:1px solid #d8b45f;background:linear-gradient(120deg,#143d35,#5a1b2b,#173d35);border-radius:14px">
+ <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
+  <div><b>🎄 Nhạc Giáng Sinh</b><div id="kwLobbyMusicStatus" style="font-size:11px;color:#f4dfad;margin-top:3px">Nhạc nền sảnh • âm lượng nhẹ</div></div>
+  <button id="kwLobbyMusicToggle" type="button" style="width:auto;min-width:120px">▶️ Bật nhạc</button>
+ </div>
+ <label for="kwLobbyMusicVolume" style="display:block;margin-top:9px">🔉 Âm lượng</label>
+ <input id="kwLobbyMusicVolume" type="range" min="0" max="0.6" step="0.05" value="0.22" style="width:100%;min-height:22px">
+ <audio id="kwLobbyMusicAudio" preload="none" loop playsinline src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Anonimo_-_We_Wish_You_a_Merry_Christmas.ogg"></audio>
+ <div style="font-size:10px;color:#e8d7b6;margin-top:5px">Nhạc không lời • Bản thu dùng phạm vi công cộng</div>
+</section></div>
 <header>
 <h1>KIỆT WATCH</h1>
 <p>MERRY CHRISTMAS • WATCH TOGETHER</p>
@@ -1951,16 +1961,7 @@ footer{color:#b7d9c9!important}
 
 <section id="lobby" class="panel hidden">
 <h2 style="text-align:center"> Phòng xem chung</h2>
-<section id="kwLobbyMusic" class="panel" style="margin:10px 0;padding:12px;border:1px solid #d8b45f;background:linear-gradient(120deg,#143d35,#5a1b2b,#173d35);border-radius:14px">
- <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap">
-  <div><b>🎄 Nhạc Giáng Sinh</b><div id="kwLobbyMusicStatus" style="font-size:11px;color:#f4dfad;margin-top:3px">Nhạc nền sảnh • âm lượng nhẹ</div></div>
-  <button id="kwLobbyMusicToggle" type="button" style="width:auto;min-width:120px">▶️ Bật nhạc</button>
- </div>
- <label for="kwLobbyMusicVolume" style="display:block;margin-top:9px">🔉 Âm lượng</label>
- <input id="kwLobbyMusicVolume" type="range" min="0" max="0.6" step="0.05" value="0.22" style="width:100%;min-height:22px">
- <audio id="kwLobbyMusicAudio" preload="none" loop playsinline src="https://commons.wikimedia.org/wiki/Special:Redirect/file/Anonimo_-_We_Wish_You_a_Merry_Christmas.ogg"></audio>
- <div style="font-size:10px;color:#e8d7b6;margin-top:5px">Nhạc không lời • Bản thu dùng phạm vi công cộng</div>
-</section>
+
 <label>Tên người xem</label>
 <input id="userName" maxlength="25" placeholder="Nhập tên của mày">
 <label>Loại phòng</label><select id="roomType" style="width:100%;padding:9px;border-radius:9px;background:#102f49;color:white;border:1px solid #ffffff40;margin:4px 0 8px"><option value="normal">Phòng thường • tối đa 8 người</option><option value="vip">👑 Phòng VIP • tối đa 20 người</option></select><button id="createBtn">＋ TẠO PHÒNG</button>
