@@ -2575,7 +2575,8 @@ placeholder.textContent="👤";
 }
 
 function updateMyAvatar(){
-setTileAvatar({placeholder:$("selfTile").querySelector(".camPlaceholder")},myAvatar);
+const selfTile=$("selfTile");
+if(selfTile){setTileAvatar({placeholder:selfTile.querySelector(".camPlaceholder")},myAvatar);}
 if(myAvatar){$("myAvatar").src=myAvatar;$("myAvatar").classList.remove("avatarDefault")}
 else{$("myAvatar").src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Crect width='50' height='50' rx='25' fill='%2328516b'/%3E%3Ctext x='25' y='34' text-anchor='middle' font-size='27'%3E%F0%9F%91%A4%3C/text%3E%3C/svg%3E";$("myAvatar").classList.add("avatarDefault")}
 $("myName").textContent=name||"Người xem";
@@ -2920,7 +2921,10 @@ video.playsInline=true;
 video.muted=true;
 if(video.srcObject!==stream)video.srcObject=stream;
 const hasVideo=!!stream&&stream.getVideoTracks().some(t=>t.readyState==="live"&&t.enabled);
-const selfPlaceholder=$("selfTile").querySelector(".camPlaceholder");
+const selfTile=$("selfTile");
+if(!selfTile)return;
+const selfPlaceholder=selfTile.querySelector(".camPlaceholder");
+if(!selfPlaceholder)return;
 setTileAvatar({placeholder:selfPlaceholder},myAvatar);
 selfPlaceholder.classList.toggle("hidden",hasVideo);
 if(hasVideo)video.play().catch(e=>console.warn("Không tự phát video xem trước:",e));
@@ -2958,8 +2962,8 @@ item.caption.textContent=active
 :(memberName||roomMembers.get(id)||"Người xem");
 }
 if(id===localId){
-$("selfTile").classList.toggle("is-live",!!active);
-$("selfTile").classList.toggle("qtvTile",userRole==="admin"||userRole==="moderator");
+$("selfTile")?.classList.toggle("is-live",!!active);
+$("selfTile")?.classList.toggle("qtvTile",userRole==="admin"||userRole==="moderator");
 }
 updateLiveUI();
 }
@@ -3899,7 +3903,7 @@ avatarById={};
 peerRoles={};
 localId=crypto.randomUUID?crypto.randomUUID():Math.random().toString(36).slice(2)+Date.now();
 loadMyAvatar();
-$("selfTile").classList.toggle("qtvTile",userRole==="admin"||userRole==="moderator");
+$("selfTile")?.classList.toggle("qtvTile",userRole==="admin"||userRole==="moderator");
 $("roomCode").textContent=code;
 $("kwVipRoomBar").classList.toggle("hidden",!isVipRoom);
 $("kwVipPins").classList.toggle("hidden",!isVipRoom);
@@ -4113,7 +4117,7 @@ renderRoomPresence();
 unreadChat=0;updateUnread();
 liveMembers.clear();
 updateLiveUI();
-$("selfTile").classList.remove("is-live");
+$("selfTile")?.classList.remove("is-live");
 document.body.classList.remove("hasExpandedTile");
 $("selfExpandBtn").textContent="⛶ Phóng to";
 renderMembers();
