@@ -5476,137 +5476,136 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
 
 
 
-<style id="kw-christmas-room-layout-v53">
-#roomLayout{display:flex!important;flex-direction:column!important;gap:10px!important;max-width:760px;margin:0 auto}
-#roomLayout>section:first-child{width:100%;box-sizing:border-box;padding:9px!important;border:1px solid #e6c16a!important;border-radius:17px!important;background:linear-gradient(155deg,#063c2c,#071f1b)!important}
-#playerWrap{width:100%;aspect-ratio:16/9;min-height:0!important;max-height:none!important;border:2px solid #e8c56e!important;border-radius:13px!important;overflow:hidden;background:#050b0a!important}
-#playerWrap video,#playerWrap iframe,#playerWrap #facebookPlayerHost{width:100%!important;height:100%!important;object-fit:contain}
-#kwChristmasMembers{width:100%;box-sizing:border-box;padding:8px;border:1px solid #d9b65f;border-radius:16px;background:linear-gradient(145deg,#073b2d,#071f1c);box-shadow:0 7px 18px #0004}
-#kwChristmasMembers h3{margin:0 0 8px;color:#ffe2a0!important;font-size:15px}
-#kwChristmasMembers #cameraGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-#kwChristmasMembers .cameraMemberWrap{min-width:0}
-#kwChristmasMembers .cameraTile{width:100%;aspect-ratio:1/1;min-height:0!important;border:1px solid #d9b65f!important;border-radius:12px!important;overflow:hidden}
-#kwChristmasMembers .cameraTile video{width:100%;height:100%;object-fit:cover}
-#kwChristmasMembers .cameraTile .camPlaceholder{font-size:clamp(26px,8vw,42px)}
-#kwChristmasBottom{display:grid;grid-template-columns:minmax(0,1fr) 76px;gap:8px;align-items:stretch}
-#kwChristmasBottom>#chatPanel{min-width:0;margin:0!important;padding:10px!important;border:1px solid #d9b65f!important;border-radius:16px!important;background:linear-gradient(155deg,#073b2d,#061f1b)!important}
-#kwChristmasBottom #messages{height:clamp(170px,26vh,280px);min-height:150px;max-height:36vh}
-#kwChristmasDock{display:flex;flex-direction:column;gap:7px}
-#kwChristmasDock button{min-width:0;width:100%;min-height:62px;padding:7px 3px!important;border-radius:12px!important;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:11px!important;white-space:normal}
-#kwChristmasDock button:before{font-size:22px}
-#kwChristmasDock #cameraBtn:before{content:"📷"}
-#kwChristmasDock #micBtn:before{content:"🎙️"}
-#kwChristmasDock #screenBtn:before{content:"📱"}
-#kwChristmasDock #cameraBtn,#kwChristmasDock #micBtn,#kwChristmasDock #screenBtn{font-size:10px!important}
-#kwChristmasAdvanced{margin-top:8px;border:1px solid #cba85b;border-radius:13px;background:#082b23;padding:8px}
-#kwChristmasAdvanced>summary{color:#ffe3a0;font-weight:900;cursor:pointer}
-#kwChristmasAdvanced #cameraPanel{display:block!important;margin:8px 0 0!important;padding:8px!important;background:transparent!important;border:0!important;box-shadow:none!important}
-#kwChristmasAdvanced #cameraPanel>.cameraTop,#kwChristmasAdvanced #cameraPanel>.cameraControls:first-of-type{display:none!important}
+
+
+
+
+
+
+
+
+<style id="kw-christmas-room-final-v55">
+/* Clean Christmas room layout — rebuilt for iPhone first */
+#roomSection{width:100%!important;max-width:1180px!important;margin:0 auto!important;padding:8px!important;box-sizing:border-box!important}
+#roomSection>.roomTop{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;flex-wrap:wrap!important;padding:12px 14px!important;margin:0 0 12px!important;border:1px solid #e8c66f!important;border-radius:18px!important;background:linear-gradient(105deg,#063c2b,#07513a 58%,#671c2c)!important;box-shadow:0 6px 20px #0006,inset 0 1px #fff5!important}
+#roomSection>.roomTop h2{font-size:clamp(15px,3.4vw,22px)!important;color:#ffe5a2!important;margin:0!important}
+#roomSection>.roomTop button{min-height:38px!important;padding:7px 11px!important;border-radius:11px!important}
+#roomLayout{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
+#roomLayout>section:first-child{display:block!important;flex:0 0 auto!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;padding:10px!important;box-sizing:border-box!important;border:1px solid #e8c66f!important;border-radius:19px!important;background:linear-gradient(155deg,#063b2b,#031f1a)!important;box-shadow:0 9px 25px #0007!important}
+#playerWrap{position:relative!important;display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;height:auto!important;aspect-ratio:16/9!important;min-height:180px!important;max-height:none!important;overflow:hidden!important;border:3px solid #f2cb69!important;border-radius:17px!important;background:#061b20!important;box-shadow:0 0 0 2px #fff4,0 0 18px #e6b94d55!important;box-sizing:border-box!important}
+#playerWrap>video,#playerWrap>iframe,#playerWrap>#facebookPlayerHost{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important}
+#emptyPlayer{display:flex;align-items:center;justify-content:center;flex-direction:column;min-height:180px}
+#playerStatus{margin:7px 2px 0!important;color:#f5dfa8!important;font-size:12px!important}
+#openWebsiteExternalBtn{max-width:100%!important}
+#kwChristmasMembersFinal{width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:10px!important;border:1px solid #dcb95f!important;border-radius:18px!important;background:linear-gradient(145deg,#06402e,#04231c)!important;box-shadow:0 8px 22px #0006!important}
+#kwChristmasMembersFinal>h3{margin:0 0 9px!important;color:#ffe3a0!important;font-size:15px!important}
+#kwChristmasMembersFinal #cameraGrid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#kwChristmasMembersFinal .cameraMemberWrap{width:100%!important;min-width:0!important;max-width:100%!important;box-sizing:border-box!important}
+#kwChristmasMembersFinal .cameraTile{position:relative!important;width:100%!important;min-width:0!important;min-height:0!important;aspect-ratio:1/1!important;height:auto!important;max-width:100%!important;overflow:hidden!important;border:2px solid #eac76d!important;border-radius:15px!important;background:linear-gradient(145deg,#075037,#092b39)!important;box-shadow:0 3px 10px #0007,0 0 9px #e8bd5a55!important;box-sizing:border-box!important}
+#kwChristmasMembersFinal .cameraTile video{width:100%!important;height:100%!important;object-fit:cover!important}
+#kwChristmasMembersFinal .cameraTile>span{max-width:95%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+#kwChristmasBottomFinal{display:grid!important;grid-template-columns:minmax(0,1fr) 86px!important;gap:9px!important;align-items:stretch!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#kwChristmasBottomFinal>#chatPanel{display:block!important;width:100%!important;min-width:0!important;max-width:100%!important;margin:0!important;padding:10px!important;border:1px solid #e1bd63!important;border-radius:17px!important;background:linear-gradient(150deg,#063c2c,#031c18)!important;box-shadow:0 8px 22px #0006!important;box-sizing:border-box!important}
+#kwChristmasBottomFinal>#chatPanel>h3{margin:0 0 8px!important;color:#ffe4a1!important;font-size:15px!important}
+#kwChristmasBottomFinal #myProfile{display:none!important}
+#kwChristmasBottomFinal #messages{display:flex!important;flex-direction:column!important;gap:6px!important;width:100%!important;height:clamp(180px,27vh,300px)!important;min-height:160px!important;max-height:36vh!important;overflow-y:auto!important;padding:6px!important;box-sizing:border-box!important;border-radius:10px!important;background:#001d18a8!important}
+#kwChristmasBottomFinal #messages .message{max-width:94%!important;font-size:12px!important;line-height:1.35!important;padding:6px 8px!important}
+#kwChristmasBottomFinal #chatModTools{margin:4px 0!important}
+#kwChristmasBottomFinal .chatSend{display:flex!important;align-items:center!important;gap:5px!important;width:100%!important;min-width:0!important;margin-top:7px!important;padding:4px!important;box-sizing:border-box!important}
+#kwChristmasBottomFinal .chatSend button{flex:0 0 auto!important;min-width:34px!important;min-height:38px!important;padding:5px 7px!important;border-radius:10px!important}
+#kwChristmasBottomFinal #voiceRecordBtn{display:none!important}
+#kwChristmasBottomFinal #chatInput{flex:1 1 auto!important;width:1%!important;min-width:0!important;height:40px!important;min-height:40px!important;padding:7px 9px!important;font-size:13px!important;box-sizing:border-box!important}
+#kwChristmasBottomFinal #sendBtn{min-width:42px!important}
+#kwChristmasDockFinal{display:flex!important;flex-direction:column!important;gap:8px!important;min-width:0!important}
+#kwChristmasDockFinal button{display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:5px!important;width:100%!important;min-width:0!important;min-height:78px!important;padding:8px 4px!important;border:1px solid #f0ca70!important;border-radius:15px!important;background:linear-gradient(145deg,#075139,#03251d)!important;color:#fff4d9!important;font-size:11px!important;font-weight:900!important;line-height:1.2!important;white-space:normal!important;box-shadow:0 5px 13px #0006,inset 0 1px #fff4!important}
+#kwChristmasDockFinal button:before{font-size:24px!important;line-height:1}
+#kwChristmasDockFinal #cameraBtn:before{content:"📷"}
+#kwChristmasDockFinal #micBtn:before{content:"🎙️"}
+#kwChristmasDockFinal #screenBtn:before{content:"🖥️"}
+#kwChristmasAdvancedFinal{width:100%!important;margin:0!important;padding:9px 11px!important;border:1px solid #caa85b!important;border-radius:14px!important;background:#052b22!important;box-sizing:border-box!important}
+#kwChristmasAdvancedFinal>summary{color:#ffe2a0!important;font-weight:900!important;cursor:pointer!important}
+#kwChristmasAdvancedFinal #cameraPanel{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:8px 0 0!important;padding:8px!important;background:transparent!important;border:0!important;box-shadow:none!important;box-sizing:border-box!important}
+#kwChristmasAdvancedFinal #cameraPanel .cameraTop{display:none!important}
+#kwChristmasAdvancedFinal #cameraPanel #cameraGrid{display:none!important}
+#kwChristmasAdvancedFinal #cameraPanel .cameraControls{display:flex!important;flex-wrap:wrap!important;gap:6px!important}
+#kwChristmasAdvancedFinal #cameraPanel .cameraControls button{flex:1 1 140px!important;min-width:0!important}
+#kwChristmasAdvancedFinal #cameraPanel .mediaDeviceRow{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
+#kwChristmasAdvancedFinal #cameraPanel select{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#kwChristmasFeatureDetails{width:100%!important;margin:0!important;border:1px solid #caa85b!important;border-radius:14px!important;background:#052b22!important;padding:9px 11px!important;box-sizing:border-box!important}
+#kwChristmasFeatureDetails>summary{color:#ffe2a0!important;font-weight:900!important}
+#kwChristmasFeatureDetails #kwFeatureHub{display:block!important;margin-top:8px!important}
 @media(max-width:600px){
- #roomSection{padding:4px!important}
- #roomSection .roomTop{padding:9px!important;gap:6px}
- #roomLayout{gap:8px!important}
- #kwChristmasMembers #cameraGrid{grid-template-columns:repeat(3,minmax(0,1fr))}
- #kwChristmasMembers .cameraTile{aspect-ratio:1/1}
- #kwChristmasBottom{grid-template-columns:minmax(0,1fr) 68px;gap:6px}
- #kwChristmasBottom #chatPanel{padding:8px!important}
- #kwChristmasBottom #messages{height:185px;max-height:30vh}
- #kwChristmasDock button{min-height:59px;font-size:9px!important}
+ #roomSection{padding:5px!important}
+ #roomSection>.roomTop{padding:9px!important;margin-bottom:9px!important}
+ #roomLayout{gap:9px!important}
+ #roomLayout>section:first-child{padding:7px!important}
+ #playerWrap{min-height:165px!important;border-radius:13px!important}
+ #kwChristmasMembersFinal{padding:7px!important}
+ #kwChristmasMembersFinal #cameraGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:6px!important}
+ #kwChristmasMembersFinal .cameraTile{border-radius:11px!important}
+ #kwChristmasBottomFinal{grid-template-columns:minmax(0,1fr) 70px!important;gap:6px!important}
+ #kwChristmasBottomFinal>#chatPanel{padding:7px!important}
+ #kwChristmasBottomFinal #messages{height:205px!important;min-height:170px!important;max-height:30vh!important}
+ #kwChristmasBottomFinal .chatSend{gap:4px!important}
+ #kwChristmasBottomFinal .chatSend button{min-width:31px!important;min-height:36px!important;padding:4px!important}
+ #kwChristmasBottomFinal #chatInput{font-size:12px!important}
+ #kwChristmasDockFinal{gap:6px!important}
+ #kwChristmasDockFinal button{min-height:67px!important;padding:6px 2px!important;font-size:10px!important;border-radius:12px!important}
+ #kwChristmasDockFinal button:before{font-size:21px!important}
 }
-@media(max-width:360px){
- #kwChristmasBottom{grid-template-columns:minmax(0,1fr) 60px}
- #kwChristmasDock button{min-height:54px}
+@media(max-width:370px){
+ #kwChristmasBottomFinal{grid-template-columns:minmax(0,1fr) 62px!important}
+ #kwChristmasDockFinal button{min-height:62px!important}
+ #kwChristmasBottomFinal #messages .message{font-size:11px!important}
 }
 </style>
-<script id="kw-christmas-room-layout-runtime-v53">
+<script id="kw-christmas-room-final-runtime-v55">
 (()=>{
  const arrange=()=>{
+  const room=document.getElementById("roomSection");
   const layout=document.getElementById("roomLayout");
   const main=layout?.querySelector(":scope > section:first-child");
+  const player=document.getElementById("playerWrap");
+  const grid=document.getElementById("cameraGrid");
   const camera=document.getElementById("cameraPanel");
   const chat=document.getElementById("chatPanel");
-  const grid=document.getElementById("cameraGrid");
-  if(!layout||!main||!camera||!chat||!grid)return;
-  let members=document.getElementById("kwChristmasMembers");
-  if(!members){
-   members=document.createElement("section");members.id="kwChristmasMembers";
-   members.innerHTML="<h3>🎄 THÀNH VIÊN TRONG PHÒNG</h3>";
-   main.insertAdjacentElement("afterend",members);
-  }
+  if(!room||!layout||!main||!player||!grid||!camera||!chat)return false;
+  let members=document.getElementById("kwChristmasMembersFinal");
+  if(!members){members=document.createElement("section");members.id="kwChristmasMembersFinal";members.innerHTML="<h3>🎄 THÀNH VIÊN TRONG PHÒNG</h3>";}
+  let bottom=document.getElementById("kwChristmasBottomFinal");
+  if(!bottom){bottom=document.createElement("div");bottom.id="kwChristmasBottomFinal";}
+  let dock=document.getElementById("kwChristmasDockFinal");
+  if(!dock)dock=document.createElement("aside"),dock.id="kwChristmasDockFinal";
+  let advanced=document.getElementById("kwChristmasAdvancedFinal");
+  if(!advanced){advanced=document.createElement("details");advanced.id="kwChristmasAdvancedFinal";advanced.innerHTML="<summary>⚙️ Cài đặt camera, micro và thiết bị nâng cao</summary>";}
+  let featureDetails=document.getElementById("kwChristmasFeatureDetails");
+  const feature=document.getElementById("kwFeatureHub");
+  if(feature&&!featureDetails){featureDetails=document.createElement("details");featureDetails.id="kwChristmasFeatureDetails";featureDetails.innerHTML="<summary>✨ Tiện ích và tính năng phòng</summary>";}
+  // Put the video first, then the real member tiles, then chat and the action dock.
+  layout.appendChild(main);
+  main.style.width="100%";
   members.appendChild(grid);
-  let bottom=document.getElementById("kwChristmasBottom");
-  if(!bottom){bottom=document.createElement("div");bottom.id="kwChristmasBottom";members.insertAdjacentElement("afterend",bottom);}
+  layout.appendChild(members);
   bottom.appendChild(chat);
-  let dock=document.getElementById("kwChristmasDock");
-  if(!dock){dock=document.createElement("div");dock.id="kwChristmasDock";bottom.appendChild(dock);}
-  ["cameraBtn","micBtn","screenBtn"].forEach(id=>{const el=document.getElementById(id);if(el)dock.appendChild(el);});
-  let advanced=document.getElementById("kwChristmasAdvanced");
-  if(!advanced){
-   advanced=document.createElement("details");advanced.id="kwChristmasAdvanced";
-   advanced.innerHTML="<summary>⚙️ Cài đặt camera, micro và live nâng cao</summary>";
-   bottom.insertAdjacentElement("afterend",advanced);
-  }
+  ["cameraBtn","micBtn","screenBtn"].forEach((id)=>{
+   const button=document.getElementById(id);
+   if(button)dock.appendChild(button);
+  });
+  bottom.appendChild(dock);
+  layout.appendChild(bottom);
+  // Keep the existing device selectors, live status, camera settings and feature tools accessible.
   advanced.appendChild(camera);
+  layout.appendChild(advanced);
+  if(feature&&featureDetails){featureDetails.appendChild(feature);layout.appendChild(featureDetails);}
+  // Preserve existing DOM event handlers; move only nodes, never clone controls.
+  const cameraTop=camera.querySelector(".cameraTop");
+  if(cameraTop)cameraTop.style.display="none";
+  return true;
  };
  const run=()=>{arrange();};
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",run,{once:true});else run();
  setTimeout(run,500);
-})();
-</script>
-
-
-<style id="kw-christmas-layout-width-fix-v54">
-/* Fix collapsed/narrow room column on iPhone Safari */
-#roomSection{display:block!important;width:100%!important;max-width:none!important;min-width:0!important;box-sizing:border-box!important}
-#roomSection>#roomLayout{display:flex!important;flex-direction:column!important;align-items:stretch!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:0!important;box-sizing:border-box!important}
-#roomLayout>section:first-child,
-#roomLayout>#kwChristmasMembers,
-#roomLayout>#kwChristmasBottom,
-#roomLayout>#kwChristmasAdvanced,
-#kwChristmasMembers,#kwChristmasBottom,#kwChristmasAdvanced,
-#kwChristmasRoomSide,#kwMediaChatGroup{
- display:block; width:100%!important;max-width:100%!important;min-width:0!important;
- box-sizing:border-box!important;align-self:stretch!important;
-}
-#roomLayout>section:first-child{flex:0 0 100%!important}
-#roomLayout #playerWrap{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;aspect-ratio:16/9!important;height:auto!important}
-#roomLayout #kwChristmasMembers #cameraGrid{display:grid!important;width:100%!important;max-width:100%!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;box-sizing:border-box!important}
-#kwChristmasMembers .cameraMemberWrap,#kwChristmasMembers .cameraTile{width:100%!important;min-width:0!important;box-sizing:border-box!important}
-#kwChristmasBottom{display:grid!important;grid-template-columns:minmax(0,1fr) 68px!important;gap:7px!important;align-items:stretch!important}
-#kwChristmasBottom>#chatPanel{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
-#kwChristmasDock{display:flex!important;width:100%!important;min-width:0!important;flex-direction:column!important}
-#kwChristmasAdvanced{margin:8px 0!important;overflow:hidden!important}
-#kwChristmasAdvanced #cameraPanel{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
-#kwChristmasAdvanced #cameraPanel .mediaDeviceRow{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
-#kwChristmasAdvanced #cameraPanel select{max-width:100%!important;min-width:0!important}
-#kwChristmasBottom #messages{width:100%!important;max-width:100%!important;box-sizing:border-box!important;overflow-y:auto!important}
-#kwChristmasBottom .chatSend{display:flex!important;width:100%!important;min-width:0!important;box-sizing:border-box!important}
-#kwChristmasBottom .chatSend input{flex:1 1 auto!important;width:1%!important;min-width:0!important}
-@media(max-width:600px){
- #roomSection{padding:4px!important}
- #roomSection>#roomLayout{gap:9px!important}
- #roomLayout>section:first-child{padding:9px!important}
- #kwChristmasBottom{grid-template-columns:minmax(0,1fr) 64px!important}
- #kwChristmasMembers #cameraGrid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
-}
-</style>
-<script id="kw-christmas-layout-width-runtime-v54">
-(()=>{
- const fix=()=>{
-  const room=document.getElementById("roomSection");
-  const layout=document.getElementById("roomLayout");
-  if(!room||!layout)return;
-  [room,layout].forEach(el=>{el.style.width="100%";el.style.maxWidth="none";el.style.minWidth="0";el.style.boxSizing="border-box";});
-  const main=layout.querySelector(":scope > section:first-child");
-  if(main){main.style.width="100%";main.style.maxWidth="100%";main.style.minWidth="0";main.style.boxSizing="border-box";}
-  ["kwChristmasMembers","kwChristmasBottom","kwChristmasAdvanced"].forEach(id=>{
-   const el=document.getElementById(id);if(el){el.style.width="100%";el.style.maxWidth="100%";el.style.minWidth="0";el.style.boxSizing="border-box";}
-  });
-  const grid=document.getElementById("cameraGrid");
-  if(grid){grid.style.width="100%";grid.style.display="grid";grid.style.gridTemplateColumns="repeat(3,minmax(0,1fr))";}
- };
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",fix,{once:true});else fix();
- setTimeout(fix,700);
+ setTimeout(run,1400);
 })();
 </script>
 
