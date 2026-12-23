@@ -5774,5 +5774,55 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
 })();
 </script>
 
+
+<style id="kw-room-contained-v59">
+/* Keep every watch-room component inside one room panel */
+#roomSection{position:relative!important;width:100%!important;box-sizing:border-box!important}
+#roomLayout{display:block!important;width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important}
+#kwWatchRoomShell{display:flex!important;flex-direction:column!important;gap:10px!important;width:100%!important;max-width:100%!important;min-width:0!important;margin:10px 0!important;padding:12px!important;border:1px solid #d9b65c!important;border-radius:20px!important;background:linear-gradient(145deg,rgba(3,54,39,.96),rgba(3,22,31,.97))!important;box-shadow:0 8px 24px #0006!important;box-sizing:border-box!important;overflow:hidden!important}
+#kwWatchRoomShell #kwWatchTopRow{display:grid!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important;gap:10px!important;width:100%!important;min-width:0!important;align-items:start!important}
+#kwWatchRoomShell #kwWatchMembersRow{display:grid!important;grid-template-columns:minmax(0,1fr) 68px!important;gap:8px!important;width:100%!important;min-width:0!important;margin:0!important}
+#kwWatchRoomShell #kwWatchVideoCard,#kwWatchRoomShell #kwWatchChatCard{max-width:100%!important;min-width:0!important;max-height:none!important}
+#kwWatchRoomShell #kwWatchMembersCard{min-width:0!important}
+#kwWatchRoomShell #kwWatchAdvanced,#kwWatchRoomShell #kwWatchOtherTools,#kwWatchRoomShell #kwWatchFeatureDetails{width:100%!important;max-width:100%!important;margin:0!important;box-sizing:border-box!important}
+#kwWatchRoomShell #kwWatchAdvanced>summary,#kwWatchRoomShell #kwWatchOtherTools>summary,#kwWatchRoomShell #kwWatchFeatureDetails>summary{padding:9px 10px!important;border-radius:12px!important}
+@media(max-width:680px){
+ #kwWatchRoomShell{gap:7px!important;margin:7px 0!important;padding:7px!important;border-radius:15px!important}
+ #kwWatchRoomShell #kwWatchTopRow{grid-template-columns:minmax(0,1.05fr) minmax(0,1fr)!important;gap:6px!important}
+ #kwWatchRoomShell #kwWatchMembersRow{grid-template-columns:minmax(0,1fr) 55px!important;gap:5px!important}
+}
+</style>
+<script id="kw-room-contained-runtime-v59">
+(()=>{
+ const contain=()=>{
+  const room=document.getElementById("roomSection");
+  const layout=document.getElementById("roomLayout");
+  if(!room||!layout)return;
+  let shell=document.getElementById("kwWatchRoomShell");
+  if(!shell){shell=document.createElement("section");shell.id="kwWatchRoomShell";shell.className="panel";shell.setAttribute("aria-label","Khu vực xem phim và trò chuyện trong phòng");}
+  const top=document.getElementById("kwWatchTopRow");
+  const row=document.getElementById("kwWatchMembersRow");
+  if(top&&top.parentElement!==shell)shell.appendChild(top);
+  if(row&&row.parentElement!==shell)shell.appendChild(row);
+  ["kwWatchAdvanced","kwWatchFeatureDetails","kwWatchOtherTools"].forEach(id=>{
+   const el=document.getElementById(id);
+   if(el&&el.parentElement!==shell)shell.appendChild(el);
+  });
+  // Any room-level content previously left beside the layout stays inside the room's main panel.
+  if(shell.parentElement!==layout)layout.prepend(shell);
+  [...layout.children].forEach(el=>{
+   if(el!==shell && el.nodeType===1 && !["kwWatchRoomShell"].includes(el.id)){
+    if(el.matches("section.panel,details")||el.id==="kwFeatureHub")shell.appendChild(el);
+   }
+  });
+  // Ensure the viewing area remains a descendant of the actual room, never the lobby.
+  if(!room.contains(shell))layout.appendChild(shell);
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",contain,{once:true});else contain();
+ setTimeout(contain,450);
+ setTimeout(contain,1400);
+})();
+</script>
+
 </body>
 </html>
