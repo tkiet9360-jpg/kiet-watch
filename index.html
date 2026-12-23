@@ -6756,96 +6756,62 @@ section#roomSection.hidden,
  #kwWatchVideoCard #kwWatchMembersCard .cameraTile{width:62px!important;max-width:62px!important;aspect-ratio:1/1!important}
 }
 </style>
-<script id="kw-camera-arc-runtime-v83">
-(()=>{
- const place=()=>{
-  const video=document.getElementById("kwWatchVideoCard");
-  const members=document.getElementById("kwWatchMembersCard");
-  const player=document.getElementById("playerWrap");
-  if(!video||!members||!player)return;
-  if(members.parentElement!==video){
-   const status=document.getElementById("playerStatus");
-   const external=document.getElementById("openWebsiteExternalBtn");
-   if(external&&external.parentElement===video)video.insertBefore(members,external);
-   else if(status&&status.parentElement===video)status.insertAdjacentElement("afterend",members);
-   else video.appendChild(members);
-  }
- };
- if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",()=>setTimeout(place,1800),{once:true});
- else setTimeout(place,1800);
- setTimeout(place,2600);
-})();
-</script>
 
 
-<style id="kw-camera-reference-style-v84">
-/* Camera cards inspired by the user's reference: large paired video panels */
-#kwWatchVideoCard #kwWatchMembersCard #cameraGrid{
+
+<style id="kw-camera-reference-style-v85">
+/* Reference camera layout: two large landscape cards, side by side */
+#kwWatchMembersRow{display:block!important;width:100%!important;margin-top:10px!important}
+#kwWatchMembersCard{display:block!important;width:100%!important;min-width:0!important;padding:10px!important;box-sizing:border-box!important}
+#kwWatchMembersCard #cameraGrid{
  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;
- gap:9px!important;align-items:stretch!important;justify-content:stretch!important;
- width:100%!important;
+ gap:10px!important;width:100%!important;align-items:start!important;
 }
-#kwWatchVideoCard #kwWatchMembersCard .cameraMemberWrap{
- width:100%!important;max-width:none!important;min-width:0!important;
- padding:0 0 18px!important;transform:none!important;box-sizing:border-box!important;
+#kwWatchMembersCard .cameraMemberWrap{
+ display:block!important;position:relative!important;width:100%!important;max-width:none!important;
+ min-width:0!important;padding:0 0 23px!important;margin:0!important;transform:none!important;
+ box-sizing:border-box!important;
 }
-#kwWatchVideoCard #kwWatchMembersCard .cameraTile{
- position:relative!important;display:block!important;width:100%!important;
- max-width:none!important;height:auto!important;min-height:0!important;
- aspect-ratio:1.38/1!important;overflow:hidden!important;isolation:isolate!important;
- border:4px solid #4de9b2!important;border-radius:29px!important;
- background:linear-gradient(145deg,#092235,#03111e)!important;
- box-shadow:0 0 0 3px #3fffc455,0 0 15px #34ffc088,inset 0 0 12px #ffffff18!important;
+#kwWatchMembersCard .cameraTile{
+ position:relative!important;display:block!important;width:100%!important;max-width:none!important;
+ height:auto!important;min-height:0!important;aspect-ratio:1.38/1!important;
+ overflow:hidden!important;isolation:isolate!important;border:4px solid #4de9b2!important;
+ border-radius:25px!important;background:#061522!important;
+ box-shadow:0 0 0 2px #3fffc455,0 0 15px #34ffc088!important;box-sizing:border-box!important;
 }
-#kwWatchVideoCard #kwWatchMembersCard .cameraTile.qtvTile{
- border-color:#ff887a!important;
- box-shadow:0 0 0 3px #ff746a55,0 0 16px #ff665caa,inset 0 0 12px #ffffff18!important;
+#kwWatchMembersCard .cameraTile.qtvTile{
+ border-color:#ff887a!important;border-radius:25px!important;
+ box-shadow:0 0 0 2px #ff746a55,0 0 16px #ff665caa!important;
 }
-#kwWatchVideoCard #kwWatchMembersCard .cameraTile video,
-#kwWatchVideoCard #kwWatchMembersCard .cameraTile .camAvatarImg,
-#kwWatchVideoCard #kwWatchMembersCard .cameraTile .camPlaceholder{
+#kwWatchMembersCard .cameraTile video,
+#kwWatchMembersCard .cameraTile .camAvatarImg,
+#kwWatchMembersCard .cameraTile .camPlaceholder{
  position:absolute!important;inset:0!important;width:100%!important;height:100%!important;
  min-height:0!important;max-height:none!important;object-fit:cover!important;
 }
-#kwWatchVideoCard #kwWatchMembersCard .cameraTile .camPlaceholder{
- display:flex!important;align-items:flex-start!important;justify-content:center!important;
- padding-top:8px!important;box-sizing:border-box!important;
- background:radial-gradient(ellipse at 50% 25%,#1a3a50 0%,#071927 68%)!important;
- color:#8db5d2!important;font-size:clamp(38px,7vw,68px)!important;
+#kwWatchMembersCard .cameraTile .tileExpand{
+ position:absolute!important;top:8px!important;right:8px!important;left:auto!important;z-index:15!important;
+ padding:8px 11px!important;border:2px solid #ffffff88!important;border-radius:14px!important;
+ background:#071827eF!important;color:#fff!important;font-size:12px!important;font-weight:900!important;
 }
-#kwWatchVideoCard #kwWatchMembersCard .cameraTile .tileExpand{
- position:absolute!important;top:9px!important;right:9px!important;left:auto!important;
- z-index:12!important;padding:9px 13px!important;min-height:0!important;
- border:2px solid #ffffff77!important;border-radius:17px!important;
- background:#071827eF!important;color:#fff!important;font-size:clamp(10px,1.5vw,15px)!important;
- font-weight:900!important;box-shadow:0 3px 9px #0008!important;
+#kwWatchMembersCard .cameraTile>span{
+ position:absolute!important;left:7px!important;right:7px!important;bottom:7px!important;z-index:14!important;
+ width:auto!important;max-width:none!important;padding:8px 10px!important;border:2px solid #62e8bd!important;
+ border-radius:13px!important;background:#063d34ed!important;color:#e0fff5!important;
+ text-align:center!important;font-size:12px!important;font-weight:1000!important;
+ white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;box-sizing:border-box!important;
 }
-#kwWatchVideoCard #kwWatchMembersCard .cameraTile>span{
- position:absolute!important;left:7px!important;right:7px!important;bottom:6px!important;
- z-index:13!important;width:auto!important;max-width:none!important;
- padding:8px 10px!important;border:2px solid #d8b45b!important;border-radius:15px!important;
- background:linear-gradient(90deg,#201707ed,#3c2a0ded,#201707ed)!important;
- color:#ffe7a1!important;text-align:center!important;font-size:clamp(10px,1.6vw,15px)!important;
- font-weight:1000!important;letter-spacing:.4px!important;white-space:nowrap!important;
- overflow:hidden!important;text-overflow:ellipsis!important;box-sizing:border-box!important;
+#kwWatchMembersCard .cameraTile.qtvTile>span{
+ border-color:#d8b45b!important;background:#342309ed!important;color:#ffe7a1!important;
 }
-#kwWatchVideoCard #kwWatchMembersCard .cameraTile:not(.qtvTile)>span{
- border-color:#62e8bd!important;background:linear-gradient(90deg,#062c28ed,#084b3fed,#062c28ed)!important;
- color:#e0fff5!important;
-}
-#kwWatchVideoCard #kwWatchMembersCard .cameraTile .liveBadge{
- top:9px!important;left:9px!important;z-index:14!important;
-}
-#kwWatchVideoCard #kwWatchMembersCard .cameraTile .qtvBadge{display:none!important}
-#kwWatchVideoCard #kwWatchMembersCard .cameraMemberWrap>.micIndicator{
- right:9px!important;bottom:0!important;width:20px!important;height:20px!important;
-}
+#kwWatchMembersCard .cameraTile .liveBadge{top:8px!important;left:8px!important;z-index:16!important}
+#kwWatchMembersCard .cameraTile .qtvBadge{display:none!important}
+#kwWatchMembersCard .cameraMemberWrap>.micIndicator{right:9px!important;bottom:0!important}
 @media(max-width:720px){
- #kwWatchVideoCard #kwWatchMembersCard #cameraGrid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:6px!important}
- #kwWatchVideoCard #kwWatchMembersCard .cameraMemberWrap{padding-bottom:17px!important}
- #kwWatchVideoCard #kwWatchMembersCard .cameraTile{aspect-ratio:1.30/1!important;border-width:3px!important;border-radius:20px!important}
- #kwWatchVideoCard #kwWatchMembersCard .cameraTile .tileExpand{top:6px!important;right:6px!important;padding:6px 8px!important;border-radius:12px!important;font-size:10px!important}
- #kwWatchVideoCard #kwWatchMembersCard .cameraTile>span{left:5px!important;right:5px!important;bottom:5px!important;padding:6px 4px!important;border-radius:11px!important;font-size:10px!important}
+ #kwWatchMembersCard #cameraGrid{gap:7px!important}
+ #kwWatchMembersCard .cameraTile{aspect-ratio:1.28/1!important;border-width:3px!important;border-radius:19px!important}
+ #kwWatchMembersCard .cameraTile .tileExpand{top:6px!important;right:6px!important;padding:6px 8px!important;font-size:10px!important}
+ #kwWatchMembersCard .cameraTile>span{left:5px!important;right:5px!important;bottom:5px!important;padding:6px 4px!important;font-size:10px!important}
 }
 </style>
 
