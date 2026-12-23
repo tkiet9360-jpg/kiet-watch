@@ -7855,5 +7855,46 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
  setTimeout(addSanta,500);setTimeout(addSanta,1500);setTimeout(addSanta,3000);
 })();
 </script>
+
+<style id="kw-watchroom-santa-visible-fix-v5">
+/* Always-visible Christmas Santa fallback; independent of runtime insertion. */
+#kwWatchRoomShell{
+ position:relative!important;
+ padding-top:156px!important;
+ overflow:visible!important;
+}
+#kwWatchRoomShell:after{
+ content:"🎅"!important;
+ display:block!important;
+ visibility:visible!important;
+ opacity:1!important;
+ position:absolute!important;
+ z-index:9999!important;
+ top:24px!important;
+ right:18px!important;
+ width:auto!important;
+ height:auto!important;
+ font-family:system-ui,sans-serif!important;
+ font-size:clamp(92px,24vw,142px)!important;
+ line-height:1!important;
+ filter:drop-shadow(0 6px 8px #000c)!important;
+ pointer-events:none!important;
+ transform:rotate(4deg)!important;
+}
+#kwWatchRoomShell .kwSantaFigure{
+ display:block!important;
+ visibility:visible!important;
+ opacity:1!important;
+}
+@media(max-width:680px){
+ #kwWatchRoomShell{padding-top:142px!important}
+ #kwWatchRoomShell:after{
+  top:22px!important;
+  right:8px!important;
+  font-size:clamp(82px,25vw,112px)!important;
+ }
+}
+</style>
+
 </body>
 </html>
