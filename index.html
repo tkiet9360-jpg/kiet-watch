@@ -6360,5 +6360,103 @@ section#roomSection.hidden,
 }
 </style>
 
+
+<style id="kw-room-visual-refresh-v71">
+/* KIET WATCH room: one coherent navy/blue interface */
+#roomSection{background:linear-gradient(145deg,#07182d,#0a2340 58%,#101c3b)!important;border:1px solid #285b91!important;border-radius:22px!important;padding:12px!important;box-shadow:0 18px 48px #0007!important}
+#kwWatchTopRow{display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(0,.92fr)!important;align-items:start!important;gap:12px!important;width:100%!important;height:auto!important;min-height:0!important}
+#kwWatchLeftColumn,#kwWatchRightColumn{display:flex!important;flex-direction:column!important;align-self:start!important;align-items:stretch!important;gap:10px!important;width:100%!important;min-width:0!important;height:auto!important;min-height:0!important}
+#kwWatchVideoCard,#chatPanel{background:linear-gradient(155deg,#102d50,#091a33)!important;border:1px solid #2864a0!important;border-radius:18px!important;box-shadow:0 10px 24px #0005!important;padding:10px!important;min-width:0!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;box-sizing:border-box!important;overflow:hidden!important}
+#kwWatchVideoCard{display:flex!important;flex-direction:column!important;gap:8px!important}
+#kwWatchVideoCard #playerWrap{width:100%!important;max-width:100%!important;aspect-ratio:16/9!important;height:auto!important;min-height:0!important;max-height:none!important;border:2px solid #318bd2!important;border-radius:13px!important;overflow:hidden!important;box-shadow:0 0 0 3px #1c4b7b55!important}
+#kwWatchVideoCard #playerWrap>*{max-width:100%!important}
+#kwWatchVideoCard #playerStatus{font-size:12px!important;line-height:1.35!important;color:#c9e8ff!important;margin:0!important;padding:2px 4px!important}
+#kwWatchMembersRow{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:9px!important;width:100%!important;margin:0!important;min-width:0!important}
+#kwWatchMembersCard{background:linear-gradient(155deg,#10375a,#0a2441)!important;border:1px solid #2864a0!important;border-radius:17px!important;padding:10px!important;box-shadow:0 8px 20px #0004!important;min-width:0!important;width:100%!important;box-sizing:border-box!important}
+#kwWatchMembersCard h3{font-size:13px!important;line-height:1.25!important;color:#d9efff!important;margin:0 0 9px!important}
+#kwWatchMembersCard #cameraGrid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(105px,1fr))!important;gap:8px!important;width:100%!important;height:auto!important;min-height:0!important;align-content:start!important}
+#kwWatchMembersCard .cameraMemberWrap{width:100%!important;min-width:0!important}
+#kwWatchMembersCard .cameraTile{width:100%!important;aspect-ratio:4/3!important;height:auto!important;min-height:100px!important;max-height:240px!important;border:1px solid #4c9ed4!important;border-radius:13px!important;box-shadow:0 5px 14px #0005!important;overflow:hidden!important}
+#kwWatchControls{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;flex-direction:row!important;gap:7px!important;width:100%!important;min-width:0!important}
+#kwWatchControls button{width:100%!important;min-width:0!important;min-height:52px!important;border:1px solid #398bd0!important;border-radius:13px!important;background:linear-gradient(145deg,#1764a7,#104678)!important;color:#fff!important;font-size:11px!important;font-weight:800!important;box-shadow:0 5px 12px #0004!important;padding:7px 4px!important}
+#chatPanel{display:flex!important;flex-direction:column!important;gap:8px!important}
+#chatPanel::before{display:none!important}
+#chatPanel h3{color:#e5f4ff!important;font-size:15px!important;line-height:1.25!important;padding:2px 3px 9px!important;border-bottom:1px solid #ffffff20!important;text-shadow:none!important}
+#chatPanel .myProfile{display:flex!important;align-items:center!important;gap:8px!important;background:#ffffff0b!important;border:1px solid #ffffff14!important;border-radius:13px!important;padding:7px!important;margin:0!important;min-width:0!important}
+#chatPanel .myProfile .avatar{width:38px!important;height:38px!important;min-width:38px!important}
+#chatPanel .profileInfo strong{font-size:12px!important;color:#fff!important}
+#chatPanel .profileInfo small{font-size:10px!important;color:#a9c9e6!important}
+#chatPanel #avatarBtn{font-size:10px!important;min-height:34px!important;border-radius:10px!important;background:#174e83!important;border:1px solid #398bd0!important;color:white!important}
+#chatPanel #messages{height:clamp(180px,34vh,390px)!important;min-height:150px!important;max-height:420px!important;overflow-y:auto!important;background:#06172b!important;border:1px solid #244e78!important;border-radius:13px!important;padding:9px!important;gap:7px!important}
+#chatPanel #messages .message{font-size:12px!important;line-height:1.35!important;border-radius:12px!important;padding:8px!important}
+#chatPanel #chatModTools button{font-size:10px!important;min-height:34px!important;border-radius:10px!important;background:#8e263d!important;border:1px solid #c75b70!important;color:#fff!important}
+#chatPanel .chatSend{display:grid!important;grid-template-columns:38px minmax(0,1fr) auto!important;gap:6px!important;padding:0!important;margin:0!important;border:0!important;background:transparent!important}
+#chatPanel #emojiBtn,#chatPanel #sendBtn{min-width:38px!important;min-height:40px!important;border-radius:11px!important;font-size:12px!important}
+#chatPanel #chatInput{min-width:0!important;width:100%!important;min-height:40px!important;border-radius:11px!important;background:#06172b!important;border:1px solid #347db8!important;color:#fff!important;font-size:12px!important;padding:8px!important}
+#chatPanel #sendBtn{background:linear-gradient(145deg,#e7354e,#b51e39)!important;border:1px solid #ff8290!important;color:white!important}
+#chatPanel #voiceRecordBtn{grid-column:1/-1!important;grid-row:2!important;min-height:38px!important;border-radius:11px!important;background:linear-gradient(145deg,#6034c9,#43239b)!important;border:1px solid #9c7cff!important;color:white!important;font-size:11px!important}
+#kwWatchAdvanced,#kwWatchOtherTools,#kwWatchFeatureDetails{border:1px solid #285b91!important;border-radius:13px!important;background:#0d2947!important;color:#d9efff!important;padding:8px!important}
+#kwWatchAdvanced>summary,#kwWatchOtherTools>summary,#kwWatchFeatureDetails>summary{font-size:12px!important;color:#d9efff!important}
+@media(max-width:680px){
+ #roomSection{padding:7px!important;border-radius:15px!important}
+ #kwWatchTopRow{grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr)!important;gap:7px!important}
+ #kwWatchLeftColumn,#kwWatchRightColumn{gap:7px!important}
+ #kwWatchVideoCard,#chatPanel{padding:7px!important;border-radius:13px!important}
+ #kwWatchVideoCard #playerWrap{aspect-ratio:16/9!important}
+ #kwWatchMembersCard{padding:7px!important}
+ #kwWatchMembersCard h3{font-size:11px!important}
+ #kwWatchMembersCard #cameraGrid{grid-template-columns:minmax(0,1fr)!important;gap:7px!important}
+ #kwWatchMembersCard .cameraTile{min-height:115px!important;aspect-ratio:4/3!important}
+ #kwWatchControls{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:4px!important}
+ #kwWatchControls button{min-height:48px!important;font-size:9px!important;padding:5px 2px!important}
+ #chatPanel h3{font-size:12px!important}
+ #chatPanel .myProfile{gap:5px!important;padding:5px!important}
+ #chatPanel .myProfile .avatar{width:30px!important;height:30px!important;min-width:30px!important}
+ #chatPanel .profileInfo strong{font-size:10px!important}
+ #chatPanel .profileInfo small{display:none!important}
+ #chatPanel #avatarBtn{font-size:9px!important;min-width:44px!important;padding:4px!important}
+ #chatPanel #messages{height:clamp(175px,31vh,290px)!important;min-height:145px!important;padding:5px!important}
+ #chatPanel #messages .message{font-size:10px!important;padding:6px!important}
+ #chatPanel .chatSend{grid-template-columns:30px minmax(0,1fr) 42px!important;gap:4px!important}
+ #chatPanel #emojiBtn,#chatPanel #sendBtn{min-width:30px!important;min-height:35px!important;font-size:10px!important;padding:3px!important}
+ #chatPanel #chatInput{min-height:35px!important;font-size:10px!important;padding:5px!important}
+ #chatPanel #voiceRecordBtn{min-height:34px!important;font-size:9px!important}
+}
+</style>
+<script id="kw-room-layout-stable-v71">
+(()=>{
+ let queued=false;
+ const arrange=()=>{
+  queued=false;
+  const top=document.getElementById("kwWatchTopRow");
+  const video=document.getElementById("kwWatchVideoCard");
+  const chat=document.getElementById("chatPanel");
+  const row=document.getElementById("kwWatchMembersRow");
+  const members=document.getElementById("kwWatchMembersCard");
+  const controls=document.getElementById("kwWatchControls");
+  if(!top||!video||!chat||!row||!members||!controls)return;
+  let left=document.getElementById("kwWatchLeftColumn");
+  if(!left){left=document.createElement("div");left.id="kwWatchLeftColumn";}
+  let right=document.getElementById("kwWatchRightColumn");
+  if(!right){right=document.createElement("div");right.id="kwWatchRightColumn";}
+  if(row.parentElement!==left)left.appendChild(row);
+  if(members.parentElement!==row)row.prepend(members);
+  if(controls.parentElement!==row)row.appendChild(controls);
+  if(video.parentElement!==left)left.prepend(video);
+  if(chat.parentElement!==right)right.appendChild(chat);
+  if(left.parentElement!==top)top.appendChild(left);
+  if(right.parentElement!==top)top.appendChild(right);
+ };
+ const queue=()=>{if(queued)return;queued=true;requestAnimationFrame(arrange);};
+ const start=()=>{
+  queue();
+  const observer=new MutationObserver(queue);
+  observer.observe(document.getElementById("roomSection")||document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style"]});
+  [300,900,1800,3500].forEach(t=>setTimeout(queue,t));
+ };
+ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
+})();
+</script>
+
 </body>
 </html>
