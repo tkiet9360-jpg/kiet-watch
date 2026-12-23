@@ -1409,6 +1409,11 @@ button{white-space:normal;line-height:1.25}
 .kwFeedCommentForm input{min-width:0;flex:1;margin:0}
 .kwFeedCommentForm button{white-space:nowrap}
 @media(max-width:420px){.kwFeedPhotos{grid-template-columns:1fr}.kwFeedPhotos img{max-height:260px}}
+.kwMemberTitle{display:inline-block;margin:5px 0 1px;padding:4px 10px;border:1px solid #ffd86b;border-radius:999px;background:linear-gradient(100deg,#4b2d08,#8a5710,#4b174d);color:#fff1a8;font-weight:900;font-size:12px;letter-spacing:.7px;text-shadow:0 0 4px #fff3a0,0 0 9px #ffd447,0 0 16px #ff9c42;box-shadow:0 0 7px #ffd447aa,0 0 15px #ff72caaa,inset 0 0 8px #fff4a044;animation:kwTitleGlow 1.8s ease-in-out infinite alternate}
+.kwMemberTitleSub{display:block;margin-top:3px;color:#ff9cde;font-size:10px;font-weight:800;text-shadow:0 0 5px #ff5ac8,0 0 11px #ff5ac8;animation:kwTitlePink 2.2s ease-in-out infinite alternate}
+@keyframes kwTitleGlow{from{filter:brightness(.92);box-shadow:0 0 5px #ffd44788,0 0 10px #ff72ca88}to{filter:brightness(1.3);box-shadow:0 0 10px #ffe77a,0 0 22px #ff72ca,0 0 30px #ffb34d}}
+@keyframes kwTitlePink{from{opacity:.82;text-shadow:0 0 4px #ff5ac8}to{opacity:1;text-shadow:0 0 8px #ff5ac8,0 0 16px #ff8cdb}}
+@media(prefers-reduced-motion:reduce){.kwMemberTitle,.kwMemberTitleSub{animation:none}}
 </style>
 
 <style>
@@ -2400,6 +2405,9 @@ let authUser=null;
 let userRole="member";
 let userPermissions={video:false,chat:false,members:false,room:false};
 const roomMembers=new Map();
+const kwAuthUidByMember=new Map();
+const kwMemberTitles=new Map();
+let kwTitlesLoaded=false;
 const liveMembers=new Map();
 let cameraStream=null,micStream=null;
 let cameraFacingMode="user";
@@ -2527,7 +2535,7 @@ async function agoraJoinRoom(){
  });
  await agoraClient.join(tokenData.appId,tokenData.channel,tokenData.token,tokenData.uid);
  agoraUid=tokenData.uid;agoraJoined=true;
- await send("agora-identity",{id:localId,uid:String(agoraUid),name,role:userRole,avatar:myAvatar});
+ await send("agora-identity",{id:localId,uid:String(agoraUid),name,role:userRole,avatar:myAvatar,authUid:authUser?.id});
  await agoraSyncLocalTracks();
  agoraScheduleTokenRenewal(tokenData.expiresIn);
  say("Đã kết nối Agora. Camera và micro sẵn sàng.");
@@ -3992,6 +4000,8 @@ document.addEventListener("click",e=>{
 if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn"))emojiPicker.classList.add("hidden");
 });
 
+async function kwLoadMemberTitles(){if(kwTitlesLoaded||!authUser)return;kwTitlesLoaded=true;try{const {data,error}=await db.from("kw_member_titles").select("user_id,title,subtitle,is_active").eq("is_active",true);if(error)throw error;kwMemberTitles.clear();(data||[]).forEach(x=>kwMemberTitles.set(x.user_id,x));renderMembers();}catch(e){kwTitlesLoaded=false;console.warn("Không tải được danh hiệu thành viên:",e.message);}}
+function kwAppendMemberTitle(parent,uid){const t=uid?kwMemberTitles.get(uid):null;if(!t)return;const wrap=document.createElement("div");wrap.className="kwMemberTitleWrap";const title=document.createElement("div");title.className="kwMemberTitle";title.textContent=t.title;wrap.appendChild(title);if(t.subtitle){const sub=document.createElement("small");sub.className="kwMemberTitleSub";sub.textContent=t.subtitle;wrap.appendChild(sub);}parent.appendChild(wrap);}
 function renderRoomPresence(){
 const el=$("roomPresence");if(!el)return;
 const total=Math.max(1,roomMembers.size);
@@ -4015,6 +4025,7 @@ if(list.scrollHeight-list.scrollTop-list.clientHeight<48){unreadChat=0;updateUnr
 function renderGameHistory(){const el=$("gameHistory");if(!el)return;let rows=[];try{rows=JSON.parse(localStorage.getItem("kw-game-history-"+(room||""))||"[]");}catch(e){}el.innerHTML="";if(!rows.length){el.textContent="Chưa có kết quả trận đấu trên thiết bị này.";return;}rows.slice(-8).reverse().forEach(x=>{const row=document.createElement("div");row.className="historyRow";const left=document.createElement("span");left.textContent=x.game+" • "+x.result;const right=document.createElement("span");right.textContent=x.time;row.append(left,right);el.appendChild(row);});}
 function recordGameResult(game,result,key){if(!result||!room)return;const guard="kw-result-"+room+"-"+key;try{if(localStorage.getItem(guard))return;localStorage.setItem(guard,"1");let rows=JSON.parse(localStorage.getItem("kw-game-history-"+room)||"[]");rows.push({game,result,time:new Date().toLocaleString("vi-VN")});localStorage.setItem("kw-game-history-"+room,JSON.stringify(rows.slice(-30)));renderGameHistory();if(authUser&&(game==="Caro"?["X","O"].includes(caroMark):!!bshipSide)){const outcome=result==="Hòa"?"draw":(result.includes(name)?"win":(game==="Caro"&&result.includes(caroMark)?"win":"loss"));db.from("kw_game_results").insert({user_id:authUser.id,display_name:name||$("profileNameInput").value||"Người xem",game,outcome,room_code:room}).then(({error})=>{if(error)console.warn("Chưa lưu bảng xếp hạng:",error.message);else loadLeaderboard();});}}catch(e){console.warn("Không lưu được lịch sử trận",e);}}
 function renderMembers(){
+if(authUser&&!kwTitlesLoaded)kwLoadMemberTitles();
 const list=$("memberList");
 const directory=$("kwMemberDirectory");
 let count=$("kwMemberCount");
@@ -4046,6 +4057,7 @@ else{face.textContent="👤";}
 const info=document.createElement("div");info.className="kwMemberInfo";
 const top=document.createElement("div");top.className="kwMemberName";
 const nameEl=document.createElement("strong");nameEl.textContent=memberName+(isSelf?" (Bạn)":"");top.appendChild(nameEl);
+const memberUid=isSelf?authUser?.id:kwAuthUidByMember.get(id);if(memberUid)kwAppendMemberTitle(info,memberUid);
 const roleEl=document.createElement("span");roleEl.className="kwMemberRole "+(role==="admin"?"admin":role==="moderator"?"mod":"");roleEl.textContent=roleText;top.appendChild(roleEl);
 const state=document.createElement("div");state.className="kwMemberState";
 const online=document.createElement("span");online.className="kwMemberOnline";online.textContent="● Đang trong phòng";state.appendChild(online);
@@ -4061,6 +4073,7 @@ row.className="memberRow";
 row.dataset.userId=id;
 const label=document.createElement("span");
 label.textContent=memberName+(isSelf?" (Bạn)":"");
+const memberUid=isSelf?authUser?.id:kwAuthUidByMember.get(id);if(memberUid){const title=kwMemberTitles.get(memberUid);if(title){const tag=document.createElement("b");tag.className="kwMemberTitle";tag.style.marginLeft="7px";tag.textContent=title.title;label.appendChild(tag);}}
 if(isVipRoom){const vipTag=document.createElement("b");vipTag.className="vipRoomMember";vipTag.textContent=" 👑 VIP";label.appendChild(vipTag);}
 row.appendChild(label);
 if(!isSelf&&can("members")){
@@ -4457,6 +4470,7 @@ $("leaveBtn").click();
 if(!payload||!payload.id||payload.id===localId)return;
 const isNew=!roomMembers.has(payload.id);
 roomMembers.set(payload.id,payload.name||"Người xem");
+if(payload.authUid)kwAuthUidByMember.set(payload.id,payload.authUid);
 if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
 if(isNew){playMemberSound("join");if(payload.role==="admin"){showAdminEntrance(payload.name||"Quản trị viên");say("👑 Admin "+(payload.name||"Quản trị viên")+" đã giáng lâm!");}else if(payload.role==="moderator")say("🛡️ QTV "+(payload.name||"Quản trị viên")+" đã tham gia phòng.");else say("👋 "+(payload.name||"Thành viên")+" đã vào phòng.");}
@@ -4466,6 +4480,7 @@ if(isNew){playMemberSound("join");if(payload.role==="admin"){showAdminEntrance(p
 .on("broadcast",{event:"member-sync"},async({payload})=>{
 if(!payload||!payload.id||payload.id===localId)return;
 roomMembers.set(payload.id,payload.name||"Người xem");
+if(payload.authUid)kwAuthUidByMember.set(payload.id,payload.authUid);
 if(payload.role)peerRoles[payload.id]=payload.role;
 if(payload.screenSharing)setMemberLive(payload.id,true,payload.name);
 renderMembers();
@@ -4474,8 +4489,8 @@ renderMembers();
 })
 .on("broadcast",{event:"member-list-request"},async({payload})=>{
 if(payload&&payload.from!==localId){
- await send("member-sync",{id:localId,name,screenSharing,role:userRole});
- if(agoraJoined&&agoraUid!=null)await send("agora-identity",{id:localId,uid:String(agoraUid),name,role:userRole,avatar:myAvatar});
+ await send("member-sync",{id:localId,name,screenSharing,role:userRole,authUid:authUser?.id});
+ if(agoraJoined&&agoraUid!=null)await send("agora-identity",{id:localId,uid:String(agoraUid),name,role:userRole,avatar:myAvatar,authUid:authUser?.id});
 }
 })
 .on("broadcast",{event:"bship-state-request"},()=>{kwSyncGames("bship");})
@@ -4533,6 +4548,7 @@ setMemberLive(payload.from,!!payload.active,payload.name||"Người xem");
 .on("broadcast",{event:"cam-hello"},async({payload})=>{
 if(!payload||payload.id===localId)return;
 roomMembers.set(payload.id,payload.name||"Người xem");
+if(payload.authUid)kwAuthUidByMember.set(payload.id,payload.authUid);
 if(payload.role)peerRoles[payload.id]=payload.role;
 if(payload.avatar)avatarById[payload.id]=payload.avatar;
 renderMembers();
@@ -4545,6 +4561,7 @@ const uid=String(payload.uid),memberId=String(payload.id);
 agoraUidToMember.set(uid,memberId);
 agoraIdentityByMember.set(memberId,{name:payload.name||"Thành viên",role:payload.role||"member",avatar:payload.avatar||""});
 roomMembers.set(memberId,payload.name||"Thành viên");
+if(payload.authUid)kwAuthUidByMember.set(memberId,payload.authUid);
 if(payload.role)peerRoles[memberId]=payload.role;
 if(payload.avatar)avatarById[memberId]=payload.avatar;
 renderMembers();agoraPlayRemote(uid);
@@ -4562,13 +4579,13 @@ roomMembers.set(localId,name);
 renderMembers();
 renderGameHistory();
 unreadChat=0;updateUnread();
-await send("member-hello",{id:localId,name,screenSharing,role:userRole});
+await send("member-hello",{id:localId,name,screenSharing,role:userRole,authUid:authUser?.id});
 if(userRole==="admin")showAdminEntrance("__verified_admin__");
 /* Yêu cầu danh sách nhiều lần để tránh bỏ lỡ broadcast lúc hai máy vừa vào phòng */
 await send("member-list-request",{from:localId});
 setTimeout(()=>{if(channel)send("member-list-request",{from:localId});},900);
 setTimeout(()=>{if(channel)send("member-list-request",{from:localId});},2400);
-await send("cam-hello",{id:localId,name,role:userRole,avatar:myAvatar});
+await send("cam-hello",{id:localId,name,role:userRole,avatar:myAvatar,authUid:authUser?.id});
 await send("bship-state-request",{from:localId});
 if(!admin)await send("request-video",{});
 }else if(state==="CHANNEL_ERROR"||state==="TIMED_OUT"){
