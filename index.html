@@ -2452,6 +2452,7 @@ if(meter.timer)clearTimeout(meter.timer);
 try{
 meter.source.disconnect();
 meter.analyser.disconnect();
+meter.silentGain?.disconnect();
 }catch(e){}
 speechMeters.delete(key);
 }
@@ -2475,18 +2476,24 @@ const analyser=ctx.createAnalyser();
 analyser.fftSize=1024;
 analyser.smoothingTimeConstant=0.65;
 source.connect(analyser);
-const data=new Uint8Array(analyser.fftSize);
-const state={source,analyser,timer:0};
+/* Safari iOS cần nhánh WebAudio nối tới destination để analyser cập nhật ổn định.
+   Gain bằng 0 bảo đảm không phát tiếng micro ra loa. */
+const silentGain=ctx.createGain();
+silentGain.gain.value=0;
+analyser.connect(silentGain);
+silentGain.connect(ctx.destination);
+const data=new Float32Array(analyser.fftSize);
+const state={source,analyser,silentGain,timer:0};
 speechMeters.set(key,state);
 
 /* Đo mức nói khoảng 8 lần/giây thay vì 60 lần/giây để giảm tải CPU và pin. */
 const tick=()=>{
 if(!speechMeters.has(key))return;
 if(!document.hidden){
-analyser.getByteTimeDomainData(data);
+analyser.getFloatTimeDomainData(data);
 let sum=0;
 for(let i=0;i<data.length;i++){
-const value=(data[i]-128)/128;
+const value=data[i];
 sum+=value*value;
 }
 const rms=Math.sqrt(sum/data.length);
