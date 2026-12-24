@@ -2489,6 +2489,19 @@ function livekitPlayRemote(identity){
  }
  item.tile.onclick=()=>{try{if(livekitRoom)livekitRoom.startAudio().catch(e=>console.warn("LiveKit audio playback:",e));}catch(e){}try{if(item.livekitAudioElement)item.livekitAudioElement.play();}catch(e){}};
 }
+function livekitSubscribeParticipant(participant){
+ if(!participant)return;
+ const publications=participant.trackPublications;
+ if(!publications||typeof publications.values!=="function")return;
+ for(const publication of publications.values()){
+  if(!publication||publication.isSubscribed||typeof publication.setSubscribed!=="function")continue;
+  try{Promise.resolve(publication.setSubscribed(true)).catch(error=>console.warn("LiveKit subscribe remote track:",error));}
+  catch(error){console.warn("LiveKit subscribe remote track:",error);}
+ }
+}
+function livekitHandleTrackPublished(publication,participant){
+ livekitSubscribeParticipant({trackPublications:new Map([[publication.trackSid||publication.sid,publication]])});
+}
 function livekitHandleTrackSubscribed(track,publication,participant){
  const identity=String(participant.identity);if(!livekitRemoteTracks.has(identity))livekitRemoteTracks.set(identity,{});
  const entry=livekitRemoteTracks.get(identity);if(track.kind==="video")entry.video=track;if(track.kind==="audio")entry.audio=track;livekitPlayRemote(identity);
@@ -2529,7 +2542,8 @@ async function livekitSyncLocalTracks(){
 async function livekitJoinRoom(){
  if(livekitJoined)return;kwSetRtcStatus("checking","🟡 Đang kết nối LiveKit...");const lk=window.LivekitClient;if(!lk||!lk.Room)throw new Error("Không tải được LiveKit SDK.");
  const tokenData=await livekitGetToken(),lkRoom=new lk.Room({adaptiveStream:true,dynacast:true});livekitRoom=lkRoom;
- lkRoom.on(lk.RoomEvent.TrackSubscribed,livekitHandleTrackSubscribed)
+ lkRoom.on(lk.RoomEvent.TrackPublished,livekitHandleTrackPublished)
+  .on(lk.RoomEvent.TrackSubscribed,livekitHandleTrackSubscribed)
   .on(lk.RoomEvent.TrackUnsubscribed,livekitHandleTrackUnsubscribed)
   .on(lk.RoomEvent.ParticipantConnected,()=>{if(livekitJoined&&livekitIdentity)send("agora-identity",{id:localId,uid:String(livekitIdentity),name,role:userRole,avatar:myAvatar,authUid:authUser?.id});})
   .on(lk.RoomEvent.ParticipantDisconnected,participant=>livekitRemoveRemote(participant.identity))
@@ -2537,6 +2551,8 @@ async function livekitJoinRoom(){
   .on(lk.RoomEvent.Disconnected,reason=>console.warn("KIET WATCH LiveKit disconnected:",reason||""));
  try{
   await lkRoom.connect(tokenData.url,tokenData.token);livekitJoined=true;livekitIdentity=String(lkRoom.localParticipant.identity||tokenData.identity);agoraUid=livekitIdentity;
+  /* Explicitly subscribe to tracks from participants already present when this device joins. */
+  for(const participant of lkRoom.remoteParticipants.values())livekitSubscribeParticipant(participant);
   const identity={id:localId,uid:livekitIdentity,name,role:userRole,avatar:myAvatar,authUid:authUser?.id};await send("agora-identity",identity);
   setTimeout(()=>{if(livekitJoined&&channel)send("agora-identity",identity);},500);setTimeout(()=>{if(livekitJoined&&channel)send("agora-identity",identity);},1600);
   await send("member-list-request",{from:localId});await livekitSyncLocalTracks();kwSetRtcStatus("livekit","🟢 Đã kết nối LiveKit");say("Đã kết nối LiveKit. Camera và micro sẵn sàng.");
@@ -4726,6 +4742,8 @@ const uid=String(payload.uid),memberId=String(payload.id);
 agoraUidToMember.set(uid,memberId);
 agoraIdentityByMember.set(memberId,{name:payload.name||"Thành viên",role:payload.role||"member",avatar:payload.avatar||""});
 roomMembers.set(memberId,payload.name||"Thành viên");
+/* Create the member tile as soon as identity is known; video may subscribe afterward. */
+makeTile(memberId,payload.name||"Thành viên",payload.role||peerRoles[memberId]||"member");
 if(payload.authUid)kwAuthUidByMember.set(memberId,payload.authUid);
 kwUpdateCameraTitle(memberId);
 if(payload.role)peerRoles[memberId]=payload.role;
