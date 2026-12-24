@@ -3300,7 +3300,7 @@ v.play().catch(()=>{$("playerStatus").textContent="Nhấn Play để bắt đầ
 }else if(data.type==="youtube"){
 const id=youtubeId(data.url);
 if(!id)return emptyPlayer("Link YouTube không hợp lệ.");
-$("youtubeFrame").src="https://www.youtube.com/embed/"+encodeURIComponent(id)+"?playsinline=1&autoplay=1&controls=1&rel=0&enablejsapi=1&origin="+encodeURIComponent(location.origin);
+$("youtubeFrame").src="https://www.youtube.com/embed/"+encodeURIComponent(id)+"?playsinline=1&autoplay=1&controls=1&rel=0&enablejsapi=1&origin="+encodeURIComponent(location.origin)+"&widget_referrer="+encodeURIComponent(location.href);
 $("youtubeFrame").classList.remove("hidden");
 $("playerStatus").textContent="Đang phát YouTube";
 }else if(data.type==="facebook"){
