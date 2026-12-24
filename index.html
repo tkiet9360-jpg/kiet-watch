@@ -2936,7 +2936,7 @@ function kwEnableMusicOnFirstGesture(){
 }
 function kwPauseLobbyMusic(){
  const audio=$("kwLobbyMusicAudio");if(audio)audio.pause();
- const btn=$("kwLobbyMusicToggle");if(btn)btn.textContent="▶️ Bật nhạc";
+ const btn=$("kwLobbyMusicToggle");if(btn)btn.textContent="Bật nhạc";
 }
 $("kwLobbyMusicToggle")?.addEventListener("click",async()=>{
  const audio=$("kwLobbyMusicAudio");if(!audio)return;
@@ -6061,7 +6061,7 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
  const apply=()=>{
   root.dataset.kwTheme=theme;
   root.style.colorScheme=theme;
-  button.textContent=theme==="dark"?"☀️ Chế độ sáng":"🌙 Chế độ tối";
+  button.textContent=theme==="dark"?"Chế độ sáng":"Chế độ tối";
   button.setAttribute("aria-pressed",String(theme==="light"));
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.content=theme==="dark"?"#07111f":"#edf6fc";
