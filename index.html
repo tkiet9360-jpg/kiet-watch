@@ -1395,6 +1395,8 @@ button{white-space:normal;line-height:1.25}
 
 /* Danh hiệu trên bảng tên camera: ánh vàng chạy, viền hồng phát sáng */
 #cameraGrid .cameraTile>span.kwCameraTitle{color:#fff2b0!important;border:1px solid #ffd86b!important;background:linear-gradient(110deg,#26102fdd 0%,#70410ddd 28%,#b36a19ee 48%,#5c164fdd 72%,#26102fdd 100%)!important;background-size:220% 100%!important;box-shadow:0 0 7px #ffd447,0 0 15px #ff5ac8,0 0 24px #ff9cde,inset 0 0 8px #fff4a055!important;text-shadow:0 0 4px #fff4b0,0 0 9px #ffd447,0 0 15px #ff72ca!important;animation:kwCameraTitleShine 2.4s linear infinite,kwCameraTitlePulse 1.5s ease-in-out infinite alternate!important}
+#cameraGrid .cameraTile>span.kwWeakGoldCameraTitle{color:#fff7c2!important;border-color:#ffe28a!important;background:linear-gradient(105deg,#4b3200 0%,#b8860b 18%,#fff1a8 32%,#8a5a00 48%,#f5c542 64%,#4b3200 82%,#b8860b 100%)!important;background-size:260% 100%!important;box-shadow:0 0 8px #ffd700,0 0 18px #ffbf00,0 0 28px #ffdf70,inset 0 0 9px #fff8c0!important;text-shadow:0 0 4px #fff8c0,0 0 10px #ffd700,0 0 18px #ffbf00!important;animation:kwCameraTitleShine 2s linear infinite,kwCameraTitlePulse 1.35s ease-in-out infinite alternate!important}
+#cameraGrid .cameraTile>span.kwWeakGoldCameraTitle::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 25%,#fff 48%,transparent 70%);background-size:220% 100%;animation:kwCameraTitleSweep 1.8s linear infinite;pointer-events:none}
 #cameraGrid .cameraTile>span.kwCameraTitle::after{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(105deg,transparent 25%,#fff9 48%,transparent 70%);background-size:220% 100%;animation:kwCameraTitleSweep 2.2s linear infinite;pointer-events:none}
 @keyframes kwCameraTitleShine{from{background-position:100% 50%}to{background-position:-120% 50%}}
 @keyframes kwCameraTitleSweep{from{background-position:120% 50%}to{background-position:-120% 50%}}
@@ -1421,6 +1423,10 @@ button{white-space:normal;line-height:1.25}
 .kwFeedCommentForm button{white-space:nowrap}
 @media(max-width:420px){.kwFeedPhotos{grid-template-columns:1fr}.kwFeedPhotos img{max-height:260px}}
 .kwMemberTitle{display:inline-block;margin:5px 0 1px;padding:4px 10px;border:1px solid #ffd86b;border-radius:999px;background:linear-gradient(100deg,#4b2d08,#8a5710,#4b174d);color:#fff1a8;font-weight:900;font-size:14px;letter-spacing:.7px;text-shadow:0 0 4px #fff3a0,0 0 9px #ffd447,0 0 16px #ff9c42;box-shadow:0 0 7px #ffd447aa,0 0 15px #ff72caaa,inset 0 0 8px #fff4a044;animation:kwTitleGlow 1.8s ease-in-out infinite alternate}
+.kwMemberTitle.kwWeakGoldTitle{color:#fff7c2;border-color:#ffe28a;background:linear-gradient(105deg,#4b3200 0%,#b8860b 18%,#fff1a8 32%,#8a5a00 48%,#f5c542 64%,#4b3200 82%,#b8860b 100%);background-size:260% 100%;text-shadow:0 0 4px #fff8c0,0 0 10px #ffd700,0 0 18px #ffbf00;box-shadow:0 0 8px #ffd700,0 0 18px #ffbf00,0 0 28px #ffdf70,inset 0 0 9px #fff8c0;animation:kwTitleGoldShine 2s linear infinite,kwTitleGlow 1.35s ease-in-out infinite alternate}
+@keyframes kwTitleGoldShine{from{background-position:100% 50%}to{background-position:-160% 50%}}
+.kwMemberTitle.kwWeakGoldTitle::after{content:"";display:inline-block;width:5px;height:5px;margin-left:5px;vertical-align:middle;border-radius:50%;background:#fff9c4;box-shadow:0 0 5px #fff,0 0 10px #ffd700;animation:kwTitleSparkle .9s ease-in-out infinite alternate}
+@keyframes kwTitleSparkle{from{opacity:.35;transform:scale(.7)}to{opacity:1;transform:scale(1.25)}}
 .kwMemberTitleSub{display:block;margin-top:3px;color:#ff9cde;font-size:14px;font-weight:800;text-shadow:0 0 5px #ff5ac8,0 0 11px #ff5ac8;animation:kwTitlePink 2.2s ease-in-out infinite alternate}
 @keyframes kwTitleGlow{from{filter:brightness(.92);box-shadow:0 0 5px #ffd44788,0 0 10px #ff72ca88}to{filter:brightness(1.3);box-shadow:0 0 10px #ffe77a,0 0 22px #ff72ca,0 0 30px #ffb34d}}
 @keyframes kwTitlePink{from{opacity:.82;text-shadow:0 0 4px #ff5ac8}to{opacity:1;text-shadow:0 0 8px #ff5ac8,0 0 16px #ff8cdb}}
@@ -3617,7 +3623,8 @@ if(expanded)toggleTileExpand(expanded,expanded.querySelector(".tileExpand"));
 }
 });
 
-function kwUpdateCameraTitle(id){const item=tiles.get(id);if(!item?.caption)return;const base=item.caption.dataset.baseName||roomMembers.get(id)||item.caption.textContent.split(" · ")[0]||"Người xem";item.caption.dataset.baseName=base;const uid=id===localId?authUser?.id:kwAuthUidByMember.get(id);const title=uid?kwMemberTitles.get(uid):null;const live=item.tile.classList.contains("is-live");item.caption.classList.toggle("kwCameraTitle",!!title?.title);item.caption.textContent=base+(title?.title?" · "+title.title:"")+(live?" • ĐANG LIVE":"");}
+function kwIsWeakGoldTitle(value){return String(value||"").trim().toLocaleLowerCase("vi")==="yếu sinh lý";}
+function kwUpdateCameraTitle(id){const item=tiles.get(id);if(!item?.caption)return;const base=item.caption.dataset.baseName||roomMembers.get(id)||item.caption.textContent.split(" · ")[0]||"Người xem";item.caption.dataset.baseName=base;const uid=id===localId?authUser?.id:kwAuthUidByMember.get(id);const title=uid?kwMemberTitles.get(uid):null;const live=item.tile.classList.contains("is-live");item.caption.classList.toggle("kwCameraTitle",!!title?.title);item.caption.classList.toggle("kwWeakGoldCameraTitle",kwIsWeakGoldTitle(title?.title));item.caption.textContent=base+(title?.title?" · "+title.title:"")+(live?" • ĐANG LIVE":"");}
 
 function makeTile(id,label,role){
 if(tiles.has(id))return tiles.get(id);
@@ -4204,8 +4211,8 @@ if(!emojiPicker.contains(e.target)&&e.target!==$("emojiBtn"))emojiPicker.classLi
 });
 
 async function kwLoadMemberTitles(){if(kwTitlesLoaded||!authUser)return;kwTitlesLoaded=true;try{const {data,error}=await db.from("kw_member_titles").select("user_id,title,subtitle,is_active").eq("is_active",true);if(error)throw error;kwMemberTitles.clear();(data||[]).forEach(x=>kwMemberTitles.set(x.user_id,x));for(const id of tiles.keys())kwUpdateCameraTitle(id);kwUpdateSelfCameraTitle();renderMembers();}catch(e){kwTitlesLoaded=false;console.warn("Không tải được danh hiệu thành viên:",e.message);}}
-function kwUpdateSelfCameraTitle(){const el=$("selfLabel");if(!el)return;const base=el.dataset.baseName||((screenSharing?(name+" (Đang chiếu màn hình)"):(name||"Bạn")+" (Bạn)"));el.dataset.baseName=base;const t=authUser?.id?kwMemberTitles.get(authUser.id):null;el.classList.toggle("kwCameraTitle",!!t?.title);el.textContent=base+(t?.title?" · "+t.title:"");}
-function kwAppendMemberTitle(parent,uid){const t=uid?kwMemberTitles.get(uid):null;if(!t)return;const wrap=document.createElement("div");wrap.className="kwMemberTitleWrap";const title=document.createElement("div");title.className="kwMemberTitle";title.textContent=t.title;wrap.appendChild(title);if(t.subtitle){const sub=document.createElement("small");sub.className="kwMemberTitleSub";sub.textContent=t.subtitle;wrap.appendChild(sub);}parent.appendChild(wrap);}
+function kwUpdateSelfCameraTitle(){const el=$("selfLabel");if(!el)return;const base=el.dataset.baseName||((screenSharing?(name+" (Đang chiếu màn hình)"):(name||"Bạn")+" (Bạn)"));el.dataset.baseName=base;const t=authUser?.id?kwMemberTitles.get(authUser.id):null;el.classList.toggle("kwCameraTitle",!!t?.title);el.classList.toggle("kwWeakGoldCameraTitle",kwIsWeakGoldTitle(t?.title));el.textContent=base+(t?.title?" · "+t.title:"");}
+function kwAppendMemberTitle(parent,uid){const t=uid?kwMemberTitles.get(uid):null;if(!t)return;const wrap=document.createElement("div");wrap.className="kwMemberTitleWrap";const title=document.createElement("div");title.className="kwMemberTitle"+(kwIsWeakGoldTitle(t.title)?" kwWeakGoldTitle":"");title.textContent=t.title;wrap.appendChild(title);if(t.subtitle){const sub=document.createElement("small");sub.className="kwMemberTitleSub";sub.textContent=t.subtitle;wrap.appendChild(sub);}parent.appendChild(wrap);}
 function renderRoomPresence(){
 const el=$("roomPresence");if(!el)return;
 const total=Math.max(1,roomMembers.size);
@@ -4277,7 +4284,7 @@ row.className="memberRow";
 row.dataset.userId=id;
 const label=document.createElement("span");
 label.textContent=memberName+(isSelf?" (Bạn)":"");
-const memberUid=isSelf?authUser?.id:kwAuthUidByMember.get(id);if(memberUid){const title=kwMemberTitles.get(memberUid);if(title){const tag=document.createElement("b");tag.className="kwMemberTitle";tag.style.marginLeft="7px";tag.textContent=title.title;label.appendChild(tag);}}
+const memberUid=isSelf?authUser?.id:kwAuthUidByMember.get(id);if(memberUid){const title=kwMemberTitles.get(memberUid);if(title){const tag=document.createElement("b");tag.className="kwMemberTitle"+(kwIsWeakGoldTitle(title.title)?" kwWeakGoldTitle":"");tag.style.marginLeft="7px";tag.textContent=title.title;label.appendChild(tag);}}
 if(isVipRoom){const vipTag=document.createElement("b");vipTag.className="vipRoomMember";vipTag.textContent=" 👑 VIP";label.appendChild(vipTag);}
 row.appendChild(label);
 if(!isSelf&&can("members")){
