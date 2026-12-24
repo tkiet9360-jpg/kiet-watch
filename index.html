@@ -2161,7 +2161,7 @@ footer{color:#b7d9c9!important}
 <section class="panel">
 <div id="playerWrap">
 <video id="videoPlayer" class="hidden" playsinline controls></video>
-<iframe id="youtubeFrame" class="hidden" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>
+<iframe id="youtubeFrame" class="hidden" title="YouTube video player" loading="eager" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
 <div id="facebookPlayerHost" class="hidden" aria-label="Facebook video player"></div>
 <iframe id="websiteFrame" class="hidden" title="Website xem phim" allow="autoplay; fullscreen; picture-in-picture; encrypted-media" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
 <div id="emptyPlayer"><strong>🎥</strong><h3>KIỆT WATCH</h3><p>Đang chờ Admin chọn video...</p></div>
@@ -3299,7 +3299,7 @@ v.play().catch(()=>{$("playerStatus").textContent="Nhấn Play để bắt đầ
 }else if(data.type==="youtube"){
 const id=youtubeId(data.url);
 if(!id)return emptyPlayer("Link YouTube không hợp lệ.");
-$("youtubeFrame").src="https://www.youtube.com/embed/"+encodeURIComponent(id)+"?playsinline=1&autoplay=1&enablejsapi=1";
+$("youtubeFrame").src="https://www.youtube.com/embed/"+encodeURIComponent(id)+"?playsinline=1&autoplay=1&controls=1&rel=0&enablejsapi=1&origin="+encodeURIComponent(location.origin);
 $("youtubeFrame").classList.remove("hidden");
 $("playerStatus").textContent="Đang phát YouTube";
 }else if(data.type==="facebook"){
