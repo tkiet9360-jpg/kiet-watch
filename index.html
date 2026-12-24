@@ -1782,7 +1782,7 @@ hr{border-color:rgba(236,194,104,.35)!important}
 a{color:#f4d17d}
 #authPanel{position:relative;overflow:hidden}
 #authPanel:before{
- content:"🎄  ✨  ❄  🎁";display:block;text-align:center;
+ content:none;display:none;
  color:#f5d88e;font-size:22px;letter-spacing:8px;padding:5px 0 12px;
 }
 #lobby>h2:before{content:none!important;display:none!important}
@@ -6061,7 +6061,7 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
  const apply=()=>{
   root.dataset.kwTheme=theme;
   root.style.colorScheme=theme;
-  button.textContent=theme==="dark"?"Chế độ sáng":"Chế độ tối";
+  button.textContent=theme==="dark"?"☀️ Chế độ sáng":"Chế độ tối";
   button.setAttribute("aria-pressed",String(theme==="light"));
   const meta=document.querySelector('meta[name="theme-color"]');
   if(meta)meta.content=theme==="dark"?"#07111f":"#edf6fc";
