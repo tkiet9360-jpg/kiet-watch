@@ -2530,7 +2530,18 @@ async function livekitJoinRoom(){
  }catch(error){try{await lkRoom.disconnect();}catch(_){}livekitRoom=null;livekitJoined=false;livekitIdentity=null;agoraUid=null;throw error;}
 }
 async function joinRealtimeMedia(){
- try{await livekitJoinRoom();}catch(error){console.error("KIET WATCH LiveKit join:",error);kwSetRtcStatus("agora","🟠 LiveKit lỗi • Đang dùng Agora dự phòng");say("LiveKit chưa kết nối được. Đang chuyển sang Agora dự phòng...");await livekitLeaveRoom();await agoraJoinRoom();}
+ try{await livekitJoinRoom();}catch(error){
+  console.error("KIET WATCH LiveKit join:",error);
+  const livekitError=error?.message||String(error);
+  kwSetRtcStatus("agora","🟠 LiveKit lỗi • Đang dùng Agora dự phòng");
+  say("LiveKit lỗi: "+livekitError+". Đang thử Agora...");
+  await livekitLeaveRoom();
+  try{await agoraJoinRoom();}
+  catch(agoraError){
+   const agoraMessage=agoraError?.message||String(agoraError);
+   throw new Error("LiveKit: "+livekitError+" | Agora: "+agoraMessage);
+  }
+ }
 }
 async function livekitLeaveRoom(){
  const oldRoom=livekitRoom;livekitJoined=false;if(oldRoom){try{await oldRoom.disconnect();}catch(e){console.warn("LiveKit disconnect:",e);}}
@@ -4714,7 +4725,7 @@ if(roomHeartbeat)clearInterval(roomHeartbeat);
 roomHeartbeat=setInterval(()=>{if(room&&authUser)db.rpc("kw_room_touch",{p_code:room}).then(({error})=>{if(error)console.warn("Room heartbeat:",error.message);});},60000);
 await kwSyncGames();
 await tlRefresh(true);
-try{await joinRealtimeMedia();}catch(agoraError){console.error("KIET WATCH realtime media join:",agoraError);kwSetRtcStatus("error","🔴 Không kết nối được video");say("Không kết nối được LiveKit hoặc Agora: "+(agoraError.message||String(agoraError)));}
+try{await joinRealtimeMedia();}catch(agoraError){console.error("KIET WATCH realtime media join:",agoraError);const detail=String(agoraError.message||agoraError).slice(0,220);kwSetRtcStatus("error","🔴 Không kết nối được video • "+detail);say("Lỗi kết nối video: "+detail);}
 say(userRole==="admin"?"Bạn là Admin hệ thống.":can("video")?"Bạn có quyền quản lý video.":"Đã kết nối phòng.");
 await send("profile",{id:localId,name,avatar:myAvatar,role:userRole});
 roomMembers.set(localId,name);
