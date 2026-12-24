@@ -58,7 +58,8 @@ label{font-size:11px;color:#bdeaff}
 .message.qtvMessage{border:1px solid #ffd45c;box-shadow:0 0 10px #ffca4d55}
 @keyframes messageArrive{from{opacity:0;transform:translateY(9px)}to{opacity:1;transform:translateY(0)}}
 #gameHistoryPanel{margin:8px 0;padding:9px;border:1px solid #ffd45c88;border-radius:12px;background:#081b2dcc}
-.socialProfile{display:flex;align-items:center;gap:10px;margin:8px 0}.socialProfile img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #f5cf70;background:#24445c}.socialHint{font-size:10px;color:#bdeaff;margin:5px 0}.socialGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.socialGrid>section{min-width:0;padding:8px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff08}.socialGrid h3{font-size:12px;color:#ffe4a3;margin:2px 0 7px}.socialGrid button{margin:2px 3px 4px 0;padding:6px;font-size:9px}.socialList{font-size:10px;color:#e5f4ff;max-height:180px;overflow:auto;margin-top:5px}.socialItem{padding:6px;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}.socialCount{display:inline-block;padding:2px 6px;background:#a76b13;border-radius:12px;color:#fff}.networkOnline,.networkOffline{font-size:9px;padding:4px 7px;border-radius:20px;background:#164b34;color:#b8ffd1}.networkOffline{background:#67252b;color:#ffd0d0}@media(max-width:620px){.socialGrid{grid-template-columns:1fr}#roomLayout{grid-template-columns:1fr}.roomTop{flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){.message.newMessage,.chatUnread{animation:none!important}}
+.socialProfile{display:flex;align-items:center;gap:10px;margin:8px 0}.socialProfile img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid #f5cf70;background:#24445c}.socialHint{font-size:10px;color:#bdeaff;margin:5px 0}.socialGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.socialGrid>section{min-width:0;padding:8px;border:1px solid #ffffff25;border-radius:10px;background:#ffffff08}.socialGrid h3{font-size:12px;color:#ffe4a3;margin:2px 0 7px}.socialGrid button{margin:2px 3px 4px 0;padding:6px;font-size:9px}.socialList{font-size:10px;color:#e5f4ff;max-height:180px;overflow:auto;margin-top:5px}.socialItem{padding:6px;border-bottom:1px solid #ffffff20;overflow-wrap:anywhere}.socialCount{display:inline-block;padding:2px 6px;background:#a76b13;border-radius:12px;color:#fff}.networkOnline,.networkOffline{font-size:9px;padding:4px 7px;border-radius:20px;background:#164b34;color:#b8ffd1}.networkOffline{background:#67252b;color:#ffd0d0}
+.kwRtcStatus{display:inline-flex;align-items:center;gap:5px;padding:5px 9px;border:1px solid #d8b65e66;border-radius:20px;background:#172b25;color:#f4e5b7;font-size:10px;font-weight:800}.kwRtcStatus.is-livekit{background:#123d2b;border-color:#54d98a;color:#baffd0}.kwRtcStatus.is-agora{background:#493416;border-color:#e8b85b;color:#ffe2a1}.kwRtcStatus.is-error{background:#541f29;border-color:#ff7885;color:#ffd0d5}@media(max-width:620px){.socialGrid{grid-template-columns:1fr}#roomLayout{grid-template-columns:1fr}.roomTop{flex-wrap:wrap}}@media(prefers-reduced-motion:reduce){.message.newMessage,.chatUnread{animation:none!important}}
 #gameHistoryPanel h3{font-size:13px;color:#ffe3a0;margin:2px 0 7px}
 .historyRow{display:flex;justify-content:space-between;gap:8px;padding:6px;border-bottom:1px solid #ffffff18;font-size:10px}
 .historyWin{color:#9dffbf;font-weight:800}
@@ -2071,7 +2072,7 @@ footer{color:#b7d9c9!important}
 <section id="roomSection" class="hidden">
 <div class="roomTop">
 <h2>🏝️ PHÒNG <span id="roomCode"></span></h2>
-<div id="roomPresence" aria-live="polite">🟢 Đang kết nối • 1 người</div><div id="networkStatus" class="networkOnline">🌐 Có mạng</div><button id="copyRoomLinkBtn" type="button">🔗 Chia sẻ phòng</button>
+<div id="roomPresence" aria-live="polite">🟢 Đang kết nối • 1 người</div><div id="networkStatus" class="networkOnline">🌐 Có mạng</div><div id="kwRtcStatus" class="kwRtcStatus" role="status" aria-live="polite">🟡 Đang kiểm tra kết nối video...</div><button id="copyRoomLinkBtn" type="button">🔗 Chia sẻ phòng</button>
 <button id="leaveBtn">Rời phòng</button>
 </div>
 <details id="kwRoomSettings" class="panel">
@@ -2513,7 +2514,7 @@ async function livekitSyncLocalTracks(){
  livekitSyncQueue=livekitSyncQueue.then(apply,apply);return livekitSyncQueue;
 }
 async function livekitJoinRoom(){
- if(livekitJoined)return;const lk=window.LivekitClient;if(!lk||!lk.Room)throw new Error("Không tải được LiveKit SDK.");
+ if(livekitJoined)return;kwSetRtcStatus("checking","🟡 Đang kết nối LiveKit...");const lk=window.LivekitClient;if(!lk||!lk.Room)throw new Error("Không tải được LiveKit SDK.");
  const tokenData=await livekitGetToken(),lkRoom=new lk.Room({adaptiveStream:true,dynacast:true});livekitRoom=lkRoom;
  lkRoom.on(lk.RoomEvent.TrackSubscribed,livekitHandleTrackSubscribed)
   .on(lk.RoomEvent.TrackUnsubscribed,livekitHandleTrackUnsubscribed)
@@ -2525,11 +2526,11 @@ async function livekitJoinRoom(){
   await lkRoom.connect(tokenData.url,tokenData.token);livekitJoined=true;livekitIdentity=String(lkRoom.localParticipant.identity||tokenData.identity);agoraUid=livekitIdentity;
   const identity={id:localId,uid:livekitIdentity,name,role:userRole,avatar:myAvatar,authUid:authUser?.id};await send("agora-identity",identity);
   setTimeout(()=>{if(livekitJoined&&channel)send("agora-identity",identity);},500);setTimeout(()=>{if(livekitJoined&&channel)send("agora-identity",identity);},1600);
-  await send("member-list-request",{from:localId});await livekitSyncLocalTracks();say("Đã kết nối LiveKit. Camera và micro sẵn sàng.");
+  await send("member-list-request",{from:localId});await livekitSyncLocalTracks();kwSetRtcStatus("livekit","🟢 Đã kết nối LiveKit");say("Đã kết nối LiveKit. Camera và micro sẵn sàng.");
  }catch(error){try{await lkRoom.disconnect();}catch(_){}livekitRoom=null;livekitJoined=false;livekitIdentity=null;agoraUid=null;throw error;}
 }
 async function joinRealtimeMedia(){
- try{await livekitJoinRoom();}catch(error){console.error("KIET WATCH LiveKit join:",error);say("LiveKit chưa kết nối được. Đang chuyển sang Agora dự phòng...");await livekitLeaveRoom();await agoraJoinRoom();}
+ try{await livekitJoinRoom();}catch(error){console.error("KIET WATCH LiveKit join:",error);kwSetRtcStatus("agora","🟠 LiveKit lỗi • Đang dùng Agora dự phòng");say("LiveKit chưa kết nối được. Đang chuyển sang Agora dự phòng...");await livekitLeaveRoom();await agoraJoinRoom();}
 }
 async function livekitLeaveRoom(){
  const oldRoom=livekitRoom;livekitJoined=false;if(oldRoom){try{await oldRoom.disconnect();}catch(e){console.warn("LiveKit disconnect:",e);}}
@@ -2655,7 +2656,7 @@ async function agoraJoinRoom(){
  setTimeout(()=>{if((agoraJoined||livekitJoined)&&channel)send("agora-identity",identity);},1600);
  await agoraSyncLocalTracks();
  agoraScheduleTokenRenewal(tokenData.expiresIn);
- say("Đã kết nối Agora. Camera và micro sẵn sàng.");
+ kwSetRtcStatus("agora","🟠 Đang dùng Agora dự phòng");say("Đã kết nối Agora. Camera và micro sẵn sàng.");
 }
 function agoraScheduleTokenRenewal(ttl){
  clearTimeout(agoraTokenTimer);
@@ -2874,6 +2875,7 @@ osc.start(start);osc.stop(start+0.2);
 }catch(e){console.warn("Lỗi phát âm thanh:",e);}
 }
 function say(t){$("notice").textContent=t||""}
+function kwSetRtcStatus(mode,message){const el=$("kwRtcStatus");if(!el)return;el.classList.remove("is-livekit","is-agora","is-error");if(mode==="livekit")el.classList.add("is-livekit");else if(mode==="agora")el.classList.add("is-agora");else if(mode==="error")el.classList.add("is-error");el.textContent=message||"🟡 Đang kiểm tra kết nối video...";}
 function lobbySay(t){$("lobbyStatus").textContent=t||""}
 function roomCode(){return Math.random().toString(36).slice(2,8).toUpperCase()}
 function avatarKey(){return "kw_avatar_"+name.trim().toLowerCase()}
@@ -4712,7 +4714,7 @@ if(roomHeartbeat)clearInterval(roomHeartbeat);
 roomHeartbeat=setInterval(()=>{if(room&&authUser)db.rpc("kw_room_touch",{p_code:room}).then(({error})=>{if(error)console.warn("Room heartbeat:",error.message);});},60000);
 await kwSyncGames();
 await tlRefresh(true);
-try{await joinRealtimeMedia();}catch(agoraError){console.error("KIET WATCH realtime media join:",agoraError);say("Không kết nối được LiveKit hoặc Agora: "+(agoraError.message||String(agoraError)));}
+try{await joinRealtimeMedia();}catch(agoraError){console.error("KIET WATCH realtime media join:",agoraError);kwSetRtcStatus("error","🔴 Không kết nối được video");say("Không kết nối được LiveKit hoặc Agora: "+(agoraError.message||String(agoraError)));}
 say(userRole==="admin"?"Bạn là Admin hệ thống.":can("video")?"Bạn có quyền quản lý video.":"Đã kết nối phòng.");
 await send("profile",{id:localId,name,avatar:myAvatar,role:userRole});
 roomMembers.set(localId,name);
