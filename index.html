@@ -13,6 +13,7 @@
 <meta name="color-scheme" content="dark">
 <title>KIỆT WATCH</title>
 <script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.24.10.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 *{box-sizing:border-box}
@@ -2430,6 +2431,11 @@ const peerOfferStarting=new Set();
 
 /* KIỆT WATCH: Agora RTC media transport */
 let agoraClient=null,agoraJoined=false,agoraUid=null,agoraTokenTimer=null;
+let livekitRoom=null,livekitJoined=false,livekitIdentity=null;
+let livekitVideoSourceTrack=null,livekitAudioSourceTrack=null;
+let livekitPublishedVideoTrack=null,livekitPublishedAudioTrack=null;
+let livekitSyncQueue=Promise.resolve();
+const livekitRemoteTracks=new Map();
 let agoraLocalAudioTrack=null,agoraLocalVideoTrack=null;
 let agoraAudioSourceTrack=null,agoraVideoSourceTrack=null;
 let agoraSyncQueue=Promise.resolve();
@@ -2443,6 +2449,93 @@ const speechAudioContexts=new Map();
 const speechMeters=new Map();
 const SPEECH_THRESHOLD=0.005;
 
+
+
+async function livekitGetToken(){
+ const {data,error}=await db.auth.getSession();if(error)throw error;
+ const accessToken=data?.session?.access_token;
+ if(!accessToken)throw new Error("Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.");
+ const response=await fetch("https://kiet-watch-livekit-token.tkiet9360.workers.dev/rtc-token",{method:"POST",headers:{"Authorization":"Bearer "+accessToken,"Content-Type":"application/json"},body:JSON.stringify({roomCode:room})});
+ let result={};try{result=await response.json();}catch(_){}
+ if(!response.ok||!result.ok||!result.token||!result.url)throw new Error(result.error||("LiveKit Token HTTP "+response.status));
+ return result;
+}
+function livekitPlayRemote(identity){
+ const key=String(identity),memberId=agoraUidToMember.get(key),tracks=livekitRemoteTracks.get(key);if(!memberId||!tracks)return;
+ const meta=agoraIdentityByMember.get(memberId)||{},item=makeTile(memberId,meta.name||roomMembers.get(memberId)||"Thành viên",meta.role||peerRoles[memberId]||"member");
+ item.tile.classList.add("is-live");
+ if(tracks.video){
+  if(!item.livekitVideoMount){const mount=document.createElement("div");mount.className="kwLiveKitVideoMount";mount.style.cssText="position:absolute;inset:0;width:100%;height:100%;overflow:hidden;z-index:2";item.tile.appendChild(mount);item.livekitVideoMount=mount;item.video.style.display="none";}
+  if(!tracks.videoElement){try{const el=tracks.video.attach();el.autoplay=true;el.playsInline=true;el.muted=true;el.style.cssText="width:100%;height:100%;object-fit:cover;display:block";item.livekitVideoMount.appendChild(el);tracks.videoElement=el;item.placeholder.classList.add("hidden");}catch(e){console.warn("LiveKit remote video attach:",e);}}
+ }
+ if(tracks.audio){
+  if(!tracks.audioElement){try{const el=tracks.audio.attach();el.autoplay=true;el.playsInline=true;el.style.display="none";document.body.appendChild(el);tracks.audioElement=el;const p=el.play();if(p&&p.catch)p.catch(()=>{});}catch(e){console.warn("LiveKit remote audio attach:",e);}}
+  item.livekitAudioTrack=tracks.audio;item.livekitAudioElement=tracks.audioElement||null;setMicAvailability(item,true,"Đã nhận micro LiveKit • Chạm ô thành viên nếu chưa nghe được");
+  if(tracks.audio.mediaStreamTrack){try{startSpeechMeter("remote:"+memberId,new MediaStream([tracks.audio.mediaStreamTrack]),item);}catch(e){}}
+ }
+ item.tile.onclick=()=>{try{if(livekitRoom)livekitRoom.startAudio().catch(e=>console.warn("LiveKit audio playback:",e));}catch(e){}try{if(item.livekitAudioElement)item.livekitAudioElement.play();}catch(e){}};
+}
+function livekitHandleTrackSubscribed(track,publication,participant){
+ const identity=String(participant.identity);if(!livekitRemoteTracks.has(identity))livekitRemoteTracks.set(identity,{});
+ const entry=livekitRemoteTracks.get(identity);if(track.kind==="video")entry.video=track;if(track.kind==="audio")entry.audio=track;livekitPlayRemote(identity);
+}
+function livekitHandleTrackUnsubscribed(track,publication,participant){
+ const identity=String(participant.identity),entry=livekitRemoteTracks.get(identity);
+ try{const els=track.detach();if(Array.isArray(els))els.forEach(el=>el.remove());}catch(e){}
+ if(!entry)return;
+ if(track.kind==="video"){entry.video=null;entry.videoElement=null;const memberId=agoraUidToMember.get(identity),item=memberId?tiles.get(memberId):null;if(item){if(item.livekitVideoMount)item.livekitVideoMount.replaceChildren();item.placeholder.classList.remove("hidden");item.video.style.display="";}}
+ if(track.kind==="audio"){entry.audio=null;entry.audioElement=null;const memberId=agoraUidToMember.get(identity),item=memberId?tiles.get(memberId):null;if(memberId)stopSpeechMeter("remote:"+memberId);if(item){item.livekitAudioTrack=null;item.livekitAudioElement=null;setMicAvailability(item,false,"Micro thành viên đang tắt");}}
+ if(!entry.video&&!entry.audio)livekitRemoteTracks.delete(identity);
+}
+function livekitRemoveRemote(identity){
+ const key=String(identity),memberId=agoraUidToMember.get(key),entry=livekitRemoteTracks.get(key);
+ if(entry){for(const track of [entry.video,entry.audio])if(track){try{const els=track.detach();if(Array.isArray(els))els.forEach(el=>el.remove());}catch(e){}}if(entry.audioElement)entry.audioElement.remove();}
+ livekitRemoteTracks.delete(key);
+ if(memberId){stopSpeechMeter("remote:"+memberId);removeTile(memberId);roomMembers.delete(memberId);setMemberLive(memberId,false);renderMembers();agoraUidToMember.delete(key);agoraIdentityByMember.delete(memberId);}
+}
+async function livekitSyncLocalTracks(){
+ if(!livekitRoom||!livekitJoined)return;
+ const apply=async()=>{
+  const participant=livekitRoom.localParticipant,lk=window.LivekitClient;
+  const videoSource=screenSharing&&screenStream?screenStream.getVideoTracks().find(t=>t.readyState==="live"&&t.enabled):(cameraOn&&cameraStream?cameraStream.getVideoTracks().find(t=>t.readyState==="live"&&t.enabled):null);
+  const audioSource=micOn&&micStream?micStream.getAudioTracks().find(t=>t.readyState==="live"&&t.enabled):null;
+  if(videoSource!==livekitVideoSourceTrack){
+   if(livekitPublishedVideoTrack){try{await participant.unpublishTrack(livekitPublishedVideoTrack,false);}catch(e){console.warn("LiveKit video unpublish:",e);}livekitPublishedVideoTrack=null;}
+   if(videoSource){await participant.publishTrack(videoSource,{source:screenSharing?lk.Track.Source.ScreenShare:lk.Track.Source.Camera,name:screenSharing?"KIET WATCH Screen":"KIET WATCH Camera",videoCodec:"h264"});livekitPublishedVideoTrack=videoSource;}
+   livekitVideoSourceTrack=videoSource;
+  }
+  if(audioSource!==livekitAudioSourceTrack){
+   if(livekitPublishedAudioTrack){try{await participant.unpublishTrack(livekitPublishedAudioTrack,false);}catch(e){console.warn("LiveKit audio unpublish:",e);}livekitPublishedAudioTrack=null;}
+   if(audioSource){await participant.publishTrack(audioSource,{source:lk.Track.Source.Microphone,name:"KIET WATCH Micro"});livekitPublishedAudioTrack=audioSource;}
+   livekitAudioSourceTrack=audioSource;
+  }
+ };
+ livekitSyncQueue=livekitSyncQueue.then(apply,apply);return livekitSyncQueue;
+}
+async function livekitJoinRoom(){
+ if(livekitJoined)return;const lk=window.LivekitClient;if(!lk||!lk.Room)throw new Error("Không tải được LiveKit SDK.");
+ const tokenData=await livekitGetToken(),lkRoom=new lk.Room({adaptiveStream:true,dynacast:true});livekitRoom=lkRoom;
+ lkRoom.on(lk.RoomEvent.TrackSubscribed,livekitHandleTrackSubscribed)
+  .on(lk.RoomEvent.TrackUnsubscribed,livekitHandleTrackUnsubscribed)
+  .on(lk.RoomEvent.ParticipantConnected,()=>{if(livekitJoined&&livekitIdentity)send("agora-identity",{id:localId,uid:String(livekitIdentity),name,role:userRole,avatar:myAvatar,authUid:authUser?.id});})
+  .on(lk.RoomEvent.ParticipantDisconnected,participant=>livekitRemoveRemote(participant.identity))
+  .on(lk.RoomEvent.AudioPlaybackStatusChanged,()=>{if(livekitRoom&&!livekitRoom.canPlaybackAudio)say("Chạm vào ô thành viên để bật âm thanh LiveKit.");})
+  .on(lk.RoomEvent.Disconnected,reason=>console.warn("KIET WATCH LiveKit disconnected:",reason||""));
+ try{
+  await lkRoom.connect(tokenData.url,tokenData.token);livekitJoined=true;livekitIdentity=String(lkRoom.localParticipant.identity||tokenData.identity);agoraUid=livekitIdentity;
+  const identity={id:localId,uid:livekitIdentity,name,role:userRole,avatar:myAvatar,authUid:authUser?.id};await send("agora-identity",identity);
+  setTimeout(()=>{if(livekitJoined&&channel)send("agora-identity",identity);},500);setTimeout(()=>{if(livekitJoined&&channel)send("agora-identity",identity);},1600);
+  await send("member-list-request",{from:localId});await livekitSyncLocalTracks();say("Đã kết nối LiveKit. Camera và micro sẵn sàng.");
+ }catch(error){try{await lkRoom.disconnect();}catch(_){}livekitRoom=null;livekitJoined=false;livekitIdentity=null;agoraUid=null;throw error;}
+}
+async function joinRealtimeMedia(){
+ try{await livekitJoinRoom();}catch(error){console.error("KIET WATCH LiveKit join:",error);say("LiveKit chưa kết nối được. Đang chuyển sang Agora dự phòng...");await livekitLeaveRoom();await agoraJoinRoom();}
+}
+async function livekitLeaveRoom(){
+ const oldRoom=livekitRoom;livekitJoined=false;if(oldRoom){try{await oldRoom.disconnect();}catch(e){console.warn("LiveKit disconnect:",e);}}
+ for(const identity of [...livekitRemoteTracks.keys()])livekitRemoveRemote(identity);livekitRemoteTracks.clear();livekitRoom=null;livekitIdentity=null;
+ livekitVideoSourceTrack=null;livekitAudioSourceTrack=null;livekitPublishedVideoTrack=null;livekitPublishedAudioTrack=null;livekitSyncQueue=Promise.resolve();if(!agoraJoined)agoraUid=null;
+}
 
 async function agoraGetToken(){
  const {data,error}=await db.auth.getSession();
@@ -2526,7 +2619,7 @@ async function agoraJoinRoom(){
  agoraClient=AgoraRTC.createClient({mode:"rtc",codec:"h264"});
  agoraClient.on("user-joined",async(user)=>{
   /* Thành viên mới có thể vào sau broadcast đầu tiên; gửi lại danh tính để ghép UID với ô camera. */
-  if(agoraJoined&&agoraUid!=null){
+  if((agoraJoined||livekitJoined)&&agoraUid!=null){
    try{await send("agora-identity",{id:localId,uid:String(agoraUid),name,role:userRole,avatar:myAvatar,authUid:authUser?.id});}
    catch(e){console.warn("Agora identity refresh:",e);}
   }
@@ -2558,8 +2651,8 @@ async function agoraJoinRoom(){
  const identity={id:localId,uid:String(agoraUid),name,role:userRole,avatar:myAvatar,authUid:authUser?.id};
  await send("agora-identity",identity);
  /* Lặp lại nhận diện để tránh mất broadcast khi hai máy vừa vào phòng cùng lúc. */
- setTimeout(()=>{if(agoraJoined&&channel)send("agora-identity",identity);},500);
- setTimeout(()=>{if(agoraJoined&&channel)send("agora-identity",identity);},1600);
+ setTimeout(()=>{if((agoraJoined||livekitJoined)&&channel)send("agora-identity",identity);},500);
+ setTimeout(()=>{if((agoraJoined||livekitJoined)&&channel)send("agora-identity",identity);},1600);
  await agoraSyncLocalTracks();
  agoraScheduleTokenRenewal(tokenData.expiresIn);
  say("Đã kết nối Agora. Camera và micro sẵn sàng.");
@@ -3699,6 +3792,7 @@ pc._trackUpdateQueue=(pc._trackUpdateQueue||Promise.resolve()).then(apply,apply)
 return pc._trackUpdateQueue;
 }
 async function updatePeerTracks(){
+if(livekitJoined)return livekitSyncLocalTracks();
 if(agoraJoined)return agoraSyncLocalTracks();
 }
 async function restartPeerConnection(id){
@@ -4535,7 +4629,7 @@ renderMembers();
 .on("broadcast",{event:"member-list-request"},async({payload})=>{
 if(payload&&payload.from!==localId){
  await send("member-sync",{id:localId,name,screenSharing,role:userRole,authUid:authUser?.id});
- if(agoraJoined&&agoraUid!=null)await send("agora-identity",{id:localId,uid:String(agoraUid),name,role:userRole,avatar:myAvatar,authUid:authUser?.id});
+ if((agoraJoined||livekitJoined)&&agoraUid!=null)await send("agora-identity",{id:localId,uid:String(agoraUid),name,role:userRole,avatar:myAvatar,authUid:authUser?.id});
 }
 })
 .on("broadcast",{event:"bship-state-request"},()=>{kwSyncGames("bship");})
@@ -4610,7 +4704,7 @@ if(payload.authUid)kwAuthUidByMember.set(memberId,payload.authUid);
 kwUpdateCameraTitle(memberId);
 if(payload.role)peerRoles[memberId]=payload.role;
 if(payload.avatar)avatarById[memberId]=payload.avatar;
-renderMembers();agoraPlayRemote(uid);
+renderMembers();agoraPlayRemote(uid);livekitPlayRemote(uid);
 })
 .subscribe(async state=>{
 if(state==="SUBSCRIBED"){
@@ -4618,7 +4712,7 @@ if(roomHeartbeat)clearInterval(roomHeartbeat);
 roomHeartbeat=setInterval(()=>{if(room&&authUser)db.rpc("kw_room_touch",{p_code:room}).then(({error})=>{if(error)console.warn("Room heartbeat:",error.message);});},60000);
 await kwSyncGames();
 await tlRefresh(true);
-try{await agoraJoinRoom();}catch(agoraError){console.error("KIET WATCH Agora join:",agoraError);say("Không kết nối được Agora: "+(agoraError.message||String(agoraError)));}
+try{await joinRealtimeMedia();}catch(agoraError){console.error("KIET WATCH realtime media join:",agoraError);say("Không kết nối được LiveKit hoặc Agora: "+(agoraError.message||String(agoraError)));}
 say(userRole==="admin"?"Bạn là Admin hệ thống.":can("video")?"Bạn có quyền quản lý video.":"Đã kết nối phòng.");
 await send("profile",{id:localId,name,avatar:myAvatar,role:userRole});
 roomMembers.set(localId,name);
@@ -4654,6 +4748,7 @@ await connectRoom(code,userRole==="admin"||can("video"),"join");
 
 $("leaveBtn").onclick=async()=>{
 if(channel&&localId)await send("member-left",{id:localId});
+await livekitLeaveRoom();
 await agoraLeaveRoom();
 await stopScreenShare();
 await stopCamera();
