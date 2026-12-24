@@ -28,7 +28,7 @@ jobs:
 
       - name: Check Supabase database API
         env:
-          SUPABASE_URL: https://mdbnbgxxxglzbfpgttr.supabase.co
+          SUPABASE_URL: https://mdbnbgxxxglzbfpgttrv.supabase.co
           SUPABASE_KEY: sb_publishable_yxUfYEmeMb3sZAvXLvRLXQ_eqK-XDCP
         run: |
           response="$(curl --fail --silent --show-error --location \
