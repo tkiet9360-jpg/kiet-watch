@@ -2521,8 +2521,19 @@ async function agoraJoinRoom(){
  if(!window.AgoraRTC)throw new Error("Không tải được Agora Web SDK. Hãy tải lại trang.");
  if(!window.AgoraRTC.checkSystemRequirements())throw new Error("Trình duyệt này không đáp ứng yêu cầu Agora RTC.");
  const tokenData=await agoraGetToken();
- agoraClient=AgoraRTC.createClient({mode:"rtc",codec:"vp8"});
- agoraClient.on("user-published",async(user,mediaType)=>agoraSubscribeUser(user,mediaType));
+ /* H.264 tương thích rộng hơn với Safari/iPhone khi đàm thoại nhiều thiết bị. */
+ agoraClient=AgoraRTC.createClient({mode:"rtc",codec:"h264"});
+ agoraClient.on("user-joined",async(user)=>{
+  /* Thành viên mới có thể vào sau broadcast đầu tiên; gửi lại danh tính để ghép UID với ô camera. */
+  if(agoraJoined&&agoraUid!=null){
+   try{await send("agora-identity",{id:localId,uid:String(agoraUid),name,role:userRole,avatar:myAvatar,authUid:authUser?.id});}
+   catch(e){console.warn("Agora identity refresh:",e);}
+  }
+ });
+ agoraClient.on("user-published",async(user,mediaType)=>{
+  try{await agoraSubscribeUser(user,mediaType);}
+  catch(e){console.error("Agora subscribe event:",mediaType,e);}
+ });
  agoraClient.on("user-unpublished",(user,mediaType)=>{
   const entry=agoraRemoteTracks.get(String(user.uid));if(!entry)return;
   const track=entry[mediaType];if(track){try{track.stop();}catch(e){}}
@@ -2543,7 +2554,11 @@ async function agoraJoinRoom(){
  });
  await agoraClient.join(tokenData.appId,tokenData.channel,tokenData.token,tokenData.uid);
  agoraUid=tokenData.uid;agoraJoined=true;
- await send("agora-identity",{id:localId,uid:String(agoraUid),name,role:userRole,avatar:myAvatar,authUid:authUser?.id});
+ const identity={id:localId,uid:String(agoraUid),name,role:userRole,avatar:myAvatar,authUid:authUser?.id};
+ await send("agora-identity",identity);
+ /* Lặp lại nhận diện để tránh mất broadcast khi hai máy vừa vào phòng cùng lúc. */
+ setTimeout(()=>{if(agoraJoined&&channel)send("agora-identity",identity);},500);
+ setTimeout(()=>{if(agoraJoined&&channel)send("agora-identity",identity);},1600);
  await agoraSyncLocalTracks();
  agoraScheduleTokenRenewal(tokenData.expiresIn);
  say("Đã kết nối Agora. Camera và micro sẵn sàng.");
