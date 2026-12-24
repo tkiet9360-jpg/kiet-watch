@@ -3861,7 +3861,14 @@ echoCancellation:true,noiseSuppression:true,autoGainControl:true
 };
 const ctx=getSpeechAudioContext("self");
 if(ctx?.state==="suspended"){try{await ctx.resume();}catch(e){console.warn("AudioContext resume:",e);}}
-stream=await navigator.mediaDevices.getUserMedia({audio,video:false});
+try{
+ stream=await navigator.mediaDevices.getUserMedia({audio,video:false});
+}catch(firstError){
+ /* Safari iOS có thể đổi deviceId sau khi quyền micro được cấp; thử lại micro mặc định. */
+ if(!selected)throw firstError;
+ console.warn("Safari mic deviceId failed; retry default input:",firstError);
+ stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+}
 const track=stream.getAudioTracks()[0];
 if(!track)throw new Error("Không nhận được track micro.");
 track.enabled=true;
@@ -3878,9 +3885,16 @@ updatePeerTracks();updateCameraUI();say("Micro đã ngắt từ thiết bị.");
 setMicAvailability($("selfTile"),true,"Micro đã bật • Đang chờ giọng nói");
 startSpeechMeter("self",stream,$("selfTile"));
 await refreshMediaDevices();
-await updatePeerTracks();
+/* Không được đóng stream micro nếu Agora publish lỗi: giữ micro cục bộ và báo lỗi gửi riêng. */
+try{
+ await updatePeerTracks();
+ say(agoraJoined?"Micro đã thu được âm thanh; đang gửi lên phòng.":"Micro đã bật độc lập với camera.");
+}catch(publishError){
+ console.error("Agora publish microphone:",publishError);
+ setMicAvailability($("selfTile"),true,"Micro đang thu tại iPhone nhưng chưa gửi được lên phòng");
+ say("Micro iPhone đã bật, nhưng gửi lên phòng lỗi: "+(publishError.message||publishError.name||"Agora publish error"));
+}
 updateCameraUI();
-say("Micro đã bật độc lập với camera.");
 }catch(e){
 stopTracks(stream);micStream=null;micOn=false;stopSpeechMeter("self");
 setMicAvailability($("selfTile"),false,"Micro đang tắt");
