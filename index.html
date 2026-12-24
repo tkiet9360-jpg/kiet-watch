@@ -3916,21 +3916,32 @@ else await startScreenShare();
 /* KIỆT WATCH MEDIA ENGINE V2
    Camera và micro có vòng đời độc lập. Tắt một thiết bị không ảnh hưởng thiết bị kia.
    Mỗi lần bật/tắt đều cập nhật sender WebRTC của tất cả thành viên. */
+function kwIsSafari(){
+const ua=navigator.userAgent||"";
+return /Safari/i.test(ua)&&!/Chrome|CriOS|FxiOS|EdgiOS|OPiOS|Android/i.test(ua);
+}
+function kwSupportedMediaConstraints(){
+try{return navigator.mediaDevices?.getSupportedConstraints?.()||{};}catch(_){return {};}
+}
 async function openCamera(){
 const selected=$("cameraDeviceSelect")?.value;
 const quality=Number(document.getElementById("kwCameraQuality")?.value||720);
 const saver=!!document.getElementById("kwCameraSaver")?.checked;
 const target=saver?360:quality;
 const sizes=target>=1080?{width:1920,height:1080}:target>=720?{width:1280,height:720}:{width:640,height:360};
-const base={audio:false,video:{
+const video={
 ...(selected?{deviceId:{exact:selected}}:{facingMode:{ideal:cameraFacingMode}}),
-width:{ideal:sizes.width},height:{ideal:sizes.height},frameRate:{ideal:saver?24:30,max:saver?24:30}
-}};
-try{return await navigator.mediaDevices.getUserMedia(base);}
-catch(firstError){
-console.warn("Camera V2: thử cấu hình tương thích cơ bản",firstError);
-return await navigator.mediaDevices.getUserMedia({audio:false,video:selected?{deviceId:{exact:selected}}:true});
+width:{ideal:sizes.width},height:{ideal:sizes.height},
+frameRate:{ideal:saver?24:30,max:saver?24:30}
+};
+try{return await navigator.mediaDevices.getUserMedia({audio:false,video});}
+catch(firstError){console.warn("Camera: cấu hình chất lượng không được hỗ trợ, thử cấu hình Safari an toàn hơn.",firstError);}
+if(selected){
+ try{return await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:cameraFacingMode},width:{ideal:1280},height:{ideal:720},frameRate:{ideal:24}}});}
+ catch(error){console.warn("Camera: không mở được bằng deviceId đã chọn, thử camera mặc định.",error);}
 }
+try{return await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:cameraFacingMode}}});}
+catch(error){console.warn("Camera: dùng cấu hình tối giản tương thích Safari.",error);return await navigator.mediaDevices.getUserMedia({audio:false,video:true});}
 }
 function stopTracks(stream){
 if(!stream)return;
@@ -3991,23 +4002,34 @@ let stream=null;
 try{
 /* Yêu cầu audio riêng: camera có thể tắt hoàn toàn mà micro vẫn gửi tiếng. */
 const selected=$("micDeviceSelect")?.value;
-const audio={
-...(selected?{deviceId:{exact:selected}}:{}),
-echoCancellation:true,noiseSuppression:true,autoGainControl:true
-};
+const supported=kwSupportedMediaConstraints();
+const audio=selected?{deviceId:{exact:selected}}:{};
+if(supported.echoCancellation!==false)audio.echoCancellation=true;
+/* Chỉ gửi các xử lý âm thanh mà trình duyệt báo hỗ trợ.
+   Safari có thể bỏ qua noiseSuppression/autoGainControl; không ép constraint không tương thích. */
+if(supported.noiseSuppression)audio.noiseSuppression=true;
+if(supported.autoGainControl)audio.autoGainControl=true;
+if(supported.channelCount)audio.channelCount={ideal:1};
 const ctx=getSpeechAudioContext("self");
 if(ctx?.state==="suspended"){try{await ctx.resume();}catch(e){console.warn("AudioContext resume:",e);}}
 try{
  stream=await navigator.mediaDevices.getUserMedia({audio,video:false});
 }catch(firstError){
- /* Safari iOS có thể đổi deviceId sau khi quyền micro được cấp; thử lại micro mặc định. */
- if(!selected)throw firstError;
- console.warn("Safari mic deviceId failed; retry default input:",firstError);
- stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false});
+ console.warn("Micro: cấu hình hoặc deviceId không được hỗ trợ; thử micro mặc định.",firstError);
+ try{
+  const fallback={echoCancellation:true};
+  if(supported.noiseSuppression)fallback.noiseSuppression=true;
+  if(supported.autoGainControl)fallback.autoGainControl=true;
+  stream=await navigator.mediaDevices.getUserMedia({audio:fallback,video:false});
+ }catch(secondError){
+  console.warn("Micro: thử cấu hình tối giản tương thích Safari.",secondError);
+  stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+ }
 }
 const track=stream.getAudioTracks()[0];
 if(!track)throw new Error("Không nhận được track micro.");
 track.enabled=true;
+try{console.info("KIET WATCH mic settings:",track.getSettings?.(),{supported,requested:audio,safari:kwIsSafari()});}catch(_){}
 try{track.contentHint="speech";}catch(_){}
 micStream=stream;micOn=true;
 track.onmute=()=>{if(micStream===stream)setMicAvailability($("selfTile"),true,"Micro đang tạm ngắt tín hiệu");};
