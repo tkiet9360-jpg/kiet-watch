@@ -2528,7 +2528,7 @@ async function livekitSyncLocalTracks(){
   const audioSource=micOn&&micStream?micStream.getAudioTracks().find(t=>t.readyState==="live"&&t.enabled):null;
   if(videoSource!==livekitVideoSourceTrack){
    if(livekitPublishedVideoTrack){try{await participant.unpublishTrack(livekitPublishedVideoTrack,false);}catch(e){console.warn("LiveKit video unpublish:",e);}livekitPublishedVideoTrack=null;}
-   if(videoSource){await participant.publishTrack(videoSource,{source:screenSharing?lk.Track.Source.ScreenShare:lk.Track.Source.Camera,name:screenSharing?"KIET WATCH Screen":"KIET WATCH Camera",videoCodec:"h264"});livekitPublishedVideoTrack=videoSource;}
+   if(videoSource){await participant.publishTrack(videoSource,{source:screenSharing?lk.Track.Source.ScreenShare:lk.Track.Source.Camera,name:screenSharing?"KIET WATCH Screen":"KIET WATCH Camera",videoCodec:"h264",simulcast:true,videoEncoding:{maxBitrate:1500000,maxFramerate:30},degradationPreference:screenSharing?"maintain-resolution":"maintain-framerate"});livekitPublishedVideoTrack=videoSource;}
    livekitVideoSourceTrack=videoSource;
   }
   if(audioSource!==livekitAudioSourceTrack){
@@ -2541,7 +2541,7 @@ async function livekitSyncLocalTracks(){
 }
 async function livekitJoinRoom(){
  if(livekitJoined)return;kwSetRtcStatus("checking","🟡 Đang kết nối LiveKit...");const lk=window.LivekitClient;if(!lk||!lk.Room)throw new Error("Không tải được LiveKit SDK.");
- const tokenData=await livekitGetToken(),lkRoom=new lk.Room({adaptiveStream:true,dynacast:true});livekitRoom=lkRoom;
+ const tokenData=await livekitGetToken(),lkRoom=new lk.Room({adaptiveStream:true,dynacast:true,publishDefaults:{simulcast:true,videoEncoding:{maxBitrate:1500000,maxFramerate:30},degradationPreference:"maintain-framerate"}});livekitRoom=lkRoom;
  lkRoom.on(lk.RoomEvent.TrackPublished,livekitHandleTrackPublished)
   .on(lk.RoomEvent.TrackSubscribed,livekitHandleTrackSubscribed)
   .on(lk.RoomEvent.TrackUnsubscribed,livekitHandleTrackUnsubscribed)
