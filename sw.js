@@ -1,4 +1,4 @@
-const CACHE_NAME="kiet-watch-shell-v77";
+const CACHE_NAME="kiet-watch-shell-v78";
 const APP_SHELL=["./","./index.html","./manifest.json","./icons/icon-192.svg","./icons/icon-512.svg"];
 
 self.addEventListener("install",event=>{
@@ -58,7 +58,7 @@ self.addEventListener("fetch",event=>{
 
   const isNavigation=request.mode==="navigate";
   const isCode=request.destination==="script"||request.destination==="style"||
-    /\.(?:js|css)$/i.test(url.pathname);
+    /\\.(?:js|css)$/i.test(url.pathname);
 
   // Luôn ưu tiên bản mới từ máy chủ cho trang, JavaScript và CSS.
   // Chỉ dùng bản cache khi thiết bị mất mạng.
