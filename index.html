@@ -3710,7 +3710,57 @@ window.kwCameraControl={start:()=>startCamera(),stop:()=>stopCamera(),toggle:()=
 window.kwMicControl={start:()=>startMic(),stop:()=>stopMic(),toggle:()=>toggleMic(),getStream:()=>micStream,isOn:()=>micOn,isBusy:()=>micBusy};
 $("cameraBtn").onclick=()=>window.kwCameraControl.toggle();
 $("micBtn").onclick=()=>window.kwMicControl.toggle();
-$("flipCameraBtn").onclick=async()=>{cameraFacingMode=cameraFacingMode==="user"?"environment":"user";$("cameraDeviceSelect").value="";if(cameraOn){await stopCamera();await startCamera();}else say(cameraFacingMode==="user"?"Camera trước sẽ được dùng khi bật camera.":"Camera sau sẽ được dùng khi bật camera.");};
+async function kwSwitchCamera(nextFacing){
+ if(!cameraOn){cameraFacingMode=nextFacing;$("cameraDeviceSelect").value="";say(nextFacing==="user"?"Đã chọn camera trước cho lần bật tiếp theo.":"Đã chọn camera sau cho lần bật tiếp theo.");return;}
+ if(cameraBusy)return;
+ if(!navigator.mediaDevices?.getUserMedia){say("Trình duyệt không hỗ trợ đổi camera.");return;}
+ const previousFacing=cameraFacingMode,oldStream=cameraStream;
+ let nextStream=null;
+ cameraBusy=true;cameraBusySince=Date.now();kwRefreshMediaUI();
+ try{
+  /* Mở camera mới trước; tuyệt đối không dừng camera hiện tại khi chưa có track mới. */
+  nextStream=await kwGetMediaWithTimeout(
+   navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{exact:nextFacing}}}),
+   12000,"Camera mới"
+  );
+  const nextTrack=nextStream.getVideoTracks()[0];
+  if(!nextTrack||nextTrack.readyState!=="live")throw new Error("Camera mới không trả về hình ảnh.");
+  nextTrack.enabled=true;
+  try{nextTrack.contentHint="motion";}catch(_){}
+  cameraStream=nextStream;cameraFacingMode=nextFacing;cameraOn=true;
+  nextTrack.onended=()=>{
+   if(cameraStream!==nextStream)return;
+   cameraStream=null;cameraOn=false;kwRefreshMediaUI();
+   updatePeerTracks().catch(error=>console.warn("Camera switch cleanup:",error));
+   say("Camera đã ngắt từ thiết bị.");
+  };
+  $("cameraDeviceSelect").value="";
+  kwRefreshMediaUI();
+  refreshSelfVideo();
+  try{
+   await updatePeerTracks();
+  }catch(publishError){
+   /* Nếu gửi camera mới lên phòng thất bại, quay lại track cũ thay vì tắt camera. */
+   cameraStream=oldStream;cameraFacingMode=previousFacing;cameraOn=!!oldStream?.getVideoTracks().some(t=>t.readyState==="live");
+   stopTracks(nextStream);nextStream=null;
+   kwRefreshMediaUI();refreshSelfVideo();
+   try{await updatePeerTracks();}catch(restoreError){console.warn("Không khôi phục được camera cũ lên phòng:",restoreError);}
+   throw publishError;
+  }
+  stopTracks(oldStream);
+  nextStream=null;
+  say(nextFacing==="user"?"Đã đổi sang camera trước.":"Đã đổi sang camera sau.");
+ }catch(error){
+  if(nextStream&&cameraStream!==nextStream)stopTracks(nextStream);
+  if(cameraStream===oldStream){cameraFacingMode=previousFacing;cameraOn=!!oldStream?.getVideoTracks().some(t=>t.readyState==="live");}
+  console.warn("KIET WATCH switch camera:",error);
+  kwRefreshMediaUI();refreshSelfVideo();
+  say("Không đổi được camera. Camera hiện tại được giữ nếu vẫn hoạt động: "+(error.message||error.name||"lỗi thiết bị"));
+ }finally{
+  cameraBusy=false;cameraBusySince=0;kwRefreshMediaUI();
+ }
+}
+$("flipCameraBtn").onclick=async()=>kwSwitchCamera(cameraFacingMode==="user"?"environment":"user");
 $("cameraDeviceSelect").onchange=async()=>{if(cameraOn){await stopCamera();await startCamera();}};
 $("micDeviceSelect").onchange=async()=>{if(micOn){await stopMic();await startMic();}};
 if(navigator.mediaDevices?.addEventListener)navigator.mediaDevices.addEventListener("devicechange",refreshMediaDevices);
