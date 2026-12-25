@@ -3537,19 +3537,17 @@ async function updatePeerTracks(){
 }
 
 async function openCamera(){
+/* Ưu tiên mở preview nhanh trên iPhone: xin luồng camera cơ bản trước,
+   không chờ độ phân giải cao hoặc đồng bộ LiveKit. */
 const selected=$("cameraDeviceSelect")?.value;
-const quality=Number(document.getElementById("kwCameraQuality")?.value||720);
-const saver=!!document.getElementById("kwCameraSaver")?.checked;
-const target=saver?360:quality;
-const sizes=target>=1080?{width:1920,height:1080}:target>=720?{width:1280,height:720}:{width:640,height:360};
-const base={audio:false,video:{
-...(selected?{deviceId:{exact:selected}}:{facingMode:{ideal:cameraFacingMode}}),
-width:{ideal:sizes.width},height:{ideal:sizes.height},frameRate:{ideal:saver?24:30,max:saver?24:30}
-}};
-try{return await navigator.mediaDevices.getUserMedia(base);}
-catch(firstError){
-console.warn("Camera V2: thử cấu hình tương thích cơ bản",firstError);
-return await navigator.mediaDevices.getUserMedia({audio:false,video:selected?{deviceId:{exact:selected}}:true});
+const basicVideo=selected
+ ? {deviceId:{exact:selected}}
+ : {facingMode:{ideal:cameraFacingMode}};
+try{
+ return await navigator.mediaDevices.getUserMedia({audio:false,video:basicVideo});
+}catch(firstError){
+ console.warn("Camera: cấu hình thiết bị đã chọn không khả dụng, thử camera mặc định.",firstError);
+ return await navigator.mediaDevices.getUserMedia({audio:false,video:true});
 }
 }
 function stopTracks(stream){
