@@ -5724,8 +5724,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 <script src="./kw-feed.js?v=13"></script>
 <script src="./kw-dm.js?v=1"></script>
 <!-- Đã gỡ module THẾ GIỚI KIỆT WATCH theo yêu cầu. -->
-<script src="./kw-commerce.js?v=10"></script>
-
 <style id="kw-admin-rgb-fast-flash">
 /* ADMIN RGB: bold, fast, continuously cycling seven saturated colors */
 #cameraGrid #selfTile.kwAdminTile{
