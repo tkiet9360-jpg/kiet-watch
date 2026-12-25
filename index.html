@@ -2432,21 +2432,21 @@ footer{color:#b7d9c9!important}
 <footer>KIỆT WATCH © 2026 • WATCH TOGETHER</footer>
 
 <script id="kw-early-boot-diagnostic-v1">
-/* Bắt lỗi trước khi ứng dụng chính kịp gắn sự kiện đăng nhập. */
+/* Chỉ giữ lỗi ĐẦU TIÊN trước khi ứng dụng chính khởi tạo xong. */
 (()=>{
- const show=(kind,message,source,line)=>{
-  const text="LỖI KHỞI TẠO KIỆT WATCH ("+kind+"): "+String(message||"Không rõ nguyên nhân").slice(0,260)+(source?" • "+source.split("/").pop():"")+(line?" • dòng "+line:"");
+ let firstError=false;
+ try{localStorage.removeItem("kw-early-boot-error");}catch(e){}
+ const show=(kind,message,source,line,stack)=>{
+  if(firstError||window.kwMainBootReady)return;
+  firstError=true;
+  const text="LỖI ĐẦU TIÊN KIỆT WATCH ("+kind+"): "+String(message||"Không rõ nguyên nhân").slice(0,260)+(source?" • "+source.split("/").pop():"")+(line?" • dòng "+line:"")+(stack?" • "+String(stack).split("\\n")[1]?.trim().slice(0,150):"");
   try{localStorage.setItem("kw-early-boot-error",text);}catch(e){}
   const status=document.getElementById("authStatus");
-  if(status&&!window.kwMainBootReady)status.textContent=text;
+  if(status)status.textContent=text;
   console.error(text);
  };
- window.addEventListener("error",e=>{
-  if(!window.kwMainBootReady)show("JavaScript",e.message,e.filename,e.lineno);
- },true);
- window.addEventListener("unhandledrejection",e=>{
-  if(!window.kwMainBootReady)show("Promise",e.reason?.message||e.reason);
- },true);
+ window.addEventListener("error",e=>show("JavaScript",e.message,e.filename,e.lineno,e.error?.stack),true);
+ window.addEventListener("unhandledrejection",e=>show("Promise",e.reason?.message||e.reason,null,null,e.reason?.stack),true);
 })();
 </script>
 <script>
