@@ -3678,9 +3678,10 @@ async function toggleMic(){
 if(micBusy)return;
 if(micOn)await stopMic();else await startMic();
 }
-$("cameraBtn").onclick=toggleCamera;
-$("micBtn").onclick=toggleMic;
-window.kwMicControl={start:()=>startMic(),stop:()=>stopMic(),getStream:()=>micStream,isOn:()=>micOn};
+window.kwCameraControl={start:()=>startCamera(),stop:()=>stopCamera(),toggle:()=>toggleCamera(),isOn:()=>cameraOn,isBusy:()=>cameraBusy};
+window.kwMicControl={start:()=>startMic(),stop:()=>stopMic(),toggle:()=>toggleMic(),getStream:()=>micStream,isOn:()=>micOn,isBusy:()=>micBusy};
+$("cameraBtn").onclick=()=>window.kwCameraControl.toggle();
+$("micBtn").onclick=()=>window.kwMicControl.toggle();
 $("flipCameraBtn").onclick=async()=>{cameraFacingMode=cameraFacingMode==="user"?"environment":"user";$("cameraDeviceSelect").value="";if(cameraOn){await stopCamera();await startCamera();}else say(cameraFacingMode==="user"?"Camera trước sẽ được dùng khi bật camera.":"Camera sau sẽ được dùng khi bật camera.");};
 $("cameraDeviceSelect").onchange=async()=>{if(cameraOn){await stopCamera();await startCamera();}};
 $("micDeviceSelect").onchange=async()=>{if(micOn){await stopMic();await startMic();}};
@@ -4944,6 +4945,21 @@ const originalAddNotification=startNotificationFeed;
 if("Notification" in window&&Notification.permission==="granted")proMsg("kwNotificationStatus","Thông báo trình duyệt đã được cấp quyền.");
 })();
 
+
+/* MEDIA BUTTON RECOVERY: delegated tap handler for mobile Safari */
+(()=>{
+ const run=(id,control)=>{
+  const el=document.getElementById(id);
+  if(!el||el.dataset.kwTapRecovery==="1")return;
+  el.dataset.kwTapRecovery="1";
+  el.addEventListener("click",event=>{
+   event.preventDefault();
+   if(typeof control?.toggle==="function")control.toggle().catch(error=>console.error("Media button:",error));
+  },true);
+ };
+ run("cameraBtn",window.kwCameraControl);
+ run("micBtn",window.kwMicControl);
+})();
 
 /* KIET WATCH ULTRA RUNTIME */
 (()=>{
