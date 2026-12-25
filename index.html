@@ -1604,7 +1604,7 @@ a{color:#f2d58f}
 .kwVipPin{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:7px;margin:5px 0;border:1px solid #d8ad5066;border-radius:9px;background:#ffffff08;font-size:11px}
 .kwVipPinText{min-width:0;overflow-wrap:anywhere}
 .kwVipPin small{display:block;color:#d9bd7b;font-size:9px;margin-bottom:3px}
-.kwVipPin button,.kwPinMessageBtn{padding:4px 7px;font-size:9px;background:#4b3512;color:#ffe8a8;border:1px solid #d7ad58}
+
 .kwVipRoomActive #roomCode{color:#ffe08a;text-shadow:0 0 8px #e8b84b}
 .kwVipRoomActive #chatPanel{border-color:#e4bd60;box-shadow:0 0 16px #d6a43b33,inset 0 0 18px #d9a84412}
 .kwVipRoomActive .message.vipRoomMessage{border:1px solid #d8ad5077;background:linear-gradient(120deg,#39290f88,#ffffff10)}
@@ -3394,45 +3394,7 @@ return false;
 
 let pendingReply="";
 const chatReactions=new Map();
-let isVipRoom=false,isVipRoomOwner=false,isVipRoomLocked=false,isRoomOwner=false;
-async function refreshVipRoomControls(){
- const tools=$("kwVipOwnerTools"),state=$("kwVipRoomState"),button=$("kwVipLockBtn");
- if(!isVipRoom){tools?.classList.add("hidden");return;}
- if(state)state.textContent=isVipRoomLocked?"🔒 Phòng đang khóa • Người mới không thể tham gia":"🔓 Phòng đang mở • Thành viên VIP có thể tham gia";
- tools?.classList.toggle("hidden",!isVipRoomOwner);
- if(button)button.textContent=isVipRoomLocked?"🔓 MỞ KHÓA PHÒNG":"🔒 KHÓA PHÒNG";
-}
-$("kwVipLockBtn").onclick=async()=>{
- if(!isVipRoom||!isVipRoomOwner||!room)return say("Chỉ chủ phòng VIP mới được khóa/mở khóa.");
- const next=!isVipRoomLocked,button=$("kwVipLockBtn");button.disabled=true;
- try{
-  const {data,error}=await db.rpc("kw_room_set_lock",{p_code:room,p_locked:next});
-  if(error)throw error;if(!data?.ok)throw new Error("Máy chủ chưa xác nhận thay đổi.");
-  isVipRoomLocked=next;await refreshVipRoomControls();say(next?"🔒 Đã khóa phòng VIP. Người mới sẽ không thể vào.":"🔓 Đã mở khóa phòng VIP.");
- }catch(e){say("Không đổi được trạng thái phòng: "+(e.message||e));}
- finally{button.disabled=false;}
-};
-async function loadVipRoomPins(){
- const panel=$("kwVipPins"),list=$("kwVipPinsList");
- if(!panel||!list)return;
- if(!isVipRoom||!room){panel.classList.add("hidden");return;}
- const {data,error}=await db.rpc("kw_room_get_pins",{p_code:room});
- if(error){list.textContent="Không tải được tin ghim: "+error.message;return;}
- list.innerHTML="";
- const pins=Array.isArray(data)?data:[];
- if(!pins.length){list.textContent="Chưa có tin nhắn được ghim.";panel.classList.remove("hidden");return;}
- pins.forEach(pin=>{
-  const row=document.createElement("article");row.className="kwVipPin";
-  const content=document.createElement("div");content.className="kwVipPinText";
-  const sender=document.createElement("small");sender.textContent="👑 "+(pin.sender_name||"Thành viên");
-  const message=document.createElement("div");message.textContent=pin.message_text||"";
-  content.append(sender,message);
-  const unpin=document.createElement("button");unpin.type="button";unpin.textContent="BỎ GHIM";
-  unpin.onclick=async()=>{unpin.disabled=true;const {error:err}=await db.rpc("kw_room_unpin_message",{p_code:room,p_pin_id:pin.id});if(err){unpin.disabled=false;say("Không bỏ ghim được: "+err.message);return;}await loadVipRoomPins();};
-  row.append(content,unpin);list.appendChild(row);
- });
- panel.classList.remove("hidden");
-}
+let isRoomOwner=false;
 function applyChatReaction(messageId,reaction){
  if(!messageId||!reaction)return;
  const el=document.querySelector('[data-message-id="'+CSS.escape(messageId)+'"]');
@@ -4057,12 +4019,9 @@ if(mode!=="created"){
 }
 const {data:roomPerks,error:roomPerksError}=await db.rpc("kw_room_get_perks",{p_code:code});
 if(roomPerksError)throw roomPerksError;
-isVipRoom=false;
-isVipRoomOwner=false;
 isRoomOwner=!!roomPerks?.is_owner;
 $("videoPlayer").controls=isRoomOwner;
-isVipRoomLocked=false;
-document.body.classList.remove("kwVipRoomActive");
+
 room=code;
 admin=(userRole==="admin"||can("video"));
 avatarByName={};
@@ -4289,7 +4248,7 @@ channel=null;
 if(roomHeartbeat){clearInterval(roomHeartbeat);roomHeartbeat=null;}
 if(room&&authUser){const leavingCode=room;const {error:leaveError}=await db.rpc("kw_room_leave",{p_code:leavingCode});if(leaveError)console.warn("Room leave:",leaveError.message);}
 room="";
-isVipRoom=false;isVipRoomOwner=false;isVipRoomLocked=false;isRoomOwner=false;
+isRoomOwner=false;
 
  document.body.classList.remove("kwVipRoomActive");
 roomMembers.clear();
