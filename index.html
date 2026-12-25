@@ -2273,14 +2273,12 @@ footer{color:#b7d9c9!important}
 <div class="cameraControls">
 <button id="cameraBtn">📷 BẬT CAMERA</button>
 <button id="micBtn">🎙️ BẬT MICRO</button>
-<button id="screenBtn" style="background:linear-gradient(120deg,#b9a2ff,#8b79ed)">📱 CHIA SẺ MÀN HÌNH</button>
-<select id="kwScreenQuality" aria-label="Chất lượng chia sẻ màn hình"><option value="720">Live màn hình 720p</option><option value="1080" selected>Live màn hình 1080p</option></select>
+<button id="flipCameraBtn" type="button">🔄 ĐỔI CAMERA TRƯỚC/SAU</button>
 </div>
 <div class="mediaDeviceRow">
 <select id="cameraDeviceSelect" aria-label="Chọn camera"><option value="">Camera mặc định</option></select>
 <select id="micDeviceSelect" aria-label="Chọn micro"><option value="">Micro mặc định</option></select>
 </div>
-<div class="cameraControls"><button id="flipCameraBtn" type="button">🔄 ĐỔI CAMERA TRƯỚC/SAU</button></div>
 <div class="mediaDeviceHint" id="mediaDeviceHint">Cho phép camera và micro để chọn thiết bị. Khi đang nói, biểu tượng micro sẽ sáng xanh.</div>
 <div id="cameraStatus">Camera, micro và màn hình đang tắt.</div>
 <div id="livePanel">
@@ -3552,7 +3550,6 @@ micBtn.textContent=micBusy?"⏳ ĐANG MỞ MICRO...":(micOn?"🎙️ TẮT MICRO
 micBtn.setAttribute("aria-pressed",micOn?"true":"false");
 micBtn.setAttribute("aria-label",micBusy?"Đang mở micro":(micOn?"Tắt micro":"Bật micro"));
 setMicAvailability($("selfTile"),micOn,micBusy?"Đang mở micro":(micOn?"Micro đã bật":"Micro đang tắt"));
-$("screenBtn").textContent=screenSharing?"🛑 DỪNG CHIẾU MÀN HÌNH":"📱 CHIA SẺ MÀN HÌNH";
 $("cameraStatus").textContent=
 "Camera: "+(cameraOn?"Đang bật":"Đang tắt")+
 " • Micro: "+(micOn?"Đang bật":"Đang tắt")+
@@ -4124,7 +4121,6 @@ if(micOn)await stopMic();else await startMic();
 $("cameraBtn").onclick=toggleCamera;
 $("micBtn").onclick=toggleMic;
 window.kwMicControl={start:()=>startMic(),stop:()=>stopMic(),getStream:()=>micStream,isOn:()=>micOn};
-$("screenBtn").onclick=toggleScreenShare;
 $("flipCameraBtn").onclick=async()=>{cameraFacingMode=cameraFacingMode==="user"?"environment":"user";$("cameraDeviceSelect").value="";if(cameraOn){await stopCamera();await startCamera();}else say(cameraFacingMode==="user"?"Camera trước sẽ được dùng khi bật camera.":"Camera sau sẽ được dùng khi bật camera.");};
 $("cameraDeviceSelect").onchange=async()=>{if(cameraOn){await stopCamera();await startCamera();}};
 $("micDeviceSelect").onchange=async()=>{if(micOn){await stopMic();await startMic();}};
