@@ -3459,6 +3459,130 @@ messageList.appendChild(el);
 if(shouldAutoScroll)messageList.scrollTop=messageList.scrollHeight;
 }
 
+async function refreshMediaDevices(){
+const cameraSelect=$("cameraDeviceSelect"),micSelect=$("micDeviceSelect");
+if(!cameraSelect||!micSelect)return;
+if(!navigator.mediaDevices?.enumerateDevices){$("mediaDeviceHint").textContent="Trình duyệt này không hỗ trợ liệt kê thiết bị. Hãy dùng camera/micro mặc định.";return;}
+try{
+const devices=await navigator.mediaDevices.enumerateDevices();
+const fill=(select,kind,defaultLabel)=>{const previous=select.value;select.innerHTML="";const first=document.createElement("option");first.value="";first.textContent=defaultLabel;select.appendChild(first);devices.filter(d=>d.kind===kind).forEach((device,index)=>{const option=document.createElement("option");option.value=device.deviceId;option.textContent=device.label||((kind==="videoinput"?"Camera ":"Micro ")+(index+1));select.appendChild(option);});if([...select.options].some(o=>o.value===previous))select.value=previous;};
+fill(cameraSelect,"videoinput","Camera mặc định");fill(micSelect,"audioinput","Micro mặc định");
+$("mediaDeviceHint").textContent=devices.some(d=>d.label)?"Đã nhận diện thiết bị. Chọn camera/micro bên trên; đổi camera trước/sau bằng nút bên dưới.":"Cho phép camera hoặc micro trước để trình duyệt hiển thị tên thiết bị.";
+}catch(e){console.warn("Không liệt kê được thiết bị media:",e);}
+}
+
+function updateCameraUI(){
+const cameraBtn=$("cameraBtn");
+const micBtn=$("micBtn");
+cameraBtn.textContent=cameraBusy?"⏳ ĐANG MỞ CAMERA...":(cameraOn?"📷 TẮT CAMERA":"📷 BẬT CAMERA");
+micBtn.textContent=micBusy?"⏳ ĐANG MỞ MICRO...":(micOn?"🎙️ TẮT MICRO":"🎙️ BẬT MICRO");
+micBtn.setAttribute("aria-pressed",micOn?"true":"false");
+micBtn.setAttribute("aria-label",micBusy?"Đang mở micro":(micOn?"Tắt micro":"Bật micro"));
+setMicAvailability($("selfTile"),micOn,micBusy?"Đang mở micro":(micOn?"Micro đã bật":"Micro đang tắt"));
+$("screenBtn").textContent=screenSharing?"🛑 DỪNG CHIẾU MÀN HÌNH":"📱 CHIA SẺ MÀN HÌNH";
+$("cameraStatus").textContent=
+"Camera: "+(cameraOn?"Đang bật":"Đang tắt")+
+" • Micro: "+(micOn?"Đang bật":"Đang tắt")+
+" • Màn hình: "+(screenSharing?"Đang chiếu":"Không chiếu");
+$("cameraCount").textContent=(1+tiles.size)+" người";
+$("selfLabel").dataset.baseName=screenSharing
+?(name+" (Đang chiếu màn hình)")
+:(name||"Bạn")+" (Bạn)";
+kwUpdateSelfCameraTitle();
+}
+
+function refreshSelfVideo(){
+const video=$("selfVideo");
+const stream=screenSharing?screenStream:(cameraOn?cameraStream:null);
+video.autoplay=true;
+video.playsInline=true;
+video.muted=true;
+if(video.srcObject!==stream)video.srcObject=stream;
+const hasVideo=!!stream&&stream.getVideoTracks().some(t=>t.readyState==="live"&&t.enabled);
+const selfTile=$("selfTile");
+if(!selfTile)return;
+const selfPlaceholder=selfTile.querySelector(".camPlaceholder");
+if(!selfPlaceholder)return;
+setTileAvatar({placeholder:selfPlaceholder},myAvatar);
+selfPlaceholder.classList.toggle("hidden",hasVideo);
+if(hasVideo)video.play().catch(e=>console.warn("Không tự phát video xem trước:",e));
+}
+
+
+async function updatePeerTracks(){
+ if(livekitJoined)return livekitSyncLocalTracks();
+ if(agoraJoined)return agoraSyncLocalTracks();
+ const active=[...peers.values()].filter(pc=>pc&&pc.connectionState!=="closed");
+ await Promise.all(active.map(pc=>updatePeerTracksFor(pc)));
+}
+
+async function openCamera(){
+const selected=$("cameraDeviceSelect")?.value;
+const quality=Number(document.getElementById("kwCameraQuality")?.value||720);
+const saver=!!document.getElementById("kwCameraSaver")?.checked;
+const target=saver?360:quality;
+const sizes=target>=1080?{width:1920,height:1080}:target>=720?{width:1280,height:720}:{width:640,height:360};
+const base={audio:false,video:{
+...(selected?{deviceId:{exact:selected}}:{facingMode:{ideal:cameraFacingMode}}),
+width:{ideal:sizes.width},height:{ideal:sizes.height},frameRate:{ideal:saver?24:30,max:saver?24:30}
+}};
+try{return await navigator.mediaDevices.getUserMedia(base);}
+catch(firstError){
+console.warn("Camera V2: thử cấu hình tương thích cơ bản",firstError);
+return await navigator.mediaDevices.getUserMedia({audio:false,video:selected?{deviceId:{exact:selected}}:true});
+}
+}
+function stopTracks(stream){
+if(!stream)return;
+stream.getTracks().forEach(track=>{try{track.onended=null;track.stop();}catch(_){}});
+}
+async function startCamera(){
+if(cameraBusy||cameraOn)return;
+if(!window.isSecureContext)return say("Camera cần mở KIỆT WATCH bằng HTTPS.");
+if(!navigator.mediaDevices?.getUserMedia)return say("Trình duyệt này không hỗ trợ camera. Hãy mở bằng Safari.");
+cameraBusy=true;updateCameraUI();
+let stream=null;
+try{
+stream=await openCamera();
+const track=stream.getVideoTracks()[0];
+if(!track)throw new Error("Thiết bị không trả về luồng hình ảnh.");
+track.enabled=true;
+try{track.contentHint="motion";}catch(_){}
+cameraStream=stream;cameraOn=true;
+track.onended=()=>{
+if(cameraStream!==stream)return;
+cameraStream=null;cameraOn=false;refreshSelfVideo();updatePeerTracks();updateCameraUI();
+say("Camera đã ngắt từ thiết bị.");
+};
+await refreshMediaDevices();
+refreshSelfVideo();
+await updatePeerTracks();
+updateCameraUI();
+say("Camera đã bật.");
+}catch(e){
+stopTracks(stream);cameraStream=null;cameraOn=false;refreshSelfVideo();updateCameraUI();
+console.error("Camera V2:",e);
+say(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"
+?"Chưa được cấp quyền camera trong trình duyệt."
+:e.name==="NotFoundError"?"Không tìm thấy camera trên thiết bị."
+:"Không mở được camera: "+(e.message||e.name||"Lỗi không xác định"));
+}finally{cameraBusy=false;updateCameraUI();}
+}
+async function stopCamera(){
+if(cameraBusy)return;
+cameraOn=false;
+const old=cameraStream;cameraStream=null;
+stopTracks(old);
+refreshSelfVideo();
+await updatePeerTracks();
+updateCameraUI();
+say(micOn?"Đã tắt camera. Micro vẫn hoạt động.":"Đã tắt camera.");
+}
+async function toggleCamera(){
+if(cameraBusy)return;
+if(cameraOn)await stopCamera();else await startCamera();
+}
+
 async function startMic(){
  if(micBusy)return;
  if(!navigator.mediaDevices?.getUserMedia){say("Trình duyệt không hỗ trợ micro.");return;}
