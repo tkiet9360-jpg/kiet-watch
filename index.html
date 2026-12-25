@@ -4435,7 +4435,7 @@ if("serviceWorker" in navigator&&location.protocol==="https:"){
  window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("PWA chưa bật:",e)));
 }
 const _finishLogin=finishLogin;
-finishLogin=async function(user){await _finishLogin(user);refreshPlayerLevel();};
+finishLogin=async function(user){await _finishLogin(user);try{refreshPlayerLevel();}catch(e){console.warn('Không tải được cấp độ người chơi:',e);}};
 
 /* CAC TINH NANG BO SUNG - LUU TRU CA NHAN */
 const kwStore=(key,fallback)=>{try{return JSON.parse(localStorage.getItem("kw-"+key)||JSON.stringify(fallback));}catch(e){return fallback;}};
@@ -4532,7 +4532,7 @@ $("kwAdminGrant").onclick=async()=>{if(userRole!=="admin")return;const uid=$("kw
 $("kwAdminRevoke").onclick=async()=>{if(userRole!=="admin")return;const uid=$("kwAdminUid").value.trim();if(!uid||!confirm("Thu hồi toàn bộ quyền QTV của UID này?"))return;const {error}=await db.rpc("kw_revoke_moderator",{target_user_id:uid});$("kwAdminStatus").textContent=error?"Thu hồi thất bại: "+error.message:"Đã thu hồi quyền QTV.";if(!error)await writeAudit("pro_revoke_moderator",uid,{});};
 let kwDmRealtime=null;
 const kwBaseFinish=finishLogin;
-finishLogin=async function(user){await kwBaseFinish(user);if(kwDmRealtime){await db.removeChannel(kwDmRealtime);kwDmRealtime=null;}kwDmRealtime=db.channel("kw-dm-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"kw_private_messages",filter:"recipient_id=eq."+user.id},()=>kwLoadPrivateMessages()).subscribe();const locked=await db.from("kw_user_controls").select("locked,lock_reason").eq("user_id",user.id).maybeSingle();if(!locked.error&&locked.data?.locked){await db.auth.signOut();document.body.classList.remove("kwLoggedIn");authUser=null;$("lobby").classList.add("hidden");$("authPanel").classList.remove("hidden");$("authStatus").textContent="Tài khoản đang bị hạn chế trong KIỆT WATCH: "+(locked.data.lock_reason||"Liên hệ QTV");return;}$("kwProAdmin").classList.toggle("hidden",userRole!=="admin");if(userRole==="admin"){kwAdminRefresh();kwAdminRefreshReports();}kwLoadPrivateMessages();kwSafeText($("kwAccountSecurity"),"Đăng nhập: "+(user.email||"đã xác thực")+" • Phiên hiện tại đang hoạt động.");};
+finishLogin=async function(user){await kwBaseFinish(user);try{if(kwDmRealtime){await db.removeChannel(kwDmRealtime);kwDmRealtime=null;}kwDmRealtime=db.channel("kw-dm-"+user.id).on("postgres_changes",{event:"INSERT",schema:"public",table:"kw_private_messages",filter:"recipient_id=eq."+user.id},()=>kwLoadPrivateMessages()).subscribe();const locked=await db.from("kw_user_controls").select("locked,lock_reason").eq("user_id",user.id).maybeSingle();if(!locked.error&&locked.data?.locked){await db.auth.signOut();document.body.classList.remove("kwLoggedIn");authUser=null;$("lobby").classList.add("hidden");$("authPanel").classList.remove("hidden");$("authStatus").textContent="Tài khoản đang bị hạn chế trong KIỆT WATCH: "+(locked.data.lock_reason||"Liên hệ QTV");return;}$("kwProAdmin").classList.toggle("hidden",userRole!=="admin");if(userRole==="admin"){kwAdminRefresh();kwAdminRefreshReports();}kwLoadPrivateMessages();kwSafeText($("kwAccountSecurity"),"Đăng nhập: "+(user.email||"đã xác thực")+" • Phiên hiện tại đang hoạt động.");}catch(e){console.warn("Tác vụ bổ sung sau đăng nhập bị lỗi:",e);}};
 const kwProEnterIsland=$("kwProEnterIsland");if(kwProEnterIsland)kwProEnterIsland.onclick=()=>{const s=$("kwProScene");if(!s)return;s.classList.remove("entering");void s.offsetWidth;s.classList.add("entering");kwProSay("Nhân vật và thú cưng đã bước vào đảo.");};
 async function kwRunDiagnostics(){
  const el=$("kwDiagnostics");el.innerHTML="";
@@ -4750,7 +4750,7 @@ $q("kwApplyUpdate").onclick=()=>{if(kwRegistration?.waiting){kwRegistration.wait
 if("serviceWorker" in navigator){navigator.serviceWorker.addEventListener("controllerchange",()=>{proMsg("kwPwaStatus","Đã tải bộ máy ứng dụng mới.");});}
 window.addEventListener("focus",()=>{if(Date.now()-lastNetworkAt>20000&&peers.size)measureNetwork();});
 const kwOldFinishForComplete=finishLogin;
-finishLogin=async function(user){await kwOldFinishForComplete(user);loadPrefs();if(readPrefs().allowPush!==false)startNotificationFeed();};
+finishLogin=async function(user){await kwOldFinishForComplete(user);try{loadPrefs();if(readPrefs().allowPush!==false)startNotificationFeed();}catch(e){console.warn('Không tải được tùy chọn thông báo:',e);}};
 const oldOnTrackNotify=createPeer;
 const originalAddNotification=startNotificationFeed;
 if("Notification" in window&&Notification.permission==="granted")proMsg("kwNotificationStatus","Thông báo trình duyệt đã được cấp quyền.");
@@ -4796,7 +4796,7 @@ async function listDevices(){if(!authUser)return uText("kwUltraDevices","Đăng 
 uEl("kwUltraRefreshDevices").onclick=listDevices;
 uEl("kwUltraSignOutOthers").onclick=async()=>{if(!authUser||!confirm("Supabase signOut scope others sẽ đăng xuất phiên khác nếu Supabase hỗ trợ; tiếp tục?"))return;try{const {error}=await db.auth.signOut({scope:"others"});if(error)throw error;uText("kwUltraSecurityStatus","Đã gửi yêu cầu Supabase đăng xuất các phiên khác. Kiểm tra lại trên thiết bị còn lại.");}catch(e){uText("kwUltraSecurityStatus","Không thể đăng xuất phiên khác: "+e.message);}};
 const oldUltraFinish=finishLogin;
-finishLogin=async function(user){await oldUltraFinish(user);await registerDevice();await listDevices();};
+finishLogin=async function(user){await oldUltraFinish(user);try{await registerDevice();await listDevices();}catch(e){console.warn('Không tải được thông tin thiết bị:',e);}};
 setInterval(()=>{if(authUser)registerDevice();},5*60*1000);
 uEl("kwUltraGrid").onclick=()=>{uEl("cameraGrid").classList.remove("speakerView");document.querySelectorAll(".cameraTile.ultraPinned").forEach(x=>x.classList.remove("ultraPinned"));uText("kwUltraCallStatus","Đang hiển thị dạng lưới.");};
 uEl("kwUltraSpeaker").onclick=()=>{uEl("cameraGrid").classList.add("speakerView");uText("kwUltraCallStatus","Ưu tiên ô đang có chỉ báo người nói.");};
