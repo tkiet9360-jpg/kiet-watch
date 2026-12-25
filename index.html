@@ -1533,8 +1533,8 @@ hr{border-color:rgba(164,205,235,.15)!important}
 </style>
 
 
-<style id="kwRoyalVipTheme">
-/* KIET WATCH VIP — royal black & gold visual layer; functionality/layout preserved */
+<style id="kwMainTheme">
+/* KIET WATCH visual theme */
 :root{color-scheme:dark;--kw-gold:#e7c477;--kw-gold-bright:#ffe7a6;--kw-gold-dim:#9b793d;--kw-ink:#080909;--kw-panel:#15130f;--kw-panel-2:#211b10;--kw-line:rgba(231,196,119,.38)}
 html,body{background:radial-gradient(ellipse at 50% -15%,#493716 0%,#17130c 36%,#080909 78%)!important;color:#f8f1df!important}
 body{background-attachment:fixed!important}
@@ -1600,41 +1600,41 @@ a{color:#f2d58f}
 
 <style id="kwCompactSettings">
 /* Giao diện cài đặt gọn hơn, ưu tiên màn hình iPhone */
-#kwLobbySettings,#kwAdminSettings,#kwRoomSettings,#kwStoreSettings,#kwProSettings{
+#kwLobbySettings,#kwAdminSettings,#kwRoomSettings,#kwProSettings{
   padding:7px!important;margin:7px 0!important;border-radius:10px!important
 }
 #kwLobbySettings>summary,#kwAdminSettings>summary,#kwRoomSettings>summary,
-#kwStoreSettings>summary,#kwProSettings>summary{
+>summary,#kwProSettings>summary{
   gap:5px!important;font-size:11px!important;line-height:1.25!important;
   min-height:25px!important
 }
 #kwLobbySettings>summary,#kwAdminSettings>summary,#kwRoomSettings>summary,
-#kwStoreSettings>summary,#kwProSettings>summary{
+>summary,#kwProSettings>summary{
   font-size:11px!important;font-weight:500!important
 }
 #kwLobbySettings>summary span,#kwAdminSettings>summary span,
-#kwRoomSettings>summary span,#kwStoreSettings>summary span,#kwProSettings>summary span{
+#kwRoomSettings>summary span,>summary span,#kwProSettings>summary span{
   font-size:11px!important;font-weight:500!important;line-height:1.25!important
 }
 #kwLobbySettingsBody,#kwAdminSettingsBody,#kwRoomSettingsBody{padding-top:6px!important}
-#kwLobbySettings h3,#kwAdminSettings h3,#kwRoomSettings h3,#kwStoreSettings h3,#kwProSettings h3{
+#kwLobbySettings h3,#kwAdminSettings h3,#kwRoomSettings h3, h3,#kwProSettings h3{
   font-size:11px!important;line-height:1.25!important;margin:3px 0 6px!important
 }
-#kwLobbySettings h4,#kwAdminSettings h4,#kwRoomSettings h4,#kwStoreSettings h4,#kwProSettings h4{
+#kwLobbySettings h4,#kwAdminSettings h4,#kwRoomSettings h4, h4,#kwProSettings h4{
   font-size:10px!important;line-height:1.25!important;margin:0 0 5px!important
 }
-#kwLobbySettings p,#kwAdminSettings p,#kwRoomSettings p,#kwStoreSettings p,#kwProSettings p,
-#kwLobbySettings small,#kwAdminSettings small,#kwRoomSettings small,#kwStoreSettings small,#kwProSettings small{
+#kwLobbySettings p,#kwAdminSettings p,#kwRoomSettings p, p,#kwProSettings p,
+#kwLobbySettings small,#kwAdminSettings small,#kwRoomSettings small, small,#kwProSettings small{
   font-size:9px!important;line-height:1.35!important
 }
-#kwLobbySettings button,#kwAdminSettings button,#kwRoomSettings button,#kwStoreSettings button,#kwProSettings button{
+#kwLobbySettings button,#kwAdminSettings button,#kwRoomSettings button, button,#kwProSettings button{
   min-height:29px!important;padding:5px 7px!important;margin:2px!important;
   font-size:9px!important;line-height:1.2!important;border-radius:7px!important
 }
 #kwLobbySettings input,#kwLobbySettings select,#kwLobbySettings textarea,
 #kwAdminSettings input,#kwAdminSettings select,#kwAdminSettings textarea,
 #kwRoomSettings input,#kwRoomSettings select,#kwRoomSettings textarea,
-#kwStoreSettings input,#kwStoreSettings select,#kwStoreSettings textarea,
+ input, select, textarea,
 #kwProSettings input,#kwProSettings select,#kwProSettings textarea{
   min-height:29px!important;padding:5px 7px!important;margin:3px 0 5px!important;
   font-size:10px!important;border-radius:7px!important
@@ -1647,9 +1647,9 @@ a{color:#f2d58f}
 #kwProSettings .kwProScene{max-height:150px}
 @media(max-width:520px){
   #kwLobbySettings>summary,#kwAdminSettings>summary,#kwRoomSettings>summary,
-  #kwStoreSettings>summary,#kwProSettings>summary{font-size:10px!important}
+  >summary,#kwProSettings>summary{font-size:10px!important}
   #kwLobbySettings>summary span,#kwAdminSettings>summary span,
-  #kwRoomSettings>summary span,#kwStoreSettings>summary span,#kwProSettings>summary span{
+  #kwRoomSettings>summary span,>summary span,#kwProSettings>summary span{
     font-size:10px!important;font-weight:500!important;max-width:45%;text-align:right
   }
 }
@@ -1827,7 +1827,7 @@ header p{font-size:11px!important}
 #cameraGrid{grid-template-columns:repeat(auto-fit,minmax(130px,1fr))!important;gap:10px!important}
 .cameraTile{border:1px solid #d9b45f!important;border-radius:14px!important}
 #kwFeatureHub,.featureCard{border-radius:16px!important}
-#kwVipRoomBar,#kwVipOwnerTools,#kwVipPins,#roomInvitePanel{border-radius:14px!important}
+#roomInvitePanel{border-radius:14px!important}
 @media(max-width:760px){
  main{padding:8px!important}
  header{padding:12px 8px 9px!important}
@@ -1912,7 +1912,7 @@ button:disabled{filter:grayscale(.5);opacity:.48}
 #gameHistoryPanel{background:linear-gradient(145deg,#104438,#092b2b)!important}
 #kwRoomSettings,#kwLobbySettings,#kwAdminSettings{border-color:#d8b66c!important}
 details>summary{color:#ffe3a2!important}
-#kwVipRoomBar{border-color:#f2cf79!important}
+
 #livePanel{background:#501d25!important;border-color:#e45a64!important}
 #cameraStatus,#playerStatus,#notice{color:#c7f0dc!important}
 #networkStatus.networkOnline{background:#0c6647!important;color:#d7ffe9!important}
@@ -4236,7 +4236,7 @@ if(room&&authUser){const leavingCode=room;const {error:leaveError}=await db.rpc(
 room="";
 isRoomOwner=false;
 
- document.body.classList.remove("kwVipRoomActive");
+
 roomMembers.clear();
 renderRoomPresence();
 unreadChat=0;updateUnread();
