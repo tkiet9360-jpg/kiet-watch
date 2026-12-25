@@ -123,10 +123,9 @@ const root=document.createElement("section");root.id="kwCommerce";root.className
    <div id="kwcAdminGrantStatus" class="kwc-muted"></div>
   </section>
  </div></details>`;
- const lobby=document.getElementById("lobby");
+ // Cửa hàng được ẩn khỏi giao diện chính theo yêu cầu; giữ module nền để không làm mất hiệu ứng/quyền lợi thành viên đã cấp.
  const storeBody=storeWrap.querySelector(".kw-store-body");
  storeBody.appendChild(root);
- if(lobby){const lobbySettings=document.getElementById("kwLobbySettings");if(lobbySettings)lobbySettings.insertAdjacentElement("afterend",storeWrap);else lobby.appendChild(storeWrap);}else document.body.appendChild(storeWrap);
  const $=id=>root.querySelector("#"+id);
  let currentUser=null,products=[],selected=null;
  function msg(t){$("kwcStatus").textContent=t;}
