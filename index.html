@@ -4953,21 +4953,31 @@ if("Notification" in window&&Notification.permission==="granted")proMsg("kwNotif
 })();
 
 
-/* MEDIA BUTTON RECOVERY: delegated tap handler for mobile Safari */
+/* MEDIA BUTTON RECOVERY v2: resolve controls at tap time; do not capture stale/undefined controls. */
 (()=>{
- const run=(id,control)=>{
+ const run=(id,controlName)=>{
   const el=document.getElementById(id);
-  if(!el||el.dataset.kwTapRecovery==="1")return;
-  el.dataset.kwTapRecovery="1";
+  if(!el||el.dataset.kwTapRecovery==="2")return;
+  el.dataset.kwTapRecovery="2";
   el.addEventListener("click",event=>{
    event.preventDefault();
    event.stopImmediatePropagation();
-   if(typeof control?.toggle==="function")control.toggle().catch(error=>console.error("Media button:",error));
-   else console.error("KIET WATCH media control chưa khởi tạo:",id);
+   const control=window[controlName];
+   if(typeof control?.toggle!=="function"){
+    console.error("KIET WATCH media control chưa khởi tạo:",id);
+    const status=document.getElementById("cameraStatus");
+    if(status)status.textContent="Điều khiển thiết bị chưa sẵn sàng. Hãy tải lại phòng.";
+    return;
+   }
+   Promise.resolve().then(()=>control.toggle()).catch(error=>{
+    console.error("Media button:",error);
+    const status=document.getElementById("cameraStatus");
+    if(status)status.textContent="Lỗi bật thiết bị: "+(error?.message||String(error));
+   });
   },true);
  };
- run("cameraBtn",window.kwCameraControl);
- run("micBtn",window.kwMicControl);
+ run("cameraBtn","kwCameraControl");
+ run("micBtn","kwMicControl");
 })();
 
 /* KIET WATCH ULTRA RUNTIME */
