@@ -1402,6 +1402,9 @@ button{white-space:normal;line-height:1.25}
 @keyframes kwCameraTitleSweep{from{background-position:120% 50%}to{background-position:-120% 50%}}
 @keyframes kwCameraTitlePulse{from{filter:brightness(.92);box-shadow:0 0 5px #ffd447,0 0 10px #ff5ac8}to{filter:brightness(1.28);box-shadow:0 0 11px #ffe77a,0 0 22px #ff72ca,0 0 30px #ffb34d}}
 @media(prefers-reduced-motion:reduce){#cameraGrid .cameraTile>span.kwCameraTitle{animation:none!important}#cameraGrid .cameraTile>span.kwCameraTitle::after{animation:none!important}}
+
+/* Lobby simplification: keep the news feed visible, hide lobby settings/admin menus. */
+#kwLobbySettings,#kwAdminSettings{display:none!important}
 </style>
 
 <style>
@@ -2037,6 +2040,9 @@ footer{color:#b7d9c9!important}
 <div id="onlinePlayersList" class="socialList" aria-live="polite"><div class="socialItem">Đang tải danh sách...</div></div>
 </section>
 
+
+</div>
+</details>
 <section id="kwFeedPanel" class="panel" style="margin-top:10px;border:1px solid #e7c477;background:linear-gradient(145deg,#102d48ee,#07192fee)">
  <h3 style="color:#ffe4a1;margin:2px 0 8px">📸 BẢNG TIN KIỆT WATCH</h3>
  <p style="font-size:10px;color:#bdeaff;margin:0 0 8px">Chia sẻ khoảnh khắc với tất cả thành viên đã đăng nhập.</p>
@@ -2047,8 +2053,6 @@ footer{color:#b7d9c9!important}
  <div id="kwFeedStatus" class="socialHint" aria-live="polite">Bài đăng sẽ hiển thị cho mọi thành viên KIỆT WATCH.</div>
  <div id="kwFeedList" style="display:grid;gap:10px;margin-top:12px"><div class="socialHint">Đang tải bảng tin...</div></div>
 </section>
-</div>
-</details>
 <details id="kwAdminSettings" class="panel hidden">
 <summary>👑 CÀI ĐẶT QUẢN TRỊ <span>Phân quyền, tài khoản, báo cáo và nhật ký</span></summary>
 <div id="kwAdminSettingsBody">
