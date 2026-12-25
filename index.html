@@ -3492,9 +3492,18 @@ $("mediaDeviceHint").textContent=devices.some(d=>d.label)?"Đã nhận diện th
 }
 
 function updateCameraUI(){
+/* Đồng bộ trạng thái từ track thật: tránh nút bị kẹt "ĐANG MỞ CAMERA"
+   khi iPhone đã cấp luồng hình ảnh nhưng trạng thái UI bị trễ. */
+const activeVideoTrack=cameraStream?.getVideoTracks().find(track=>track.readyState==="live");
+if(activeVideoTrack){
+ cameraOn=true;
+ cameraBusy=false;
+}
 const cameraBtn=$("cameraBtn");
 const micBtn=$("micBtn");
 cameraBtn.textContent=cameraBusy?"⏳ ĐANG MỞ CAMERA...":(cameraOn?"📷 TẮT CAMERA":"📷 BẬT CAMERA");
+cameraBtn.setAttribute("aria-pressed",cameraOn?"true":"false");
+cameraBtn.setAttribute("aria-label",cameraBusy?"Đang mở camera":(cameraOn?"Tắt camera":"Bật camera"));
 micBtn.textContent=micBusy?"⏳ ĐANG MỞ MICRO...":(micOn?"🎙️ TẮT MICRO":"🎙️ BẬT MICRO");
 micBtn.setAttribute("aria-pressed",micOn?"true":"false");
 micBtn.setAttribute("aria-label",micBusy?"Đang mở micro":(micOn?"Tắt micro":"Bật micro"));
