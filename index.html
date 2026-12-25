@@ -2501,6 +2501,7 @@ let cameraFacingMode="user";
 let screenStream=null,screenSharing=false;
 let cameraOn=false,micOn=false;
 let cameraBusy=false,micBusy=false;
+let cameraBusySince=0;
 const peers=new Map();
 const tiles=new Map();
 const pendingIce=new Map();
@@ -3559,7 +3560,7 @@ async function startCamera(){
 if(cameraBusy||cameraOn)return;
 if(!window.isSecureContext)return say("Camera cần mở KIỆT WATCH bằng HTTPS.");
 if(!navigator.mediaDevices?.getUserMedia)return say("Trình duyệt này không hỗ trợ camera. Hãy mở bằng Safari.");
-cameraBusy=true;updateCameraUI();
+cameraBusy=true;cameraBusySince=Date.now();updateCameraUI();
 let stream=null;
 try{
 let cameraRequestTimedOut=false;
@@ -3569,7 +3570,7 @@ cameraRequest.then(lateStream=>{if(cameraRequestTimedOut)stopTracks(lateStream);
 try{
 stream=await Promise.race([
 cameraRequest,
-new Promise((_,reject)=>{cameraRequestTimer=setTimeout(()=>{cameraRequestTimedOut=true;cameraBusy=false;cameraOn=false;cameraStream=null;refreshSelfVideo();updateCameraUI();say("Camera không phản hồi sau 10 giây. Đã hủy trạng thái chờ; hãy thử bật lại camera.");const error=new Error("Camera không phản hồi sau 10 giây.");error.name="CameraTimeoutError";reject(error);},10000);})
+new Promise((_,reject)=>{cameraRequestTimer=setTimeout(()=>{cameraRequestTimedOut=true;cameraBusy=false;cameraBusySince=0;cameraOn=false;cameraStream=null;refreshSelfVideo();updateCameraUI();say("Camera không phản hồi sau 10 giây. Đã hủy trạng thái chờ; hãy thử bật lại camera.");const error=new Error("Camera không phản hồi sau 10 giây.");error.name="CameraTimeoutError";reject(error);},10000);})
 ]);
 }finally{if(cameraRequestTimer)clearTimeout(cameraRequestTimer);}
 const track=stream.getVideoTracks()[0];
@@ -3583,7 +3584,7 @@ cameraStream=null;cameraOn=false;refreshSelfVideo();updatePeerTracks();updateCam
 say("Camera đã ngắt từ thiết bị.");
 };
 refreshSelfVideo();
-cameraBusy=false;
+cameraBusy=false;cameraBusySince=0;
 updateCameraUI();
 say("Camera đã bật.");
 refreshMediaDevices().catch(e=>console.warn("Refresh camera devices:",e));
@@ -3596,7 +3597,7 @@ say(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"
 :e.name==="NotFoundError"?"Không tìm thấy camera trên thiết bị."
 :e.name==="CameraTimeoutError"?"Camera bị treo quá 10 giây. Đã thoát trạng thái chờ; hãy thử bật lại camera."
 :"Không mở được camera: "+(e.message||e.name||"Lỗi không xác định"));
-}finally{cameraBusy=false;updateCameraUI();}
+}finally{cameraBusy=false;cameraBusySince=0;updateCameraUI();}
 }
 async function stopCamera(){
 if(cameraBusy)return;
@@ -3609,6 +3610,10 @@ updateCameraUI();
 say(micOn?"Đã tắt camera. Micro vẫn hoạt động.":"Đã tắt camera.");
 }
 async function toggleCamera(){
+/* Tự gỡ khóa UI cũ nếu yêu cầu camera đã treo quá 12 giây. */
+if(cameraBusy && cameraBusySince && Date.now()-cameraBusySince>12000){
+ cameraBusy=false;cameraBusySince=0;updateCameraUI();
+}
 if(cameraBusy)return;
 if(cameraOn)await stopCamera();else await startCamera();
 }
