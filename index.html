@@ -1961,6 +1961,21 @@ footer{color:#b7d9c9!important}
   background-attachment:scroll !important;
 }
 </style>
+<style id="kw-hide-lobby-tools-final">
+/* Ẩn tuyệt đối các bảng cài đặt/quản trị ở sảnh cho mọi vai trò, gồm cả QTV.
+   Bảng tin nằm ngoài các vùng này nên vẫn được giữ nguyên. */
+#kwLobbySettings,
+#kwAdminSettings {
+  display: none !important;
+  visibility: hidden !important;
+  height: 0 !important;
+  max-height: 0 !important;
+  overflow: hidden !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border: 0 !important;
+}
+</style>
 </head>
 <body>
 <div id="kwLobbyChristmasDecor" aria-hidden="true">
