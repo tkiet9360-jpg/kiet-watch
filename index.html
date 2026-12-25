@@ -2500,6 +2500,7 @@ let cameraStream=null,micStream=null;
 let cameraFacingMode="user";
 let screenStream=null,screenSharing=false;
 let cameraOn=false,micOn=false;
+let cameraSwitchBusy=false;
 let cameraBusy=false,micBusy=false;
 let cameraBusySince=0;
 const peers=new Map();
@@ -3712,11 +3713,11 @@ $("cameraBtn").onclick=()=>window.kwCameraControl.toggle();
 $("micBtn").onclick=()=>window.kwMicControl.toggle();
 async function kwSwitchCamera(nextFacing){
  if(!cameraOn){cameraFacingMode=nextFacing;$("cameraDeviceSelect").value="";say(nextFacing==="user"?"Đã chọn camera trước cho lần bật tiếp theo.":"Đã chọn camera sau cho lần bật tiếp theo.");return;}
- if(cameraBusy)return;
+ if(cameraBusy||cameraSwitchBusy)return;
  if(!navigator.mediaDevices?.getUserMedia){say("Trình duyệt không hỗ trợ đổi camera.");return;}
  const previousFacing=cameraFacingMode,oldStream=cameraStream;
  let nextStream=null;
- cameraBusy=true;cameraBusySince=Date.now();kwRefreshMediaUI();
+ cameraSwitchBusy=true;cameraBusy=true;cameraBusySince=Date.now();kwRefreshMediaUI();
  try{
   /* Mở camera mới trước; tuyệt đối không dừng camera hiện tại khi chưa có track mới. */
   nextStream=await kwGetMediaWithTimeout(
@@ -3757,7 +3758,7 @@ async function kwSwitchCamera(nextFacing){
   kwRefreshMediaUI();refreshSelfVideo();
   say("Không đổi được camera. Camera hiện tại được giữ nếu vẫn hoạt động: "+(error.message||error.name||"lỗi thiết bị"));
  }finally{
-  cameraBusy=false;cameraBusySince=0;kwRefreshMediaUI();
+  cameraSwitchBusy=false;cameraBusy=false;cameraBusySince=0;kwRefreshMediaUI();
  }
 }
 $("flipCameraBtn").onclick=async()=>kwSwitchCamera(cameraFacingMode==="user"?"environment":"user");
