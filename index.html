@@ -8237,10 +8237,10 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
 })();
 </script>
 
-<script id="kw-media-global-tap-fix-v3">
+<script id="kw-media-global-tap-fix-v4">
 (()=>{
- if(window.__kwMediaGlobalTapFixV3)return;
- window.__kwMediaGlobalTapFixV3=true;
+ if(window.__kwMediaGlobalTapFixV4)return;
+ window.__kwMediaGlobalTapFixV4=true;
  document.addEventListener("click",event=>{
   const target=event.target;
   const button=target&&target.closest?target.closest("#cameraBtn,#micBtn"):null;
@@ -8256,20 +8256,25 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
    console.error("KIET WATCH: missing media controller",button.id);
    return;
   }
+  if(control.isBusy?.())return;
   button.disabled=true;
-  const before=!!control.isOn?.();
   button.textContent=isMic?"⏳ ĐANG MỞ MICRO...":"⏳ ĐANG MỞ CAMERA...";
-  Promise.resolve().then(()=>control.toggle()).catch(error=>{
+  let operation;
+  try{
+   /* Call immediately in the original tap event to preserve iOS user activation. */
+   operation=control.toggle();
+  }catch(error){
+   operation=Promise.reject(error);
+  }
+  Promise.resolve(operation).catch(error=>{
    console.error("KIET WATCH media tap:",error);
    if(status)status.textContent="Không bật được "+(isMic?"micro":"camera")+": "+(error?.message||String(error));
   }).finally(()=>{
    button.disabled=false;
-   setTimeout(()=>{
-    const current=window[isMic?"kwMicControl":"kwCameraControl"];
-    const on=!!current?.isOn?.();
-    button.textContent=isMic?(on?"🎙️ TẮT MICRO":"🎙️ BẬT MICRO"):(on?"📷 TẮT CAMERA":"📷 BẬT CAMERA");
-    button.setAttribute("aria-pressed",on?"true":"false");
-   },0);
+   const current=window[isMic?"kwMicControl":"kwCameraControl"];
+   const on=!!current?.isOn?.();
+   button.textContent=isMic?(on?"🎙️ TẮT MICRO":"🎙️ BẬT MICRO"):(on?"📷 TẮT CAMERA":"📷 BẬT CAMERA");
+   button.setAttribute("aria-pressed",on?"true":"false");
   });
  },true);
 })();
