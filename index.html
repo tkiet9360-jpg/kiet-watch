@@ -3472,7 +3472,6 @@ async function startMic(){
   console.warn("Micro: thử cấu hình tối giản tương thích Safari.",secondError);
   stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
  }
-}
 const track=stream.getAudioTracks()[0];
 if(!track)throw new Error("Không nhận được track micro.");
 track.enabled=true;
