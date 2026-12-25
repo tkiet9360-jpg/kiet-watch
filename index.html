@@ -5336,49 +5336,7 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 #kwChatReplyPreview{display:none;margin:5px 0;padding:7px 9px;border-left:3px solid #68d7ff;background:#0b3048;border-radius:7px;font-size:11px;color:#d9f4ff}
 #kwChatReplyPreview.show{display:block}
 </style>
-<script id="kw-chat-upgrade-runtime">
-(()=> {
- const $=id=>document.getElementById(id),input=$("chatInput"),panel=$("chatPanel"),messages=$("messages");
- if(!input||!panel||!messages)return;
- const typing=document.createElement("div");typing.id="kwChatTyping";typing.setAttribute("aria-live","polite");panel.insertBefore(typing,input.parentElement);
- const replyPreview=document.createElement("div");replyPreview.id="kwChatReplyPreview";panel.insertBefore(replyPreview,input.parentElement);
- const lightbox=document.createElement("div");lightbox.id="kwChatLightbox";lightbox.className="hidden";lightbox.innerHTML='<button type="button" aria-label="Đóng ảnh">✕ Đóng</button><img alt="Ảnh chat phóng to">';document.body.appendChild(lightbox);
- lightbox.addEventListener("click",e=>{if(e.target===lightbox||e.target.tagName==="BUTTON")lightbox.classList.add("hidden");});
- const safeText=v=>String(v||"").replace(/\s+/g," ").slice(0,180),uid=()=>authUser?.id||localId||"";
- let replyMeta=null,lastTyping=0,typingStop=null;const typingNames=new Map();
- const renderTyping=()=>{const a=[...typingNames.values()];typing.textContent=a.length?a.slice(0,3).join(", ")+(a.length>3?" và người khác":"")+" đang nhập •••":"";};
- const sendTyping=active=>{if(!channel)return;const now=Date.now();if(active&&now-lastTyping<1300)return;lastTyping=now;send("chat-typing",{id:uid(),name,active:!!active});};
- input.addEventListener("input",()=>{sendTyping(true);clearTimeout(typingStop);typingStop=setTimeout(()=>sendTyping(false),1800);});
- input.addEventListener("blur",()=>sendTyping(false));
- const openImage=src=>{try{const u=new URL(src,location.href);if(!["http:","https:"].includes(u.protocol))return;lightbox.querySelector("img").src=u.href;lightbox.classList.remove("hidden");}catch(e){}};
- const oldAddMessage=addMessage;
- addMessage=function(sender,message,mine,avatar,role,messageId){
-  oldAddMessage(sender,message,mine,avatar,role,messageId);
-  const el=messages.querySelector('[data-message-id="'+CSS.escape(messageId||"")+'"]')||messages.lastElementChild;if(!el)return;
-  if(mine)el.dataset.ownerId=uid();
-  const actions=el.querySelector(".messageActions"),reply=actions?.querySelector("button");
-  if(actions&&!actions.dataset.extraReactions){actions.dataset.extraReactions="1";["🥰","🔥","😮","😢","👏"].forEach(reaction=>{const b=document.createElement("button");b.type="button";b.textContent=reaction;b.title="Thả cảm xúc "+reaction;b.onclick=()=>{applyChatReaction(el.dataset.messageId,reaction);send("chat-reaction",{messageId:el.dataset.messageId,reaction});};actions.appendChild(b);});}
-  if(reply)reply.onclick=()=>{replyMeta={sender,message:safeText(typeof message==="string"&&message.startsWith("KWVOICE|")?"Tin nhắn thoại":message),id:el.dataset.messageId};replyPreview.textContent="↩ Trả lời "+replyMeta.sender+": "+replyMeta.message;replyPreview.classList.add("show");input.focus();};
-  el.querySelectorAll(".messageBody img").forEach(img=>{img.classList.add("kwChatPhoto");img.onclick=()=>openImage(img.src);});
-  if(mine&&actions&&!actions.querySelector(".kwEditBtn")){
-   const edit=document.createElement("button");edit.type="button";edit.className="kwEditBtn";edit.textContent="✏️ Sửa";
-   edit.onclick=()=>{const target=el.querySelector(".messageBody>div"),old=target?.textContent||"";if(!old||old.startsWith("🎧"))return say("Tin nhắn thoại không thể chỉnh sửa.");const next=prompt("Sửa tin nhắn:",old);if(next===null)return;const value=next.trim().slice(0,500);if(!value)return say("Nội dung không được để trống.");send("chat-edit",{messageId:el.dataset.messageId,senderId:uid(),message:value});if(target)target.textContent=value;};
-   const recall=document.createElement("button");recall.type="button";recall.className="kwRecallBtn";recall.textContent="🗑️ Thu hồi";
-   recall.onclick=()=>{if(!confirm("Thu hồi tin nhắn này?"))return;send("chat-delete",{messageId:el.dataset.messageId,senderId:uid()});el.remove();};
-   actions.append(edit,recall);
-  }
- };
- const oldSendChat=sendChat;
- sendChat=async function(){const raw=input.value.trim();if(!raw)return;if(replyMeta){input.value="↪ "+replyMeta.sender+": "+replyMeta.message+"\n"+raw;replyPreview.classList.remove("show");replyMeta=null;}sendTyping(false);await oldSendChat();};
- const oldConnectRoom=connectRoom;
- connectRoom=async function(code,asAdmin){
-  await oldConnectRoom(code,asAdmin);typingNames.clear();renderTyping();
-  if(channel)channel.on("broadcast",{event:"chat-typing"},({payload})=>{if(!payload||payload.id===uid())return;if(payload.active)typingNames.set(payload.id,payload.name||"Thành viên");else typingNames.delete(payload.id);renderTyping();if(payload.active)setTimeout(()=>{typingNames.delete(payload.id);renderTyping();},2600);})
-  .on("broadcast",{event:"chat-edit"},({payload})=>{if(!payload?.messageId||!payload.senderId)return;const el=messages.querySelector('[data-message-id="'+CSS.escape(payload.messageId)+'"]');if(!el||el.dataset.ownerId!==payload.senderId)return;const target=el.querySelector(".messageBody>div");if(target)target.textContent=payload.message||"";})
-  .on("broadcast",{event:"chat-delete"},({payload})=>{if(!payload?.messageId||!payload.senderId)return;const el=messages.querySelector('[data-message-id="'+CSS.escape(payload.messageId)+'"]');if(el&&el.dataset.ownerId===payload.senderId)el.remove();});
- };
-})();
-</script>
+<!-- Removed incompatible chat runtime: it referenced main-IIFE local functions outside their scope. -->
 <style id="kw-chat-readable-2026">
 /* Chat dễ nhìn: tăng chữ, tương phản và khoảng cách */
 #chatPanel{animation:none!important;padding:14px!important}
