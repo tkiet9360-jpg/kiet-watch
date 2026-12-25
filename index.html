@@ -3019,7 +3019,7 @@ async function finishLogin(user){
  document.body.classList.add("kwLoggedIn");
  window.dispatchEvent(new CustomEvent("kw-auth-ready",{detail:user}));
  // Lỗi bảng phân quyền không được phép chặn đăng nhập tài khoản hợp lệ.
- try{await loadMyRole();}
+ try{await Promise.race([loadMyRole(),new Promise((_,reject)=>setTimeout(()=>reject(new Error("Quá thời gian tải quyền tài khoản")),6000))]);}
  catch(roleError){
   console.error("Không tải được quyền tài khoản:",roleError);
   userRole="member";
