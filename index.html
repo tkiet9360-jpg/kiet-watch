@@ -110,7 +110,7 @@ label{font-size:11px;color:#bdeaff}
 .liveEmpty{font-size:10px;color:#bdeaff}
 #cameraGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
 .cameraTile{position:relative;background:#061522;border:1px solid #ffffff30;border-radius:10px;overflow:hidden;min-height:110px;aspect-ratio:4/3}
-.cameraTile video{width:100%;height:100%;object-fit:cover;display:block}
+.cameraTile video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:1}
 .cameraTile span{position:absolute;left:5px;bottom:5px;background:#000a;padding:4px 7px;border-radius:6px;font-size:10px;max-width:calc(100% - 12px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cameraTile .camPlaceholder{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:30px;color:#9bc6df;background:#061522}
 .camAvatarImg{width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block}
@@ -3537,18 +3537,10 @@ async function updatePeerTracks(){
 }
 
 async function openCamera(){
-/* Ưu tiên mở preview nhanh trên iPhone: xin luồng camera cơ bản trước,
-   không chờ độ phân giải cao hoặc đồng bộ LiveKit. */
-const selected=$("cameraDeviceSelect")?.value;
-const basicVideo=selected
- ? {deviceId:{exact:selected}}
- : {facingMode:{ideal:cameraFacingMode}};
-try{
- return await navigator.mediaDevices.getUserMedia({audio:false,video:basicVideo});
-}catch(firstError){
- console.warn("Camera: cấu hình thiết bị đã chọn không khả dụng, thử camera mặc định.",firstError);
- return await navigator.mediaDevices.getUserMedia({audio:false,video:true});
-}
+/* iPhone Safari: ưu tiên xin camera mặc định bằng constraints tối giản.
+   Không dùng deviceId exact/facingMode ở lần mở đầu vì danh sách thiết bị
+   có thể cũ sau khi quyền camera thay đổi. */
+return navigator.mediaDevices.getUserMedia({audio:false,video:true});
 }
 function stopTracks(stream){
 if(!stream)return;
