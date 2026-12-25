@@ -1975,6 +1975,26 @@ footer{color:#b7d9c9!important}
   } catch (e) {}
 })();
 </script>
+
+<style id="kw-camera-controls-tap-fix">
+/* Keep camera and microphone controls reachable on iPhone Safari,
+   even if a camera tile is left in expanded/fixed mode. */
+#cameraPanel{position:relative!important;z-index:100000!important;isolation:isolate}
+#cameraPanel .cameraControls,
+#cameraPanel .cameraControls button,
+#cameraPanel .mediaDeviceRow,
+#cameraPanel .mediaDeviceRow select{
+ position:relative!important;
+ z-index:100001!important;
+ pointer-events:auto!important;
+ touch-action:manipulation!important;
+}
+#cameraPanel .cameraControls button{
+ -webkit-appearance:none;
+ appearance:none;
+ cursor:pointer;
+}
+</style>
 </head>
 <body>
 <div id="kwLobbyChristmasDecor" aria-hidden="true">
