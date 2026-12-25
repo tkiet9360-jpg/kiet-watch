@@ -3583,11 +3583,12 @@ if(cameraStream!==stream)return;
 cameraStream=null;cameraOn=false;refreshSelfVideo();updatePeerTracks();updateCameraUI();
 say("Camera đã ngắt từ thiết bị.");
 };
-await refreshMediaDevices();
 refreshSelfVideo();
-await updatePeerTracks();
+cameraBusy=false;
 updateCameraUI();
 say("Camera đã bật.");
+refreshMediaDevices().catch(e=>console.warn("Refresh camera devices:",e));
+updatePeerTracks().catch(e=>{console.warn("Camera publish:",e);say("Camera đã bật trên iPhone nhưng chưa đồng bộ lên phòng.");});
 }catch(e){
 stopTracks(stream);cameraStream=null;cameraOn=false;refreshSelfVideo();updateCameraUI();
 console.error("Camera V2:",e);
@@ -3642,18 +3643,18 @@ setMicAvailability($("selfTile"),false,"Micro đã ngắt");
 updatePeerTracks();updateCameraUI();say("Micro đã ngắt từ thiết bị.");
 };
 setMicAvailability($("selfTile"),true,"Micro đã bật • Đang chờ giọng nói");
-startSpeechMeter("self",stream,$("selfTile"));
-await refreshMediaDevices();
-/* Không được đóng stream micro nếu Agora publish lỗi: giữ micro cục bộ và báo lỗi gửi riêng. */
-try{
- await updatePeerTracks();
- say(agoraJoined?"Micro đã thu được âm thanh; đang gửi lên phòng.":"Micro đã bật độc lập với camera.");
-}catch(publishError){
- console.error("Agora publish microphone:",publishError);
- setMicAvailability($("selfTile"),true,"Micro đang thu tại iPhone nhưng chưa gửi được lên phòng");
- say("Micro iPhone đã bật, nhưng gửi lên phòng lỗi: "+(publishError.message||publishError.name||"Agora publish error"));
-}
+startSpeechMeter("self",$("selfTile"));
+micBusy=false;
 updateCameraUI();
+say(agoraJoined?"Micro đã bật; đang đồng bộ lên phòng.":"Micro đã bật độc lập với camera.");
+refreshMediaDevices().catch(e=>console.warn("Refresh microphone devices:",e));
+updatePeerTracks().then(()=>{
+ if(micOn)say(agoraJoined?"Micro đã thu được âm thanh; đang gửi lên phòng.":"Micro đã bật độc lập với camera.");
+}).catch(publishError=>{
+ console.error("Publish microphone:",publishError);
+ setMicAvailability($("selfTile"),true,"Micro đang thu tại iPhone nhưng chưa gửi được lên phòng");
+ say("Micro iPhone đã bật, nhưng gửi lên phòng lỗi: "+(publishError.message||publishError.name||"Lỗi gửi micro"));
+});
 }catch(e){
 stopTracks(stream);micStream=null;micOn=false;stopSpeechMeter("self");
 setMicAvailability($("selfTile"),false,"Micro đang tắt");
