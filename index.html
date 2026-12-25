@@ -3547,57 +3547,73 @@ async function updatePeerTracks(){
 }
 
 async function openCamera(){
-/* iPhone Safari: ưu tiên xin camera mặc định bằng constraints tối giản.
-   Không dùng deviceId exact/facingMode ở lần mở đầu vì danh sách thiết bị
-   có thể cũ sau khi quyền camera thay đổi. */
+/* Camera độc lập với micro; giữ constraints tối giản cho iPhone Safari. */
 return navigator.mediaDevices.getUserMedia({audio:false,video:true});
 }
 function stopTracks(stream){
 if(!stream)return;
 stream.getTracks().forEach(track=>{try{track.onended=null;track.stop();}catch(_){}});
 }
+/* Bộ chờ chung: luôn giải phóng giao diện, đồng thời dừng luồng nếu thiết bị trả về muộn. */
+function kwGetMediaWithTimeout(request,timeoutMs,label){
+let timedOut=false,timer=null;
+request.then(lateStream=>{if(timedOut)stopTracks(lateStream);}).catch(()=>{});
+return Promise.race([
+request,
+new Promise((_,reject)=>{
+timer=setTimeout(()=>{
+timedOut=true;
+const error=new Error(label+" không phản hồi sau "+Math.round(timeoutMs/1000)+" giây.");
+error.name="MediaTimeoutError";
+reject(error);
+},timeoutMs);
+})
+]).finally(()=>{if(timer)clearTimeout(timer);});
+}
+function kwRefreshMediaUI(){
+try{refreshSelfVideo();}catch(error){console.warn("Media preview refresh:",error);}
+try{updateCameraUI();}catch(error){console.warn("Media button refresh:",error);}
+}
 async function startCamera(){
 if(cameraBusy||cameraOn)return;
 if(!window.isSecureContext)return say("Camera cần mở KIỆT WATCH bằng HTTPS.");
 if(!navigator.mediaDevices?.getUserMedia)return say("Trình duyệt này không hỗ trợ camera. Hãy mở bằng Safari.");
-cameraBusy=true;cameraBusySince=Date.now();updateCameraUI();
+cameraBusy=true;cameraBusySince=Date.now();kwRefreshMediaUI();
 let stream=null;
 try{
-let cameraRequestTimedOut=false;
-let cameraRequestTimer=null;
-const cameraRequest=openCamera();
-cameraRequest.then(lateStream=>{if(cameraRequestTimedOut)stopTracks(lateStream);}).catch(()=>{});
-try{
-stream=await Promise.race([
-cameraRequest,
-new Promise((_,reject)=>{cameraRequestTimer=setTimeout(()=>{cameraRequestTimedOut=true;cameraBusy=false;cameraBusySince=0;cameraOn=false;cameraStream=null;const stuckCameraBtn=$("cameraBtn");if(stuckCameraBtn){stuckCameraBtn.textContent="📷 BẬT CAMERA";stuckCameraBtn.setAttribute("aria-pressed","false");}try{refreshSelfVideo();}catch(uiError){console.warn("Camera preview reset:",uiError);}try{updateCameraUI();}catch(uiError){console.warn("Camera UI reset:",uiError);}say("Camera không phản hồi sau 10 giây. Đã thoát trạng thái chờ; hãy thử bật lại camera.");const error=new Error("Camera không phản hồi sau 10 giây.");error.name="CameraTimeoutError";reject(error);},10000);})
-]);
-}finally{if(cameraRequestTimer)clearTimeout(cameraRequestTimer);}
+/* Dọn track cũ trước khi xin một luồng camera mới. */
+if(cameraStream){stopTracks(cameraStream);cameraStream=null;}
+stream=await kwGetMediaWithTimeout(openCamera(),12000,"Camera");
 const track=stream.getVideoTracks()[0];
-if(!track)throw new Error("Thiết bị không trả về luồng hình ảnh.");
+if(!track||track.readyState!=="live")throw new Error("Thiết bị không trả về track hình ảnh đang hoạt động.");
 track.enabled=true;
 try{track.contentHint="motion";}catch(_){}
 cameraStream=stream;cameraOn=true;
 track.onended=()=>{
 if(cameraStream!==stream)return;
-cameraStream=null;cameraOn=false;refreshSelfVideo();updatePeerTracks();updateCameraUI();
+cameraStream=null;cameraOn=false;kwRefreshMediaUI();
+updatePeerTracks().catch(error=>console.warn("LiveKit camera cleanup:",error));
 say("Camera đã ngắt từ thiết bị.");
 };
-refreshSelfVideo();
-cameraBusy=false;cameraBusySince=0;
-updateCameraUI();
+kwRefreshMediaUI();
 say("Camera đã bật.");
-refreshMediaDevices().catch(e=>console.warn("Refresh camera devices:",e));
-updatePeerTracks().catch(e=>{console.warn("Camera publish:",e);say("Camera đã bật trên iPhone nhưng chưa đồng bộ lên phòng.");});
-}catch(e){
-stopTracks(stream);cameraStream=null;cameraOn=false;refreshSelfVideo();updateCameraUI();
-console.error("Camera V2:",e);
-say(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"
-?"Chưa được cấp quyền camera. Vào Cài đặt iPhone > Safari > Camera và chọn Cho phép."
-:e.name==="NotFoundError"?"Không tìm thấy camera trên thiết bị."
-:e.name==="CameraTimeoutError"?"Camera bị treo quá 10 giây. Đã thoát trạng thái chờ; hãy thử bật lại camera."
-:"Không mở được camera: "+(e.message||e.name||"Lỗi không xác định"));
-}finally{cameraBusy=false;cameraBusySince=0;updateCameraUI();}
+refreshMediaDevices().catch(error=>console.warn("Refresh camera devices:",error));
+updatePeerTracks().catch(error=>{
+console.warn("Camera publish:",error);
+say("Camera đã bật trên iPhone nhưng chưa đồng bộ lên phòng.");
+});
+}catch(error){
+stopTracks(stream);cameraStream=null;cameraOn=false;kwRefreshMediaUI();
+console.error("KIET WATCH camera reset:",error);
+say(error.name==="NotAllowedError"||error.name==="PermissionDeniedError"
+?"Trình duyệt chưa cấp quyền camera cho KIỆT WATCH."
+:error.name==="NotFoundError"?"Không tìm thấy camera trên thiết bị."
+:error.name==="NotReadableError"?"Camera đang được ứng dụng khác sử dụng hoặc chưa sẵn sàng."
+:error.name==="MediaTimeoutError"?"Camera không phản hồi sau 12 giây. Đã đặt lại trạng thái; thử tải lại phòng."
+:"Không mở được camera: "+(error.message||error.name||"Lỗi không xác định"));
+}finally{
+cameraBusy=false;cameraBusySince=0;kwRefreshMediaUI();
+}
 }
 async function stopCamera(){
 if(cameraBusy)return;
@@ -3619,29 +3635,25 @@ if(cameraOn)await stopCamera();else await startCamera();
 }
 
 async function startMic(){
- if(micBusy)return;
- if(!navigator.mediaDevices?.getUserMedia){say("Trình duyệt không hỗ trợ micro.");return;}
- micBusy=true;
- let stream=null;
- const supported={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
- const audio={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
- const getUserMediaWithTimeout=(constraints)=>{
-  let timedOut=false,timer=null;
-  const request=navigator.mediaDevices.getUserMedia(constraints);
-  request.then(lateStream=>{if(timedOut)stopTracks(lateStream);}).catch(()=>{});
-  return Promise.race([request,new Promise((_,reject)=>{timer=setTimeout(()=>{timedOut=true;const e=new Error("Micro không phản hồi sau 15 giây.");e.name="MediaTimeoutError";reject(e);},15000);})]).finally(()=>{if(timer)clearTimeout(timer);});
- };
- try{
-  try{
-   stream=await getUserMediaWithTimeout({audio,video:false});
-  }catch(secondError){
-  console.warn("Micro: thử cấu hình tối giản tương thích Safari.",secondError);
-  stream=await getUserMediaWithTimeout({audio:true,video:false});
- }
+if(micBusy)return;
+if(!navigator.mediaDevices?.getUserMedia){say("Trình duyệt không hỗ trợ micro.");return;}
+if(!window.isSecureContext){say("Micro cần mở KIỆT WATCH bằng HTTPS.");return;}
+micBusy=true;kwRefreshMediaUI();
+let stream=null;
+const audio={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+try{
+/* Dọn track micro cũ nhưng không chạm vào track camera. */
+if(micStream){stopTracks(micStream);micStream=null;}
+try{
+stream=await kwGetMediaWithTimeout(navigator.mediaDevices.getUserMedia({audio,video:false}),12000,"Micro");
+}catch(firstError){
+if(["NotAllowedError","PermissionDeniedError","NotFoundError","MediaTimeoutError"].includes(firstError?.name))throw firstError;
+console.warn("Micro: thử lại cấu hình tương thích Safari.",firstError);
+stream=await kwGetMediaWithTimeout(navigator.mediaDevices.getUserMedia({audio:true,video:false}),12000,"Micro");
+}
 const track=stream.getAudioTracks()[0];
-if(!track)throw new Error("Không nhận được track micro.");
+if(!track||track.readyState!=="live")throw new Error("Không nhận được track micro đang hoạt động.");
 track.enabled=true;
-try{console.info("KIET WATCH mic settings:",track.getSettings?.(),{supported,requested:audio,safari:kwIsSafari()});}catch(_){}
 try{track.contentHint="speech";}catch(_){}
 micStream=stream;micOn=true;
 track.onmute=()=>{if(micStream===stream)setMicAvailability($("selfTile"),true,"Micro đang tạm ngắt tín hiệu");};
@@ -3650,30 +3662,35 @@ track.onended=()=>{
 if(micStream!==stream)return;
 micStream=null;micOn=false;stopSpeechMeter("self");
 setMicAvailability($("selfTile"),false,"Micro đã ngắt");
-updatePeerTracks();updateCameraUI();say("Micro đã ngắt từ thiết bị.");
+kwRefreshMediaUI();
+updatePeerTracks().catch(error=>console.warn("LiveKit microphone cleanup:",error));
+say("Micro đã ngắt từ thiết bị.");
 };
 setMicAvailability($("selfTile"),true,"Micro đã bật • Đang chờ giọng nói");
 startSpeechMeter("self",stream,$("selfTile"));
-micBusy=false;
-updateCameraUI();
-say(agoraJoined?"Micro đã bật; đang đồng bộ lên phòng.":"Micro đã bật độc lập với camera.");
-refreshMediaDevices().catch(e=>console.warn("Refresh microphone devices:",e));
+kwRefreshMediaUI();
+say("Micro đã bật; đang đồng bộ âm thanh lên phòng.");
+refreshMediaDevices().catch(error=>console.warn("Refresh microphone devices:",error));
 updatePeerTracks().then(()=>{
- if(micOn)say(agoraJoined?"Micro đã thu được âm thanh; đang gửi lên phòng.":"Micro đã bật độc lập với camera.");
-}).catch(publishError=>{
- console.error("Publish microphone:",publishError);
- setMicAvailability($("selfTile"),true,"Micro đang thu tại iPhone nhưng chưa gửi được lên phòng");
- say("Micro iPhone đã bật, nhưng gửi lên phòng lỗi: "+(publishError.message||publishError.name||"Lỗi gửi micro"));
+if(micOn)say("Micro đã bật và đang gửi lên phòng.");
+}).catch(error=>{
+console.error("Publish microphone:",error);
+setMicAvailability($("selfTile"),true,"Micro đang thu tại iPhone nhưng chưa gửi được lên phòng");
+say("Micro đã bật trên iPhone nhưng chưa gửi được lên phòng.");
 });
-}catch(e){
+}catch(error){
 stopTracks(stream);micStream=null;micOn=false;stopSpeechMeter("self");
 setMicAvailability($("selfTile"),false,"Micro đang tắt");
-console.error("Micro V2:",e);
-say(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"
-?"Chưa được cấp quyền micro trong trình duyệt."
-:e.name==="NotFoundError"?"Không tìm thấy micro trên thiết bị."
-:"Không mở được micro: "+(e.message||e.name||"Lỗi không xác định"));
-}finally{micBusy=false;updateCameraUI();}
+console.error("KIET WATCH microphone reset:",error);
+say(error.name==="NotAllowedError"||error.name==="PermissionDeniedError"
+?"Trình duyệt chưa cấp quyền micro cho KIỆT WATCH."
+:error.name==="NotFoundError"?"Không tìm thấy micro trên thiết bị."
+:error.name==="NotReadableError"?"Micro đang được ứng dụng khác sử dụng hoặc chưa sẵn sàng."
+:error.name==="MediaTimeoutError"?"Micro không phản hồi sau 12 giây. Đã đặt lại trạng thái; thử tải lại phòng."
+:"Không mở được micro: "+(error.message||error.name||"Lỗi không xác định"));
+}finally{
+micBusy=false;kwRefreshMediaUI();
+}
 }
 async function stopMic(){
 if(micBusy)return;
