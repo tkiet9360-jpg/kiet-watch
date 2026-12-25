@@ -1,4 +1,4 @@
-const CACHE_NAME="kiet-watch-shell-v83";
+const CACHE_NAME="kiet-watch-shell-v84";
 const APP_SHELL=["./","./index.html","./manifest.json","./icons/icon-192.svg","./icons/icon-512.svg"];
 
 self.addEventListener("install",event=>{
