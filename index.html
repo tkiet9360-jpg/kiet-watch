@@ -6354,7 +6354,7 @@ html[data-kw-theme="light"] .tlMuted{color:#d9c28e!important}
   top.appendChild(video);
   members.appendChild(grid);
   members.appendChild(directory);
-  ["cameraBtn","micBtn","screenBtn"].forEach(id=>{const el=document.getElementById(id);if(el)controls.appendChild(el);});
+  ["cameraBtn","micBtn","flipCameraBtn"].forEach(id=>{const el=document.getElementById(id);if(el)controls.appendChild(el);});
   row.appendChild(members);
   row.appendChild(controls);
   layout.replaceChildren(top,row,chat);
