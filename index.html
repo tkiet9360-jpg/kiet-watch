@@ -3569,7 +3569,7 @@ cameraRequest.then(lateStream=>{if(cameraRequestTimedOut)stopTracks(lateStream);
 try{
 stream=await Promise.race([
 cameraRequest,
-new Promise((_,reject)=>{cameraRequestTimer=setTimeout(()=>{cameraRequestTimedOut=true;const error=new Error("Camera không phản hồi sau 15 giây. Hãy kiểm tra quyền camera của trình duyệt rồi thử lại.");error.name="CameraTimeoutError";reject(error);},15000);})
+new Promise((_,reject)=>{cameraRequestTimer=setTimeout(()=>{cameraRequestTimedOut=true;cameraBusy=false;cameraOn=false;cameraStream=null;refreshSelfVideo();updateCameraUI();say("Camera không phản hồi sau 10 giây. Đã hủy trạng thái chờ; hãy thử bật lại camera.");const error=new Error("Camera không phản hồi sau 10 giây.");error.name="CameraTimeoutError";reject(error);},10000);})
 ]);
 }finally{if(cameraRequestTimer)clearTimeout(cameraRequestTimer);}
 const track=stream.getVideoTracks()[0];
@@ -3594,7 +3594,7 @@ console.error("Camera V2:",e);
 say(e.name==="NotAllowedError"||e.name==="PermissionDeniedError"
 ?"Chưa được cấp quyền camera. Vào Cài đặt iPhone > Safari > Camera và chọn Cho phép."
 :e.name==="NotFoundError"?"Không tìm thấy camera trên thiết bị."
-:e.name==="CameraTimeoutError"?"Camera bị treo quá 15 giây. Hãy tải lại trang, cho phép Safari dùng camera rồi thử lại."
+:e.name==="CameraTimeoutError"?"Camera bị treo quá 10 giây. Đã thoát trạng thái chờ; hãy thử bật lại camera."
 :"Không mở được camera: "+(e.message||e.name||"Lỗi không xác định"));
 }finally{cameraBusy=false;updateCameraUI();}
 }
