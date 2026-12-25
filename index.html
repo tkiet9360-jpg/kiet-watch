@@ -3621,12 +3621,18 @@ async function startMic(){
  let stream=null;
  const supported={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
  const audio={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+ const getUserMediaWithTimeout=(constraints)=>{
+  let timedOut=false,timer=null;
+  const request=navigator.mediaDevices.getUserMedia(constraints);
+  request.then(lateStream=>{if(timedOut)stopTracks(lateStream);}).catch(()=>{});
+  return Promise.race([request,new Promise((_,reject)=>{timer=setTimeout(()=>{timedOut=true;const e=new Error("Micro không phản hồi sau 15 giây.");e.name="MediaTimeoutError";reject(e);},15000);})]).finally(()=>{if(timer)clearTimeout(timer);});
+ };
  try{
   try{
-   stream=await navigator.mediaDevices.getUserMedia({audio,video:false});
+   stream=await getUserMediaWithTimeout({audio,video:false});
   }catch(secondError){
   console.warn("Micro: thử cấu hình tối giản tương thích Safari.",secondError);
-  stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+  stream=await getUserMediaWithTimeout({audio:true,video:false});
  }
 const track=stream.getAudioTracks()[0];
 if(!track)throw new Error("Không nhận được track micro.");
@@ -3643,7 +3649,7 @@ setMicAvailability($("selfTile"),false,"Micro đã ngắt");
 updatePeerTracks();updateCameraUI();say("Micro đã ngắt từ thiết bị.");
 };
 setMicAvailability($("selfTile"),true,"Micro đã bật • Đang chờ giọng nói");
-startSpeechMeter("self",$("selfTile"));
+startSpeechMeter("self",stream,$("selfTile"));
 micBusy=false;
 updateCameraUI();
 say(agoraJoined?"Micro đã bật; đang đồng bộ lên phòng.":"Micro đã bật độc lập với camera.");
