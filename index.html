@@ -2431,6 +2431,24 @@ footer{color:#b7d9c9!important}
 
 <footer>KIỆT WATCH © 2026 • WATCH TOGETHER</footer>
 
+<script id="kw-early-boot-diagnostic-v1">
+/* Bắt lỗi trước khi ứng dụng chính kịp gắn sự kiện đăng nhập. */
+(()=>{
+ const show=(kind,message,source,line)=>{
+  const text="LỖI KHỞI TẠO KIỆT WATCH ("+kind+"): "+String(message||"Không rõ nguyên nhân").slice(0,260)+(source?" • "+source.split("/").pop():"")+(line?" • dòng "+line:"");
+  try{localStorage.setItem("kw-early-boot-error",text);}catch(e){}
+  const status=document.getElementById("authStatus");
+  if(status&&!window.kwMainBootReady)status.textContent=text;
+  console.error(text);
+ };
+ window.addEventListener("error",e=>{
+  if(!window.kwMainBootReady)show("JavaScript",e.message,e.filename,e.lineno);
+ },true);
+ window.addEventListener("unhandledrejection",e=>{
+  if(!window.kwMainBootReady)show("Promise",e.reason?.message||e.reason);
+ },true);
+})();
+</script>
 <script>
 (()=>{
 "use strict";
@@ -3050,6 +3068,7 @@ await finishLogin(data.user);
 finally{$("loginBtn").disabled=false;}
 }
 $("loginBtn").onclick=doLogin;
+window.kwMainBootReady=true;
 
 // Gắn nút tạo phòng sớm để vẫn hoạt động nếu phần khởi tạo phía dưới gặp lỗi.
 async function createRoomFromLobby(){
