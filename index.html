@@ -3570,7 +3570,7 @@ cameraRequest.then(lateStream=>{if(cameraRequestTimedOut)stopTracks(lateStream);
 try{
 stream=await Promise.race([
 cameraRequest,
-new Promise((_,reject)=>{cameraRequestTimer=setTimeout(()=>{cameraRequestTimedOut=true;cameraBusy=false;cameraBusySince=0;cameraOn=false;cameraStream=null;refreshSelfVideo();updateCameraUI();say("Camera không phản hồi sau 10 giây. Đã hủy trạng thái chờ; hãy thử bật lại camera.");const error=new Error("Camera không phản hồi sau 10 giây.");error.name="CameraTimeoutError";reject(error);},10000);})
+new Promise((_,reject)=>{cameraRequestTimer=setTimeout(()=>{cameraRequestTimedOut=true;cameraBusy=false;cameraBusySince=0;cameraOn=false;cameraStream=null;const stuckCameraBtn=$("cameraBtn");if(stuckCameraBtn){stuckCameraBtn.textContent="📷 BẬT CAMERA";stuckCameraBtn.setAttribute("aria-pressed","false");}try{refreshSelfVideo();}catch(uiError){console.warn("Camera preview reset:",uiError);}try{updateCameraUI();}catch(uiError){console.warn("Camera UI reset:",uiError);}say("Camera không phản hồi sau 10 giây. Đã thoát trạng thái chờ; hãy thử bật lại camera.");const error=new Error("Camera không phản hồi sau 10 giây.");error.name="CameraTimeoutError";reject(error);},10000);})
 ]);
 }finally{if(cameraRequestTimer)clearTimeout(cameraRequestTimer);}
 const track=stream.getVideoTracks()[0];
