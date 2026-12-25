@@ -3467,8 +3467,9 @@ async function startMic(){
  const supported={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
  const audio={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
  try{
-  stream=await navigator.mediaDevices.getUserMedia({audio,video:false});
- }catch(secondError){
+  try{
+   stream=await navigator.mediaDevices.getUserMedia({audio,video:false});
+  }catch(secondError){
   console.warn("Micro: thử cấu hình tối giản tương thích Safari.",secondError);
   stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
  }
