@@ -3453,7 +3453,22 @@ body.appendChild(messageEl);
 const actions=document.createElement("div");actions.className="messageActions";
 const reply=document.createElement("button");reply.type="button";reply.textContent="↩ Trả lời";reply.onclick=()=>setReply(sender);actions.appendChild(reply);
 ["❤️","😂","👍"].forEach(reaction=>{const b=document.createElement("button");b.type="button";b.textContent=reaction;b.onclick=()=>{applyChatReaction(el.dataset.messageId,reaction);send("chat-reaction",{messageId:el.dataset.messageId,reaction});};actions.appendChild(b);});
-catch(secondError){
+body.appendChild(actions);
+el.appendChild(img);el.appendChild(body);
+messageList.appendChild(el);
+if(shouldAutoScroll)messageList.scrollTop=messageList.scrollHeight;
+}
+
+async function startMic(){
+ if(micBusy)return;
+ if(!navigator.mediaDevices?.getUserMedia){say("Trình duyệt không hỗ trợ micro.");return;}
+ micBusy=true;
+ let stream=null;
+ const supported={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+ const audio={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio,video:false});
+ }catch(secondError){
   console.warn("Micro: thử cấu hình tối giản tương thích Safari.",secondError);
   stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
  }
