@@ -3547,10 +3547,24 @@ async function updatePeerTracks(){
 }
 
 async function openCamera(){
-/* iPhone Safari: ưu tiên xin camera mặc định bằng constraints tối giản.
-   Không dùng deviceId exact/facingMode ở lần mở đầu vì danh sách thiết bị
-   có thể cũ sau khi quyền camera thay đổi. */
-return navigator.mediaDevices.getUserMedia({audio:false,video:true});
+/* iPhone Safari: ưu tiên camera trước/sau đang chọn, nhưng dùng ideal
+   constraints để thiết bị tự chọn cấu hình tương thích và khởi động nhẹ. */
+const video={
+  facingMode:{ideal:cameraFacingMode||"user"},
+  width:{ideal:640},
+  height:{ideal:480},
+  frameRate:{ideal:24,max:30}
+};
+try{
+  return await navigator.mediaDevices.getUserMedia({audio:false,video});
+}catch(error){
+  /* Một số phiên bản iOS không nhận đủ constraints; thử lại chế độ mặc định. */
+  if(["OverconstrainedError","ConstraintNotSatisfiedError"].includes(error?.name)){
+    console.warn("Camera: fallback constraints Safari.",error);
+    return navigator.mediaDevices.getUserMedia({audio:false,video:true});
+  }
+  throw error;
+}
 }
 function stopTracks(stream){
 if(!stream)return;
