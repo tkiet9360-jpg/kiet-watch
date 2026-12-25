@@ -8236,5 +8236,43 @@ body:has(#lobby:not(.hidden))>header,body:has(#lobby:not(.hidden))>main{position
  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",bind,{once:true});else bind();
 })();
 </script>
+
+<script id="kw-media-global-tap-fix-v3">
+(()=>{
+ if(window.__kwMediaGlobalTapFixV3)return;
+ window.__kwMediaGlobalTapFixV3=true;
+ document.addEventListener("click",event=>{
+  const target=event.target;
+  const button=target&&target.closest?target.closest("#cameraBtn,#micBtn"):null;
+  if(!button)return;
+  event.preventDefault();
+  event.stopPropagation();
+  event.stopImmediatePropagation();
+  const isMic=button.id==="micBtn";
+  const control=window[isMic?"kwMicControl":"kwCameraControl"];
+  const status=document.getElementById("cameraStatus");
+  if(!control||typeof control.toggle!=="function"){
+   if(status)status.textContent="Bộ điều khiển "+(isMic?"micro":"camera")+" chưa khởi tạo.";
+   console.error("KIET WATCH: missing media controller",button.id);
+   return;
+  }
+  button.disabled=true;
+  const before=!!control.isOn?.();
+  button.textContent=isMic?"⏳ ĐANG MỞ MICRO...":"⏳ ĐANG MỞ CAMERA...";
+  Promise.resolve().then(()=>control.toggle()).catch(error=>{
+   console.error("KIET WATCH media tap:",error);
+   if(status)status.textContent="Không bật được "+(isMic?"micro":"camera")+": "+(error?.message||String(error));
+  }).finally(()=>{
+   button.disabled=false;
+   setTimeout(()=>{
+    const current=window[isMic?"kwMicControl":"kwCameraControl"];
+    const on=!!current?.isOn?.();
+    button.textContent=isMic?(on?"🎙️ TẮT MICRO":"🎙️ BẬT MICRO"):(on?"📷 TẮT CAMERA":"📷 BẬT CAMERA");
+    button.setAttribute("aria-pressed",on?"true":"false");
+   },0);
+  });
+ },true);
+})();
+</script>
 </body>
 </html>
