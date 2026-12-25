@@ -1976,6 +1976,19 @@ footer{color:#b7d9c9!important}
   border: 0 !important;
 }
 </style>
+<script id="kw-clean-utm-source">
+/* Tự ẩn tham số theo dõi khỏi thanh địa chỉ, giữ nguyên mã mời phòng và tham số khác. */
+(function(){
+  try {
+    var current = new URL(window.location.href);
+    if (current.searchParams.has("utm_source")) {
+      current.searchParams.delete("utm_source");
+      var cleanUrl = current.pathname + current.search + current.hash;
+      window.history.replaceState(window.history.state, "", cleanUrl);
+    }
+  } catch (e) {}
+})();
+</script>
 </head>
 <body>
 <div id="kwLobbyChristmasDecor" aria-hidden="true">
