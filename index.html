@@ -2080,6 +2080,14 @@ footer{color:#b7d9c9!important}
 
 </div>
 </details>
+<section id="kwMemberActivityPanel" class="panel hidden" style="margin-top:10px;border:1px solid #e5b84e;background:linear-gradient(145deg,#35270d,#101c2b);color:#ffedc2">
+<h3 style="margin:2px 0 8px;color:#ffe09a">⏱️ THỜI GIAN TRUY CẬP THÀNH VIÊN</h3>
+<p class="socialHint">Thống kê lần truy cập, trạng thái online và tổng thời gian của từng thành viên.</p>
+<button id="kwMemberActivityRefresh" type="button">LÀM MỚI THỐNG KÊ</button>
+<div id="kwMemberActivityStatus" class="socialHint" style="margin:7px 0">Chờ tải dữ liệu…</div>
+<div id="kwMemberActivityList" class="socialList">Chỉ Admin xem được.</div>
+</section>
+<button id="kwMemberActivityOpen" class="hidden" type="button" style="width:100%;margin-top:10px;border:1px solid #e5b84e;background:linear-gradient(145deg,#8b6420,#39260b);color:#fff0c2">⏱️ THỜI GIAN TRUY CẬP THÀNH VIÊN</button>
 <section id="kwFeedPanel" class="panel" style="margin-top:10px;border:1px solid #e7c477;background:linear-gradient(145deg,#102d48ee,#07192fee)">
  <h3 style="color:#ffe4a1;margin:2px 0 8px">📸 BẢNG TIN KIỆT WATCH</h3>
  <p style="font-size:10px;color:#bdeaff;margin:0 0 8px">Chia sẻ khoảnh khắc với tất cả thành viên đã đăng nhập.</p>
@@ -2093,13 +2101,7 @@ footer{color:#b7d9c9!important}
 <details id="kwAdminSettings" class="panel hidden">
 <summary>👑 CÀI ĐẶT QUẢN TRỊ <span>Phân quyền, tài khoản, báo cáo và nhật ký</span></summary>
 <div id="kwAdminSettingsBody">
-<div class="kwAdminGroup" id="kwMemberActivityGroup">
-<h3>⏱️ THỜI GIAN TRUY CẬP THÀNH VIÊN</h3>
-<p class="socialHint">Theo dõi lần truy cập đầu/cuối, trạng thái đang online và tổng thời gian hoạt động đã ghi nhận.</p>
-<button id="kwMemberActivityRefresh" type="button">LÀM MỚI THỐNG KÊ</button>
-<div id="kwMemberActivityStatus" class="socialHint" style="margin:7px 0">Chờ tải dữ liệu…</div>
-<div id="kwMemberActivityList" class="socialList">Chỉ Admin xem được.</div>
-</div>
+
 
 <div class="kwAdminGroup">
 <h3>🛡️ PHÂN QUYỀN QUẢN TRỊ VIÊN</h3>
@@ -2998,7 +3000,7 @@ function canControlRoomVideo(){return !!isRoomOwner;}
 function updatePermissionUI(){
 $("accountLabel").textContent=authUser?.email||"Chưa đăng nhập";
 $("roleLabel").textContent=userRole==="admin"?"ADMIN":userRole==="moderator"?"QUẢN TRỊ VIÊN":"THÀNH VIÊN";$("selfLabel")?.classList.toggle("qtvName",userRole==="admin"||userRole==="moderator");$("selfTile")?.classList.toggle("kwAdminTile",userRole==="admin");
-$("qtvManager").classList.toggle("hidden",userRole!=="admin");$("kwAdminSettings").classList.toggle("hidden",userRole!=="admin");
+$("qtvManager").classList.toggle("hidden",userRole!=="admin");$("kwAdminSettings").classList.toggle("hidden",userRole!=="admin");$("kwMemberActivityOpen")?.classList.toggle("hidden",userRole!=="admin");if(userRole!=="admin")$("kwMemberActivityPanel")?.classList.add("hidden");
 $("adminPanel").classList.toggle("hidden",!isRoomOwner);
 $("chatModTools").classList.toggle("hidden",!can("chat"));
 $("memberTools").classList.toggle("hidden",!can("members"));
@@ -3029,6 +3031,7 @@ async function kwStartVisitTracking(){if(!authUser||kwVisitId)return;kwVisitId=(
 async function kwStopVisitTracking(){if(kwVisitTimer){clearInterval(kwVisitTimer);kwVisitTimer=null}const id=kwVisitId;kwVisitId=null;if(id){try{await db.rpc("kw_visit_end",{p_visit_id:id})}catch(e){console.warn("Không kết thúc được phiên truy cập:",e)}}}
 async function kwLoadMemberActivity(){const status=$("kwMemberActivityStatus"),list=$("kwMemberActivityList");if(userRole!=="admin"){status.textContent="Chỉ Admin chính được xem.";return}status.textContent="Đang tải thống kê…";try{const {data,error}=await db.rpc("kw_member_activity_report");if(error)throw error;list.innerHTML="";if(!data?.length){list.textContent="Chưa có thành viên.";status.textContent="Đã cập nhật.";return}data.forEach(x=>{const row=document.createElement("div");row.className="socialItem";const first=x.first_visit?new Date(x.first_visit).toLocaleString("vi-VN"):"Chưa truy cập";const last=x.last_visit?new Date(x.last_visit).toLocaleString("vi-VN"):"Chưa truy cập";const state=x.is_online?"🟢 ĐANG ONLINE":"⚪ OFFLINE";row.textContent=(x.display_name||"Thành viên")+" • "+state+"\nEmail: "+(x.email||"—")+"\nLần đầu: "+first+"\nGần nhất: "+last+"\nTổng thời gian: "+kwFormatDuration(x.total_seconds);row.style.whiteSpace="pre-line";list.appendChild(row)});status.textContent="Có "+data.length+" tài khoản • cập nhật "+new Date().toLocaleTimeString("vi-VN")}catch(e){console.error(e);status.textContent="Chưa đọc được thống kê: "+e.message+" • Hãy chạy file kw-member-activity.sql trong Supabase SQL Editor."}}
 $("kwMemberActivityRefresh")?.addEventListener("click",kwLoadMemberActivity);
+$("kwMemberActivityOpen")?.addEventListener("click",()=>{$("kwMemberActivityPanel")?.classList.toggle("hidden");if(!$("kwMemberActivityPanel")?.classList.contains("hidden"))kwLoadMemberActivity();});
 async function loadAudit(){const el=$("auditList");if(userRole!=="admin")return;try{const {data,error}=await db.from("kw_admin_audit").select("action,target_id,details,created_at").order("created_at",{ascending:false}).limit(30);if(error)throw error;el.innerHTML="";(data||[]).forEach(x=>{const d=document.createElement("div");d.className="socialItem";d.textContent=x.action+" • "+(x.target_id||"—")+" • "+new Date(x.created_at).toLocaleString("vi-VN");el.appendChild(d);});if(!data?.length)el.textContent="Chưa có hoạt động quản trị.";}catch(e){el.textContent="Không tải được nhật ký. Kiểm tra SQL và quyền Admin.";}}
 $("saveProfileBtn").onclick=saveSocialProfile;$("sendFriendBtn").onclick=sendFriendRequest;$("sendRoomInviteBtn").onclick=async()=>{const uid=$("roomInviteUid").value.trim();if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(uid))return say("UID bạn bè không hợp lệ.");await createUserNotification(uid,"room_invite","Lời mời vào phòng",name+" mời bạn vào KIỆT WATCH",{room_code:room});$("roomInviteUid").value="";say("Đã gửi lời mời nếu UID hợp lệ.");};$("refreshNotificationsBtn").onclick=loadNotifications;$("readNotificationsBtn").onclick=async()=>{if(!authUser)return;const {error}=await db.from("kw_notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",authUser.id).is("read_at",null);if(error)lobbySay("Không đánh dấu được thông báo: "+error.message);else loadNotifications();};$("refreshLeaderboardBtn").onclick=loadLeaderboard;$("refreshAuditBtn").onclick=loadAudit;$("enableBrowserNotificationsBtn").onclick=async()=>{if(!("Notification" in window))return lobbySay("Trình duyệt này không hỗ trợ thông báo.");try{const p=await Notification.requestPermission();lobbySay(p==="granted"?"Đã bật thông báo trình duyệt.":"Chưa cấp quyền thông báo.");}catch(e){lobbySay("Không bật được thông báo trên trình duyệt này.");}};
 
