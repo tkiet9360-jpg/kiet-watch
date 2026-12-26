@@ -4504,40 +4504,63 @@ if(!/^[A-Z0-9]{4,12}$/.test(code))return lobbySay("Mã phòng không hợp lệ.
 await connectRoom(code,userRole==="admin"||can("video"),"join");
 };
 
+let kwLeavingRoom=false;
 $("leaveBtn").onclick=async()=>{
-if(channel&&localId)await send("member-left",{id:localId});
-await livekitLeaveRoom();
-await agoraLeaveRoom();
-await stopScreenShare();
-await stopCamera();
-await stopMic();
-for(const id of [...peers.keys()])closePeer(id);
-for(const key of [...speechMeters.keys()])stopSpeechMeter(key);
-for(const ctx of speechAudioContexts.values()){try{ctx.close();}catch(e){}}
-speechAudioContexts.clear();
-setMicIndicator($("selfTile"),false);
-if(channel)await db.removeChannel(channel);
-channel=null;
-if(roomHeartbeat){clearInterval(roomHeartbeat);roomHeartbeat=null;}
-if(room&&authUser){const leavingCode=room;const {error:leaveError}=await db.rpc("kw_room_leave",{p_code:leavingCode});if(leaveError)console.warn("Room leave:",leaveError.message);}
-room="";
-isRoomOwner=false;
-
-
-roomMembers.clear();
-renderRoomPresence();
-unreadChat=0;updateUnread();
-liveMembers.clear();
-updateLiveUI();
-$("selfTile")?.classList.remove("is-live");
-document.body.classList.remove("hasExpandedTile");
-$("selfExpandBtn").textContent="⛶ Phóng to";
-renderMembers();
-emojiPicker.classList.add("hidden");
-$("roomSection").classList.add("hidden");
-$("lobby").classList.remove("hidden");
-kwLobbyMusicWanted=true;kwPlayLobbyMusic();
-emptyPlayer("Đã rời phòng.");
+if(kwLeavingRoom)return;
+kwLeavingRoom=true;
+const leaveButton=$("leaveBtn");
+if(leaveButton){leaveButton.disabled=true;leaveButton.textContent="ĐANG RỜI PHÒNG…";}
+const leavingChannel=channel;
+const leavingCode=room;
+const attempt=async(label,fn,ms=2200)=>{
+ try{
+  await Promise.race([
+   Promise.resolve().then(fn),
+   new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" timeout")),ms))
+  ]);
+ }catch(error){console.warn("KIET WATCH leave "+label+":",error);}
+};
+try{
+ if(leavingChannel&&localId)await attempt("broadcast",()=>send("member-left",{id:localId}),1200);
+ await attempt("LiveKit",()=>livekitLeaveRoom(),2500);
+ await attempt("Agora",()=>agoraLeaveRoom(),2200);
+ await attempt("chia sẻ màn hình",()=>stopScreenShare(),1500);
+ await attempt("camera",()=>stopCamera(),1500);
+ await attempt("micro",()=>stopMic(),1500);
+ for(const id of [...peers.keys()]){try{closePeer(id);}catch(e){console.warn("Peer cleanup:",e);}}
+ for(const key of [...speechMeters.keys()]){try{stopSpeechMeter(key);}catch(e){}}
+ for(const ctx of speechAudioContexts.values()){try{ctx.close();}catch(e){}}
+ speechAudioContexts.clear();
+ setMicIndicator($("selfTile"),false);
+ if(leavingChannel)await attempt("Supabase channel",()=>db.removeChannel(leavingChannel),1500);
+ channel=null;
+ if(roomHeartbeat){clearInterval(roomHeartbeat);roomHeartbeat=null;}
+ if(leavingCode&&authUser)await attempt("cập nhật thành viên",async()=>{
+  const {error:leaveError}=await db.rpc("kw_room_leave",{p_code:leavingCode});
+  if(leaveError)throw leaveError;
+ },1800);
+}finally{
+ channel=null;
+ room="";
+ isRoomOwner=false;
+ roomMembers.clear();
+ renderRoomPresence();
+ unreadChat=0;updateUnread();
+ liveMembers.clear();
+ updateLiveUI();
+ $("selfTile")?.classList.remove("is-live");
+ document.body.classList.remove("hasExpandedTile");
+ $("selfExpandBtn").textContent="⛶ Phóng to";
+ renderMembers();
+ emojiPicker.classList.add("hidden");
+ $("roomSection").classList.add("hidden");
+ $("lobby").classList.remove("hidden");
+ kwLobbyMusicWanted=true;
+ try{kwPlayLobbyMusic();}catch(e){console.warn("Lobby music:",e);}
+ emptyPlayer("Đã rời phòng.");
+ if(leaveButton){leaveButton.disabled=false;leaveButton.textContent="Rời phòng";}
+ kwLeavingRoom=false;
+}
 };
 
 async function sendChat(){
