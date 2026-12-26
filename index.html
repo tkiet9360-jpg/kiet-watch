@@ -2094,6 +2094,14 @@ footer{color:#b7d9c9!important}
 <details id="kwAdminSettings" class="panel hidden">
 <summary>👑 CÀI ĐẶT QUẢN TRỊ <span>Phân quyền, tài khoản, báo cáo và nhật ký</span></summary>
 <div id="kwAdminSettingsBody">
+<div class="kwAdminGroup" id="kwMemberActivityGroup">
+<h3>⏱️ THỜI GIAN TRUY CẬP THÀNH VIÊN</h3>
+<p class="socialHint">Theo dõi lần truy cập đầu/cuối, trạng thái đang online và tổng thời gian hoạt động đã ghi nhận.</p>
+<button id="kwMemberActivityRefresh" type="button">LÀM MỚI THỐNG KÊ</button>
+<div id="kwMemberActivityStatus" class="socialHint" style="margin:7px 0">Chờ tải dữ liệu…</div>
+<div id="kwMemberActivityList" class="socialList">Chỉ Admin xem được.</div>
+</div>
+
 <div class="kwAdminGroup">
 <h3>🛡️ PHÂN QUYỀN QUẢN TRỊ VIÊN</h3>
 <p class="socialHint">Chỉ Admin chính được cấp, cập nhật hoặc thu hồi quyền QTV.</p>
@@ -2489,6 +2497,7 @@ const onlineUserIds=new Set();
 let adminRooms=[];
 let localId="";
 let authUser=null;
+let kwVisitId=null,kwVisitTimer=null,kwVisitBusy=false;
 let userRole="member";
 let userPermissions={video:false,chat:false,members:false,room:false};
 const roomMembers=new Map();
@@ -3016,6 +3025,11 @@ async function sendFriendRequest(){const id=$("friendUidInput").value.trim();if(
 async function respondFriend(row,accept){try{const {error}=await db.from("kw_friendships").update({status:accept?"accepted":"declined",updated_at:new Date().toISOString()}).eq("id",row.id);if(error)throw error;await createUserNotification(row.requester_id,accept?"friend_accepted":"friend_declined",accept?"Đã chấp nhận kết bạn":"Lời mời kết bạn bị từ chối",$("profileNameInput").value||"Thành viên");await loadFriends();await loadNotifications();}catch(e){lobbySay("Không cập nhật được lời mời: "+e.message);}}
 async function loadLeaderboard(){const el=$("leaderboardList");try{const {data,error}=await db.from("kw_game_results").select("user_id,display_name,game,outcome,created_at").order("created_at",{ascending:false}).limit(500);if(error)throw error;const stats={};(data||[]).forEach(x=>{const k=x.user_id+"|"+x.game;stats[k]??={name:x.display_name,game:x.game,wins:0,losses:0,draws:0};if(x.outcome==="win")stats[k].wins++;else if(x.outcome==="loss")stats[k].losses++;else stats[k].draws++;});const rows=Object.values(stats).sort((a,b)=>b.wins-a.wins||a.losses-b.losses).slice(0,15);el.innerHTML="";if(!rows.length){el.textContent="Chưa có kết quả. Chơi xong sẽ xuất hiện ở đây.";return;}rows.forEach((x,i)=>{const d=document.createElement("div");d.className="socialItem";d.textContent=(i+1)+". "+x.name+" • "+x.game+" • "+x.wins+" thắng / "+x.losses+" thua / "+x.draws+" hòa";el.appendChild(d);});}catch(e){el.textContent="Bảng xếp hạng cần chạy file SQL và có trận đấu mới.";}}
 async function writeAudit(action,target,details={}){if(!authUser||userRole!=="admin")return;try{const {error}=await db.from("kw_admin_audit").insert({actor_id:authUser.id,action,target_id:target||null,details});if(error)throw error;}catch(e){console.warn("Không ghi được nhật ký admin:",e.message);}}
+function kwFormatDuration(seconds){seconds=Math.max(0,Number(seconds)||0);const h=Math.floor(seconds/3600),m=Math.floor(seconds%3600/60),s=Math.floor(seconds%60);return h+" giờ "+m+" phút"+(h===0&&m===0?" "+s+" giây":"")}
+async function kwStartVisitTracking(){if(!authUser||kwVisitId)return;kwVisitId=(crypto.randomUUID?crypto.randomUUID():("xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g,ch=>{const r=Math.random()*16|0;return(ch==="x"?r:(r&3|8)).toString(16)})));const id=kwVisitId;try{const {error}=await db.rpc("kw_visit_start",{p_visit_id:id});if(error)throw error;kwVisitTimer=setInterval(async()=>{if(!kwVisitId||kwVisitBusy)return;kwVisitBusy=true;try{const r=await db.rpc("kw_visit_ping",{p_visit_id:kwVisitId});if(r.error)console.warn("Không ghi được thời gian truy cập:",r.error.message)}catch(e){console.warn(e)}finally{kwVisitBusy=false}},30000)}catch(e){console.warn("Theo dõi thời gian truy cập chưa được cài SQL:",e.message);kwVisitId=null}}
+async function kwStopVisitTracking(){if(kwVisitTimer){clearInterval(kwVisitTimer);kwVisitTimer=null}const id=kwVisitId;kwVisitId=null;if(id){try{await db.rpc("kw_visit_end",{p_visit_id:id})}catch(e){console.warn("Không kết thúc được phiên truy cập:",e)}}}
+async function kwLoadMemberActivity(){const status=$("kwMemberActivityStatus"),list=$("kwMemberActivityList");if(userRole!=="admin"){status.textContent="Chỉ Admin chính được xem.";return}status.textContent="Đang tải thống kê…";try{const {data,error}=await db.rpc("kw_member_activity_report");if(error)throw error;list.innerHTML="";if(!data?.length){list.textContent="Chưa có thành viên.";status.textContent="Đã cập nhật.";return}data.forEach(x=>{const row=document.createElement("div");row.className="socialItem";const first=x.first_visit?new Date(x.first_visit).toLocaleString("vi-VN"):"Chưa truy cập";const last=x.last_visit?new Date(x.last_visit).toLocaleString("vi-VN"):"Chưa truy cập";const state=x.is_online?"🟢 ĐANG ONLINE":"⚪ OFFLINE";row.textContent=(x.display_name||"Thành viên")+" • "+state+"\nEmail: "+(x.email||"—")+"\nLần đầu: "+first+"\nGần nhất: "+last+"\nTổng thời gian: "+kwFormatDuration(x.total_seconds);row.style.whiteSpace="pre-line";list.appendChild(row)});status.textContent="Có "+data.length+" tài khoản • cập nhật "+new Date().toLocaleTimeString("vi-VN")}catch(e){console.error(e);status.textContent="Chưa đọc được thống kê: "+e.message+" • Hãy chạy file kw-member-activity.sql trong Supabase SQL Editor."}}
+$("kwMemberActivityRefresh")?.addEventListener("click",kwLoadMemberActivity);
 async function loadAudit(){const el=$("auditList");if(userRole!=="admin")return;try{const {data,error}=await db.from("kw_admin_audit").select("action,target_id,details,created_at").order("created_at",{ascending:false}).limit(30);if(error)throw error;el.innerHTML="";(data||[]).forEach(x=>{const d=document.createElement("div");d.className="socialItem";d.textContent=x.action+" • "+(x.target_id||"—")+" • "+new Date(x.created_at).toLocaleString("vi-VN");el.appendChild(d);});if(!data?.length)el.textContent="Chưa có hoạt động quản trị.";}catch(e){el.textContent="Không tải được nhật ký. Kiểm tra SQL và quyền Admin.";}}
 $("saveProfileBtn").onclick=saveSocialProfile;$("sendFriendBtn").onclick=sendFriendRequest;$("sendRoomInviteBtn").onclick=async()=>{const uid=$("roomInviteUid").value.trim();if(!/^[0-9a-f]{8}-[0-9a-f-]{27}$/i.test(uid))return say("UID bạn bè không hợp lệ.");await createUserNotification(uid,"room_invite","Lời mời vào phòng",name+" mời bạn vào KIỆT WATCH",{room_code:room});$("roomInviteUid").value="";say("Đã gửi lời mời nếu UID hợp lệ.");};$("refreshNotificationsBtn").onclick=loadNotifications;$("readNotificationsBtn").onclick=async()=>{if(!authUser)return;const {error}=await db.from("kw_notifications").update({read_at:new Date().toISOString()}).eq("recipient_id",authUser.id).is("read_at",null);if(error)lobbySay("Không đánh dấu được thông báo: "+error.message);else loadNotifications();};$("refreshLeaderboardBtn").onclick=loadLeaderboard;$("refreshAuditBtn").onclick=loadAudit;$("enableBrowserNotificationsBtn").onclick=async()=>{if(!("Notification" in window))return lobbySay("Trình duyệt này không hỗ trợ thông báo.");try{const p=await Notification.requestPermission();lobbySay(p==="granted"?"Đã bật thông báo trình duyệt.":"Chưa cấp quyền thông báo.");}catch(e){lobbySay("Không bật được thông báo trên trình duyệt này.");}};
 
@@ -3072,6 +3086,8 @@ async function finishLogin(user){
  lobbySay("Đăng nhập thành công. Hãy tạo phòng hoặc tham gia phòng."+(userRole==="member"?" Một số quyền chưa tải được; hãy kiểm tra cấu hình phân quyền.":""));
  try{await loadSocialProfile();}catch(profileError){console.warn("Không tải được hồ sơ:",profileError);}
  $("auditPanel").classList.toggle("hidden",userRole!=="admin");
+ await kwStartVisitTracking();
+ if(userRole==='admin')kwLoadMemberActivity();
  loadNotifications();loadFriends();loadLeaderboard();startGlobalPresence();startNotificationFeed();
  if(userRole==="admin")loadAudit();
  startPublicRoomsRefresh();
@@ -3186,6 +3202,7 @@ if($("registerBtn"))$("registerBtn").onclick=doRegister;
 
 $("authPassword").onkeydown=e=>{if(e.key==="Enter")doLogin()};
 $("logoutBtn").onclick=async()=>{
+await kwStopVisitTracking();
 stopPublicRoomsRefresh();
 if(channel){await db.removeChannel(channel);channel=null;}
 if(globalPresenceChannel){await db.removeChannel(globalPresenceChannel);globalPresenceChannel=null;}if(notificationChannel){await db.removeChannel(notificationChannel);notificationChannel=null;}onlineUserIds.clear();await db.auth.signOut();document.body.classList.remove("kwLoggedIn");authUser=null;userRole="member";userPermissions={video:false,chat:false,members:false,room:false};$("kwProAdmin")?.classList.add("hidden");if(kwDmRealtime){await db.removeChannel(kwDmRealtime);kwDmRealtime=null;}
