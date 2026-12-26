@@ -4505,62 +4505,59 @@ await connectRoom(code,userRole==="admin"||can("video"),"join");
 };
 
 let kwLeavingRoom=false;
-$("leaveBtn").onclick=async()=>{
-if(kwLeavingRoom)return;
-kwLeavingRoom=true;
-const leaveButton=$("leaveBtn");
-if(leaveButton){leaveButton.disabled=true;leaveButton.textContent="ĐANG RỜI PHÒNG…";}
-const leavingChannel=channel;
-const leavingCode=room;
-const attempt=async(label,fn,ms=2200)=>{
- try{
-  await Promise.race([
-   Promise.resolve().then(fn),
-   new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" timeout")),ms))
-  ]);
- }catch(error){console.warn("KIET WATCH leave "+label+":",error);}
-};
-try{
- if(leavingChannel&&localId)await attempt("broadcast",()=>send("member-left",{id:localId}),1200);
- await attempt("LiveKit",()=>livekitLeaveRoom(),2500);
- await attempt("Agora",()=>agoraLeaveRoom(),2200);
- await attempt("chia sẻ màn hình",()=>stopScreenShare(),1500);
- await attempt("camera",()=>stopCamera(),1500);
- await attempt("micro",()=>stopMic(),1500);
- for(const id of [...peers.keys()]){try{closePeer(id);}catch(e){console.warn("Peer cleanup:",e);}}
- for(const key of [...speechMeters.keys()]){try{stopSpeechMeter(key);}catch(e){}}
- for(const ctx of speechAudioContexts.values()){try{ctx.close();}catch(e){}}
- speechAudioContexts.clear();
- setMicIndicator($("selfTile"),false);
- if(leavingChannel)await attempt("Supabase channel",()=>db.removeChannel(leavingChannel),1500);
- channel=null;
- if(roomHeartbeat){clearInterval(roomHeartbeat);roomHeartbeat=null;}
- if(leavingCode&&authUser)await attempt("cập nhật thành viên",async()=>{
-  const {error:leaveError}=await db.rpc("kw_room_leave",{p_code:leavingCode});
-  if(leaveError)throw leaveError;
- },1800);
-}finally{
+$("leaveBtn").onclick=()=>{
+ if(kwLeavingRoom)return;
+ kwLeavingRoom=true;
+ const leaveButton=$("leaveBtn");
+ if(leaveButton){leaveButton.disabled=true;leaveButton.textContent="ĐANG DỌN KẾT NỐI…";}
+ const leavingChannel=channel;
+ const leavingCode=room;
+ /* Chuyển về sảnh ngay lập tức; không chờ SDK hoặc mạng phản hồi. */
  channel=null;
  room="";
  isRoomOwner=false;
- roomMembers.clear();
- renderRoomPresence();
- unreadChat=0;updateUnread();
- liveMembers.clear();
- updateLiveUI();
- $("selfTile")?.classList.remove("is-live");
- document.body.classList.remove("hasExpandedTile");
- $("selfExpandBtn").textContent="⛶ Phóng to";
- renderMembers();
- emojiPicker.classList.add("hidden");
+ if(roomHeartbeat){clearInterval(roomHeartbeat);roomHeartbeat=null;}
+ try{roomMembers.clear();}catch(e){}
+ try{liveMembers.clear();}catch(e){}
+ try{unreadChat=0;updateUnread();}catch(e){}
+ try{renderRoomPresence();}catch(e){}
+ try{updateLiveUI();}catch(e){}
+ try{$("selfTile")?.classList.remove("is-live");}catch(e){}
+ try{document.body.classList.remove("hasExpandedTile");}catch(e){}
+ try{$("selfExpandBtn").textContent="⛶ Phóng to";}catch(e){}
+ try{renderMembers();}catch(e){}
+ try{emojiPicker.classList.add("hidden");}catch(e){}
  $("roomSection").classList.add("hidden");
  $("lobby").classList.remove("hidden");
  kwLobbyMusicWanted=true;
- try{kwPlayLobbyMusic();}catch(e){console.warn("Lobby music:",e);}
- emptyPlayer("Đã rời phòng.");
+ try{kwPlayLobbyMusic();}catch(e){}
+ try{emptyPlayer("Đã rời phòng.");}catch(e){}
  if(leaveButton){leaveButton.disabled=false;leaveButton.textContent="Rời phòng";}
- kwLeavingRoom=false;
-}
+ /* Dọn camera, micro và dịch vụ mạng ở nền; không khóa giao diện sảnh. */
+ const attempt=async(label,fn,ms=1800)=>{
+  try{await Promise.race([Promise.resolve().then(fn),new Promise((_,reject)=>setTimeout(()=>reject(new Error(label+" timeout")),ms))]);}
+  catch(error){console.warn("KIET WATCH leave "+label+":",error);}
+ };
+ (async()=>{
+  try{
+   if(leavingChannel&&localId)await attempt("broadcast",()=>send("member-left",{id:localId}),900);
+   await attempt("LiveKit",()=>livekitLeaveRoom(),1800);
+   await attempt("Agora",()=>agoraLeaveRoom(),1800);
+   await attempt("chia sẻ màn hình",()=>stopScreenShare(),1200);
+   await attempt("camera",()=>stopCamera(),1200);
+   await attempt("micro",()=>stopMic(),1200);
+   for(const id of [...peers.keys()]){try{closePeer(id);}catch(e){}}
+   for(const key of [...speechMeters.keys()]){try{stopSpeechMeter(key);}catch(e){}}
+   for(const ctx of speechAudioContexts.values()){try{ctx.close();}catch(e){}}
+   speechAudioContexts.clear();
+   try{setMicIndicator($("selfTile"),false);}catch(e){}
+   if(leavingChannel)await attempt("Supabase channel",()=>db.removeChannel(leavingChannel),1200);
+   if(leavingCode&&authUser)await attempt("cập nhật thành viên",async()=>{
+    const {error}=await db.rpc("kw_room_leave",{p_code:leavingCode});
+    if(error)throw error;
+   },1500);
+  }finally{kwLeavingRoom=false;}
+ })();
 };
 
 async function sendChat(){
