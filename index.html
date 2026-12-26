@@ -3529,7 +3529,7 @@ micBtn.textContent=micBusy?"⏳ ĐANG MỞ MICRO...":(micOn?"🎙️ TẮT MICRO
 micBtn.setAttribute("aria-pressed",micOn?"true":"false");
 micBtn.setAttribute("aria-label",micBusy?"Đang mở micro":(micOn?"Tắt micro":"Bật micro"));
 setMicAvailability($("selfTile"),micOn,micBusy?"Đang mở micro":(micOn?"Micro đã bật":"Micro đang tắt"));
-$("screenBtn").textContent=screenSharing?"🛑 DỪNG CHIẾU MÀN HÌNH":"📱 CHIA SẺ MÀN HÌNH";
+const screenBtn=$("screenBtn");if(screenBtn)screenBtn.textContent=screenSharing?"🛑 DỪNG CHIẾU MÀN HÌNH":"📱 CHIA SẺ MÀN HÌNH";
 $("cameraStatus").textContent=
 "Camera: "+(cameraOn?"Đang bật":"Đang tắt")+
 " • Micro: "+(micOn?"Đang bật":"Đang tắt")+
