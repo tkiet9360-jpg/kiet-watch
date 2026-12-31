@@ -2621,7 +2621,7 @@ async function livekitJoinRoom(){
  lkRoom.on(lk.RoomEvent.TrackPublished,livekitHandleTrackPublished)
   .on(lk.RoomEvent.TrackSubscribed,livekitHandleTrackSubscribed)
   .on(lk.RoomEvent.TrackUnsubscribed,livekitHandleTrackUnsubscribed)
-  .on(lk.RoomEvent.ParticipantConnected,()=>{if(livekitJoined&&livekitIdentity)send("agora-identity",{id:localId,uid:String(livekitIdentity),name,role:userRole,avatar:myAvatar,authUid:authUser?.id});})
+  .on(lk.RoomEvent.ParticipantConnected,participant=>{livekitSubscribeParticipant(participant);if(livekitJoined&&livekitIdentity)send("agora-identity",{id:localId,uid:String(livekitIdentity),name,role:userRole,avatar:myAvatar,authUid:authUser?.id});})
   .on(lk.RoomEvent.ParticipantDisconnected,participant=>livekitRemoveRemote(participant.identity))
   .on(lk.RoomEvent.AudioPlaybackStatusChanged,()=>{if(livekitRoom&&!livekitRoom.canPlaybackAudio)say("Chạm vào ô thành viên để bật âm thanh LiveKit.");})
   .on(lk.RoomEvent.Disconnected,reason=>console.warn("KIET WATCH LiveKit disconnected:",reason||""));
