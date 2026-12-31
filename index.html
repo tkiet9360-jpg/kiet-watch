@@ -15,11 +15,32 @@
 <title>KIỆT WATCH</title>
 <script type="module">
 (async()=>{
- const load=async(url)=>await import(url);
- try{const m=await load("https://esm.sh/livekit-client@2.26.3");window.LivekitClient=m;window.dispatchEvent(new Event("kw-livekit-sdk-ready"));}
- catch(e){console.error("LiveKit SDK load failed:",e);window.kwLiveKitLoadError=String(e);}
- try{const m=await load("https://esm.sh/agora-rtc-sdk-ng@4.24.10");window.AgoraRTC=m.default||m;window.dispatchEvent(new Event("kw-agora-sdk-ready"));}
- catch(e){console.error("Agora SDK load failed:",e);window.kwAgoraLoadError=String(e);}
+ async function loadFirst(urls,validate){
+  let lastError;
+  for(const url of urls){
+   try{
+    const mod=await import(url);
+    const api=validate(mod);
+    if(api)return api;
+    throw new Error("SDK không có API cần thiết: "+url);
+   }catch(error){lastError=error;console.warn("RTC SDK CDN failed:",url,error);}
+  }
+  throw lastError||new Error("Không tải được RTC SDK từ các CDN dự phòng.");
+ }
+ try{
+  window.LivekitClient=await loadFirst([
+   "https://esm.sh/livekit-client@2.26.3",
+   "https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/+esm"
+  ],m=>{const x=m?.Room?m:(m?.default||m);return x?.Room?x:null;});
+  window.dispatchEvent(new Event("kw-livekit-sdk-ready"));
+ }catch(e){window.kwLiveKitLoadError=String(e?.message||e);console.error("LiveKit SDK load failed:",e);}
+ try{
+  window.AgoraRTC=await loadFirst([
+   "https://esm.sh/agora-rtc-sdk-ng@4.24.10",
+   "https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.10/+esm"
+  ],m=>{const x=m?.createClient?m:(m?.default||m);return x?.createClient?x:null;});
+  window.dispatchEvent(new Event("kw-agora-sdk-ready"));
+ }catch(e){window.kwAgoraLoadError=String(e?.message||e);console.error("Agora SDK load failed:",e);}
 })();
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
