@@ -13,35 +13,24 @@
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="color-scheme" content="dark">
 <title>KIỆT WATCH</title>
-<script type="module">
-(async()=>{
- async function loadFirst(urls,validate){
-  let lastError;
-  for(const url of urls){
-   try{
-    const mod=await import(url);
-    const api=validate(mod);
-    if(api)return api;
-    throw new Error("SDK không có API cần thiết: "+url);
-   }catch(error){lastError=error;console.warn("RTC SDK CDN failed:",url,error);}
-  }
-  throw lastError||new Error("Không tải được RTC SDK từ các CDN dự phòng.");
- }
- try{
-  window.LivekitClient=await loadFirst([
-   "https://esm.sh/livekit-client@2.26.3",
-   "https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/+esm"
-  ],m=>{const x=m?.Room?m:(m?.default||m);return x?.Room?x:null;});
-  window.dispatchEvent(new Event("kw-livekit-sdk-ready"));
- }catch(e){window.kwLiveKitLoadError=String(e?.message||e);console.error("LiveKit SDK load failed:",e);}
- try{
-  window.AgoraRTC=await loadFirst([
-   "https://esm.sh/agora-rtc-sdk-ng@4.24.10",
-   "https://cdn.jsdelivr.net/npm/agora-rtc-sdk-ng@4.24.10/+esm"
-  ],m=>{const x=m?.createClient?m:(m?.default||m);return x?.createClient?x:null;});
-  window.dispatchEvent(new Event("kw-agora-sdk-ready"));
- }catch(e){window.kwAgoraLoadError=String(e?.message||e);console.error("Agora SDK load failed:",e);}
-})();
+<script src="https://cdn.jsdelivr.net/npm/livekit-client@2.26.3/dist/livekit-client.umd.min.js"></script>
+<script>
+window.LivekitClient=window.LivekitClient||window.LiveKitClient;
+if(window.LivekitClient&&window.LivekitClient.Room){
+ window.dispatchEvent(new Event("kw-livekit-sdk-ready"));
+}else{
+ window.kwLiveKitLoadError="Không tải được LiveKit UMD SDK từ jsDelivr.";
+ console.error(window.kwLiveKitLoadError);
+}
+</script>
+<script src="https://download.agora.io/sdk/release/AgoraRTC_N-4.24.10.js"></script>
+<script>
+if(window.AgoraRTC&&window.AgoraRTC.createClient){
+ window.dispatchEvent(new Event("kw-agora-sdk-ready"));
+}else{
+ window.kwAgoraLoadError="Không tải được Agora Web SDK từ máy chủ chính thức.";
+ console.error(window.kwAgoraLoadError);
+}
 </script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
